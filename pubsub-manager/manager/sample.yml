@@ -1,0 +1,18 @@
+topics:
+  - name: notifications
+    partitions: 3
+    replication: 2
+    retention:
+      ms: 86400000   # 1 day
+      bytes: -1
+    cleanup:
+      policy: delete
+
+  - name: events
+    partitions: 6
+    replication: 3
+    retention:
+      ms: 3600000    # 1 hour
+      bytes: -1
+    cleanup:
+      policy: delete

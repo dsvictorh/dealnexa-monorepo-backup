@@ -1,0 +1,1 @@
+docker run --rm confluentinc/cp-kafka:latest kafka-storage random-uuid

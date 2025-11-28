@@ -1,0 +1,35 @@
+# Tiered Storage settings (subject to retention/cleanup) in broker image
+KAFKA_TIERED_STORAGE_ENABLED: "true"
+KAFKA_TIERED_STORAGE_BUCKET: "my-kafka-bucket"
+KAFKA_TIERED_STORAGE_PREFIX: "logs/"
+KAFKA_TIERED_STORAGE_REGION: "us-east-1"
+
+
+# Permanent storage image
+connect:
+    image: confluentinc/cp-kafka-connect:latest
+    container_name: connect
+    depends_on:
+      - broker1
+      - schema-registry
+    ports:
+      - "8083:8083"
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: "broker1:9092"
+      CONNECT_REST_PORT: 8083
+      CONNECT_GROUP_ID: "connect-cluster"
+      CONNECT_CONFIG_STORAGE_TOPIC: "connect-configs"
+      CONNECT_OFFSET_STORAGE_TOPIC: "connect-offsets"
+      CONNECT_STATUS_STORAGE_TOPIC: "connect-status"
+      CONNECT_KEY_CONVERTER: "org.apache.kafka.connect.storage.StringConverter"
+      CONNECT_VALUE_CONVERTER: "io.confluent.connect.avro.AvroConverter"
+      CONNECT_VALUE_CONVERTER_SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
+      CONNECT_PLUGIN_PATH: "/usr/share/java,/etc/kafka-connect/jars"
+
+      # S3 Sink connector config (permanent archive)
+      AWS_ACCESS_KEY_ID: "your-access-key"
+      AWS_SECRET_ACCESS_KEY: "your-secret-key"
+      AWS_REGION: "us-east-1"
+
+    volumes:
+      - ./connect-plugins:/etc/kafka-connect/jars
