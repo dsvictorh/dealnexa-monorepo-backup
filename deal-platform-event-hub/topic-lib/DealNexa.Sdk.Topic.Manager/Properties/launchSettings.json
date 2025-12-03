@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "TopicManager": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

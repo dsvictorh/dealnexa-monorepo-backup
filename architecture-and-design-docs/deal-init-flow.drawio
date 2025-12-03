@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="G0t4jA4_KiUbxj8nH8kU" name="Page-1">
-        <mxGraphModel dx="1086" dy="1879" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="1086" dy="1879" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" background="#ffffff" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -237,13 +237,13 @@
                 <mxCell id="65" value="" style="sketch=0;pointerEvents=1;shadow=0;dashed=0;html=1;strokeColor=#23445d;fillColor=#bac8d3;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;align=center;shape=mxgraph.office.concepts.marketplace_shopping_bag;" parent="1" vertex="1">
                     <mxGeometry x="1035" y="322.73" width="69.43" height="88.72" as="geometry"/>
                 </mxCell>
-                <mxCell id="66" value="" style="endArrow=classic;html=1;" edge="1" parent="1">
+                <mxCell id="66" value="" style="endArrow=classic;html=1;" parent="1" edge="1">
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
                         <mxPoint x="1050" y="180" as="sourcePoint"/>
                         <mxPoint x="1090" y="140" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="67" value="User has a list&lt;div&gt;of previously added&lt;/div&gt;&lt;div&gt;escrow accounts linked&lt;/div&gt;&lt;div&gt;to his account&lt;/div&gt;" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                <mxCell id="67" value="User has a list&lt;div&gt;of previously added&lt;/div&gt;&lt;div&gt;escrow accounts linked&lt;/div&gt;&lt;div&gt;to his account&lt;/div&gt;" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;" parent="1" vertex="1">
                     <mxGeometry x="1080" y="80" width="190" height="120" as="geometry"/>
                 </mxCell>
             </root>
