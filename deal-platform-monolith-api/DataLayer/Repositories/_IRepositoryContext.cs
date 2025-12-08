@@ -4,7 +4,7 @@ namespace DataLayer.Repositories
 {
     public interface IRepositoryContext
     {
-      IRepository<User> UserRepository { get; }  
-      Task<int> SaveChangesAsync();
+        IRepository<User> UserRepository { get; }
+        Task<int> SaveChangesAsync();
     }
 }

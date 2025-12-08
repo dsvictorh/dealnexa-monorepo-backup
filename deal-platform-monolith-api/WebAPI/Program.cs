@@ -10,17 +10,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
    .ConfigureApiBehaviorOptions(options =>
    {
-      options.SuppressMapClientErrors = true;
-      options.InvalidModelStateResponseFactory = context =>
-      {
-         var errors = context.ModelState
-                              .Values
-                              .SelectMany(v => v.Errors)
-                              .Select(e => e.ErrorMessage)
-                              .ToList();
+       options.SuppressMapClientErrors = true;
+       options.InvalidModelStateResponseFactory = context =>
+       {
+           var errors = context.ModelState
+                               .Values
+                               .SelectMany(v => v.Errors)
+                               .Select(e => e.ErrorMessage)
+                               .ToList();
 
-         return HttpErrors.BadRequest(messages: errors);
-      };
+           return HttpErrors.BadRequest(messages: errors);
+       };
    });
 
 builder.Services.AddMapster();
@@ -34,10 +34,10 @@ var app = builder.Build();
 app.UseHttpsRedirection();
 app.UseCors(options =>
 {
-   options.WithOrigins(app.Configuration.GetSection("CORS:Origins").Get<string[]>()!)
-          .WithMethods(app.Configuration.GetSection("CORS:Methods").Get<string[]>()!)
-          .WithHeaders(app.Configuration.GetSection("CORS:Headers").Get<string[]>()!)
-          .WithExposedHeaders(ResponseHeaders.AccessTokenExpired);
+    options.WithOrigins(app.Configuration.GetSection("CORS:Origins").Get<string[]>()!)
+           .WithMethods(app.Configuration.GetSection("CORS:Methods").Get<string[]>()!)
+           .WithHeaders(app.Configuration.GetSection("CORS:Headers").Get<string[]>()!)
+           .WithExposedHeaders(ResponseHeaders.AccessTokenExpired);
 });
 
 app.UseExceptionHandler("/errors/500");

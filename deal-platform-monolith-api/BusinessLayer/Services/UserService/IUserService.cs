@@ -2,8 +2,8 @@
 
 namespace BusinessLayer.Services
 {
-   public interface IUserService
-   {
-      Task<ServiceResult> AddNewUser(User entity);   
-   }
+    public interface IUserService
+    {
+        Task<ServiceResult> AddNewUser(User entity);
+    }
 }

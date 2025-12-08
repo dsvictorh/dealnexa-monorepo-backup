@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ConsumerApp/ConsumerApp.csproj" />
+  <Project Path="ProducerApp/ProducerApp.csproj" Id="f91185e6-d75d-4b10-8819-ac739e62b1c6" />
+  <Project Path="TopicsCore/TopicsCore.csproj" Id="c5b1dfd6-4f3b-401c-9e4a-3321320010e7" />
+</Solution>

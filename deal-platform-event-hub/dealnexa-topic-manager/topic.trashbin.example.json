@@ -1,0 +1,7 @@
+{
+   "test4": {
+        "partitions": 1,
+        "replication": 1
+    },
+   "test5": {}
+}

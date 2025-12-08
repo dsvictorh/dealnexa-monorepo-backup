@@ -1,6 +1,6 @@
 [*.cs]
 indent_style = space
-indent_size = 3
+indent_size = 4
 
 # IDE0290: Use primary constructor
 dotnet_diagnostic.IDE0290.severity = none
@@ -13,3 +13,6 @@ dotnet_diagnostic.IDE0028.severity = none
 
 # IDE0090: Simplify object initialization
 dotnet_diagnostic.IDE0090.severity = none
+
+# IDE1005: Delegate invocation can be simplified.
+dotnet_diagnostic.IDE1005.severity = none

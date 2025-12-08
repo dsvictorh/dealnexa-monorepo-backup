@@ -1,8 +1,9 @@
-name: deal-platform
+name: dealnexa-deal-platform
 
 services:
   postgres:
     image: postgis/postgis:14-3.4-alpine
+    container_name: postgres
     ports:
       - 5432:5432
     volumes:

@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="DealNexa.Sdk.Topic.Core">
+      <HintPath>..\_temp\DealNexa.Sdk.Topic.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

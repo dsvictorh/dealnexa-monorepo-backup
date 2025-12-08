@@ -5,24 +5,24 @@ using WebAPI.DataTransferObjects;
 
 namespace WebAPI.Handlers
 {
-   public class UserHandler : IUserHandler
-   {
-      private readonly IUserService _userService;
+    public class UserHandler : IUserHandler
+    {
+        private readonly IUserService _userService;
 
-      public UserHandler(
-         IUserService userService
-      )
-      {
-         this._userService = userService;
-      }
+        public UserHandler(
+           IUserService userService
+        )
+        {
+            this._userService = userService;
+        }
 
-      public async Task HandleAddNewUser(APIResponse response, AddNewUserDTO data)
-      {
-         var entity = data.Adapt<User>();
-         var result = await this._userService.AddNewUser(entity);
-         response.Success = result.Success;
-         response.Messages = result.Errors;
-         response.Data = entity.Adapt<GetUserDTO>();
-      }
-   }
+        public async Task HandleAddNewUser(APIResponse response, AddNewUserDTO data)
+        {
+            var entity = data.Adapt<User>();
+            var result = await this._userService.AddNewUser(entity);
+            response.Success = result.Success;
+            response.Messages = result.Errors;
+            response.Data = entity.Adapt<GetUserDTO>();
+        }
+    }
 }

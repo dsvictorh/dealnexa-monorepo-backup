@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using DataLayer.Entity.Models;
+﻿using DataLayer.Entity.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataLayer.Entity;

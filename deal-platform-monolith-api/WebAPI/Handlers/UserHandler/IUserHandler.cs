@@ -2,8 +2,8 @@
 
 namespace WebAPI.Handlers
 {
-   public interface IUserHandler
-   {
-      Task HandleAddNewUser(APIResponse response, AddNewUserDTO data); 
-   }
+    public interface IUserHandler
+    {
+        Task HandleAddNewUser(APIResponse response, AddNewUserDTO data);
+    }
 }
