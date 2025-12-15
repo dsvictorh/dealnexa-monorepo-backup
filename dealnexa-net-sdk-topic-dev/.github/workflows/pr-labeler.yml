@@ -1,0 +1,33 @@
+name: PR Auto-Labeler
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  auto-label:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout code to access composite actions
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Auto label PR
+        id: label
+        uses: ./.github/actions/auto-label-pr
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ github.event.pull_request.number }}
+
+      - name: Log Summary
+        if: steps.label.outputs.labels-count > 0
+        uses: ./.github/actions/log-message
+        with:
+          title: Labels Applied
+          message: Added ${{ steps.label.outputs.labels-count }} label(s) → ${{ steps.label.outputs.labels }}
+          type: info

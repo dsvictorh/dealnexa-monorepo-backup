@@ -1,0 +1,41 @@
+# GitHub Release Configuration
+# This file configures how GitHub automatically generates release notes
+# Documentation: https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes
+#
+# - exclude: PRs/commits with these labels or authors won't appear in release notes
+# - categories: Groups changes by label into organized sections
+
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - skip-changelog
+      - release
+    authors:
+      - github-actions
+
+  categories:
+    - title: Features
+      labels:
+        - feature
+        - enhancement
+    - title: Bug Fixes
+      labels:
+        - bug
+        - fix
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Infrastructure
+      labels:
+        - infrastructure
+        - ci
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: Tests
+      labels:
+        - tests
+    - title: Other Changes
+      labels:
+        - '*'

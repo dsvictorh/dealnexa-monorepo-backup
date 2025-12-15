@@ -1,0 +1,25 @@
+# CODEOWNERS
+# This file defines code ownership and automatically requests reviews from the specified teams or users.
+# Documentation: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+# These owners will be requested for review when someone opens a pull request.
+#* @deal-nexa/developers
+
+# Protected branches - Release approvers required for PRs to master
+# Note: CODEOWNERS applies to PRs, not direct pushes. Use branch protection for push restrictions.
+# PRs to master (from release branches) require release-approvers review
+# This is enforced when the PR targets master branch
+
+# Release branches require approval from release approvers
+#release/** @deal-nexa/release-approvers
+
+# GitHub workflows and CI/CD configuration (Disabled for now)
+#/.github/workflows/ @deal-nexa/release-approvers
+#/.github/actions/ @deal-nexa/release-approvers
+/.github/CODEOWNERS @deal-nexa/release-approvers
+
+# Package configuration and project files (Disabled for now)
+#*.csproj @deal-nexa/release-approvers
+#*.sln @deal-nexa/release-approvers
+#*.slnf @deal-nexa/release-approvers

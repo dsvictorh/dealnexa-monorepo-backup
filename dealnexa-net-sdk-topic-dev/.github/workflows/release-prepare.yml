@@ -1,0 +1,356 @@
+name: Release - Prepare Branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: |
+          Version for the new release:
+          (use "auto" to auto-increment from last
+          release)
+            ⚠️ Trigger from the "dev" branch ⚠️
+        required: true
+        default: 'auto'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  ENABLE_TESTS: 'true' # Constant for enabling tests
+  ENABLE_PACKAGE_VALIDATION: 'true' # Constant for enabling package validation
+
+  # Project configuration
+  PROJECTS_PATH: './'
+  # Branch configuration
+  RELEASE_INTEGRATION_BRANCH: 'dev'
+  RELEASE_PRODUCTION_BRANCH: 'master'
+  RELEASE_BRANCH_PREFIX: 'release/v'
+  # Git configuration
+  GIT_USER_NAME: 'github-actions[bot]'
+  GIT_USER_EMAIL: 'github-actions[bot]@users.noreply.github.com'
+  # CI workflow configuration
+  RUN_TESTS: true
+  VALIDATE_PACKAGE: true
+
+jobs:
+  # Validate prerequisites before starting release process
+  validate-prerequisites:
+    runs-on: ubuntu-latest
+    outputs:
+      release_version: ${{ steps.determine_version.outputs.version }}
+
+    steps:
+      # Validate workflow is triggered from integration branch
+      - name: Validate branch
+        run: |
+          if [ "${{ github.ref_name }}" != "${{ env.RELEASE_INTEGRATION_BRANCH }}" ]; then
+            echo "============================================================"
+            echo "   ERROR: This workflow must be triggered from the integration branch: '${{ env.RELEASE_INTEGRATION_BRANCH }}'"
+            echo "============================================================"
+            echo ""
+            echo " The currently selected branch is: ${{ github.ref_name }}"
+            echo " Please re-run this workflow and select '${{ env.RELEASE_INTEGRATION_BRANCH }}' from the 'Use workflow from' dropdown"
+            echo ""
+            echo "============================================================"
+            exit 1
+          fi
+
+      # Checkout integration branch
+      - name: Checkout integration branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_INTEGRATION_BRANCH }}
+          fetch-depth: 0
+
+      # Set composite environment variables
+      - name: Set composite environment variables
+        id: vars
+        run: |
+          # In this workflow, we always use the env constants
+          echo "RUN_TESTS=${{ env.ENABLE_TESTS }}" >> $GITHUB_ENV
+          echo "VALIDATE_PACKAGE=${{ env.ENABLE_PACKAGE_VALIDATION }}" >> $GITHUB_ENV
+
+      # Log the SHA
+      - name: Log Checked Out SHA
+        uses: ./.github/actions/log-message
+        with:
+          title: 'Checked Out Commit SHA: ${{ github.sha }}'
+          type: 'info'
+
+      # Check for changes between integration and production branches
+      - name: Validate branch state
+        run: |
+          echo "Fetching all branches..."
+          git fetch origin ${{ env.RELEASE_PRODUCTION_BRANCH }} ${{ env.RELEASE_INTEGRATION_BRANCH }}
+
+          # Check if release branch already exists
+          if git ls-remote --heads origin "$release_branch" | grep -q "$release_branch"; then
+            echo ""
+            echo "============================================================"
+            echo "   ERROR: Release branch already exists"
+            echo "============================================================"
+            echo ""
+            echo " The release branch '$release_branch' already exists remotely."
+            echo " This usually means:"
+            echo "  1. A release for v${release_version} is already in progress"
+            echo "  2. A previous release workflow failed and left the branch"
+            echo ""
+            echo " Actions:"
+            echo "  - If the release is in progress, wait for it to complete"
+            echo "  - If it's a leftover branch, delete it manually:"
+            echo "    git push origin --delete $release_branch"
+            echo ""
+            echo "============================================================"
+            exit 1
+          fi
+
+          echo "Comparing ${{ env.RELEASE_INTEGRATION_BRANCH }} with ${{ env.RELEASE_PRODUCTION_BRANCH }}..."
+
+          # Get the commit counts using remote references
+          ahead=$(git rev-list --count origin/${{ env.RELEASE_PRODUCTION_BRANCH }}..origin/${{ env.RELEASE_INTEGRATION_BRANCH }})
+          behind=$(git rev-list --count origin/${{ env.RELEASE_INTEGRATION_BRANCH }}..origin/${{ env.RELEASE_PRODUCTION_BRANCH }})
+
+          echo "Commits ahead of production: $ahead"
+          echo "Commits behind production: $behind"
+
+          if [ "$ahead" -eq 0 ] && [ "$behind" -eq 0 ]; then
+            echo ""
+            echo "============================================================"
+            echo "   ERROR: No changes detected between integration and production branches"
+            echo "============================================================"
+            echo ""
+            echo " Both branches are at the same commit. There is nothing to release."
+            echo " Please ensure that changes have been merged into ${{ env.RELEASE_INTEGRATION_BRANCH }} before creating a release."
+            echo ""
+            echo "============================================================"
+            exit 1
+          fi
+
+          if [ "$behind" -gt 0 ]; then
+            echo ""
+            echo "============================================================"
+            echo "   ERROR: ${{ env.RELEASE_INTEGRATION_BRANCH }} branch is behind ${{ env.RELEASE_PRODUCTION_BRANCH }} by $behind commit(s)"
+            echo "============================================================"
+            echo ""
+            echo " Please synchronize ${{ env.RELEASE_INTEGRATION_BRANCH }} with ${{ env.RELEASE_PRODUCTION_BRANCH }} before creating a release"
+            echo " Run: git checkout ${{ env.RELEASE_INTEGRATION_BRANCH }} && git merge ${{ env.RELEASE_PRODUCTION_BRANCH }}"
+            echo ""
+            echo "============================================================"
+            exit 1
+          fi
+
+          if [ "$ahead" -gt 0 ]; then
+            echo ""
+            echo "Validation passed: ${{ env.RELEASE_INTEGRATION_BRANCH }} is ahead of ${{ env.RELEASE_PRODUCTION_BRANCH }} by $ahead commit(s)"
+            echo "Ready to proceed with release preparation"
+          fi
+
+      # Determine the release version
+      - name: Determine release version
+        id: determine_version
+        run: |
+          input_version="${{ github.event.inputs.release_version }}"
+
+          # Get all tags matching both formats and extract versions
+          all_versions=$(git tag -l | grep -E '^(release/)?v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's|^release/||' | sed 's/^v//' | sort -V -r)
+
+          if [ -z "$all_versions" ]; then
+            echo "No previous release tags found, starting from v0.0.0"
+            latest_version="0.0.0"
+          else
+            # Get the highest version (first line after reverse sort)
+            latest_version=$(echo "$all_versions" | head -n 1)
+            echo "Latest version found: $latest_version"
+            
+            # Find the original tag format for this version
+            original_tag=$(git tag -l | grep -E "^(release/)?v${latest_version}$")
+            echo "Original tag: $original_tag"
+          fi
+
+          if [ "$input_version" = "auto" ]; then
+            # Auto-increment patch version
+            IFS='.' read -r major minor patch <<< "$latest_version"
+            new_patch=$((patch + 1))
+            new_version="${major}.${minor}.${new_patch}"
+            echo "Auto-incrementing from $latest_version to $new_version"
+          else
+            new_version="$input_version"
+            echo "Using provided version: $new_version"
+          fi
+
+          # Validate version format
+          if ! [[ $new_version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo ""
+            echo "============================================================"
+            echo "   ERROR: Invalid version format"
+            echo "============================================================"
+            echo ""
+            echo " Version '$new_version' is not in the correct format."
+            echo " Expected format: X.Y.Z (e.g., 1.2.3)"
+            echo ""
+            echo "============================================================"
+            exit 1
+          fi
+
+          # Check if this version already exists as a tag
+          if git tag -l | grep -qE "^(release/)?v${new_version}$"; then
+            echo ""
+            echo "============================================================"
+            echo "   ERROR: Version already exists"
+            echo "============================================================"
+            echo ""
+            echo " A tag for version v${new_version} already exists."
+            echo " Recent release tags:"
+            git tag -l | grep -E '^(release/)?v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's|^release/||' | sed 's/^v//' | sort -V -r | head -n 5 | sed 's/^/  - v/'
+            echo " Please specify a different version number."
+            echo ""
+            echo "============================================================"
+            exit 1
+          fi
+
+          echo "version=$new_version" >> $GITHUB_OUTPUT
+          echo ""
+          echo "============================================================"
+          echo "   Release version determined: $new_version"
+          echo "============================================================"
+
+  # Run CI validation on integration branch before creating release
+  ci-validation-integration:
+    needs: validate-prerequisites
+    uses: ./.github/workflows/ci.yml
+    with:
+      run_tests: true
+      validate_package: true
+      ref: dev
+
+  # Create release branch from integration
+  create-release-branch:
+    needs: [validate-prerequisites, ci-validation-integration]
+    runs-on: ubuntu-latest
+
+    steps:
+      # Generate GitHub App token
+      - name: Generate GitHub App token
+        id: generate-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+          private-key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}
+
+      # Checkout integration branch
+      - name: Checkout integration branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_INTEGRATION_BRANCH }}
+          fetch-depth: 0
+          token: ${{ steps.generate-token.outputs.token }}
+
+      # Create release branch from integration and push it
+      - name: Create release branch
+        run: |
+          release_version="${{ needs.validate-prerequisites.outputs.release_version }}"
+          release_branch="${{ env.RELEASE_BRANCH_PREFIX }}${release_version}"
+
+          echo "Creating release branch: $release_branch"
+          git checkout -b "$release_branch"
+          # Push the release branch to remote
+          git push origin "$release_branch"
+
+          echo "Release branch created and pushed successfully: $release_branch"
+
+  # Update project versions in release branch
+  update-project-versions:
+    needs: [validate-prerequisites, create-release-branch]
+    uses: ./.github/workflows/update-versions.yml
+    with:
+      version: ${{ needs.validate-prerequisites.outputs.release_version }}
+      branch: release/v${{ needs.validate-prerequisites.outputs.release_version }}
+      projects_path: './'
+      commit_changes: true
+      commit_message: 'Bump version to v{VERSION}'
+      git_user_name: 'dealnexa-devops-engine[bot]'
+      git_user_email: 'dealnexa-devops-engine[bot]@users.noreply.github.com'
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}
+
+  # Run CI validation on release branch
+  ci-validation-release-branch:
+    needs: [validate-prerequisites, update-project-versions]
+    uses: ./.github/workflows/ci.yml
+    with:
+      run_tests: true
+      validate_package: true
+      ref: release/v${{ needs.validate-prerequisites.outputs.release_version }}
+
+  # Create Pull Request
+  create-pr:
+    needs: [validate-prerequisites, ci-validation-release-branch]
+    runs-on: ubuntu-latest
+
+    steps:
+      # Generate GitHub App token
+      - name: Generate GitHub App token
+        id: generate-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+          private-key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}
+
+      # Checkout code to access composite actions
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # Create Pull Request from release branch to production
+      - name: Create Release PR
+        id: create_pr
+        uses: ./.github/actions/create-pr
+        with:
+          github-token: ${{ steps.generate-token.outputs.token }}
+          title: 'Release v${{ needs.validate-prerequisites.outputs.release_version }}'
+          head: '${{ env.RELEASE_BRANCH_PREFIX }}${{ needs.validate-prerequisites.outputs.release_version }}'
+          base: '${{ env.RELEASE_PRODUCTION_BRANCH }}'
+          body: |
+            ## Release v${{ needs.validate-prerequisites.outputs.release_version }}
+
+            This PR prepares the release for version **${{ needs.validate-prerequisites.outputs.release_version }}**
+
+            ### Changes:
+            - Updated all package versions to `${{ needs.validate-prerequisites.outputs.release_version }}`
+
+            ### Pre-merge Checks:
+            - [x] Build successful
+            - [x] All tests passing
+            - [x] Version bumped
+
+            ---
+            **Important:** 
+            - Squash merging this PR will trigger the release process automatically
+            - Packages will be published to GitHub Packages
+            - GitHub Release will be created with tag `v${{ needs.validate-prerequisites.outputs.release_version }}`
+            - Changes will be synced back to `${{ env.RELEASE_INTEGRATION_BRANCH }}`
+          labels: 'release'
+          assignees: '${{ github.actor }}'
+          #team-reviewers: 'Developers'
+
+      # Log PR information
+      - name: Log Release PR Created
+        if: steps.create_pr.outputs.pr_number
+        uses: ./.github/actions/log-message
+        with:
+          title: 'Release PR Created Successfully'
+          type: 'success'
+          use-emoji: 'true'
+          message: |
+            PR Details:
+              - PR Number: #${{ steps.create_pr.outputs.pr_number }}
+              - Version: v${{ needs.validate-prerequisites.outputs.release_version }}
+              - Branch: ${{ env.RELEASE_BRANCH_PREFIX }}${{ needs.validate-prerequisites.outputs.release_version }}
+              - URL: ${{ steps.create_pr.outputs.pr_url }}
+
+            Next Steps:
+              1. Review the PR
+              2. Approve and merge to ${{ env.RELEASE_PRODUCTION_BRANCH }}
+              3. Release workflow will trigger automatically

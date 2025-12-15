@@ -1,0 +1,67 @@
+name: dealnexa-sdk
+
+# IMPORTANT: This utility composer shows how an environment for a specific platform is created.
+# The main thing to notice is that this composer is the one creating the network that all other
+# libraries related to this topic management structure will connect to using ${GLOBAL_NETWORK}
+networks:
+  global-network:
+    name: ${GLOBAL_NETWORK}
+    driver: bridge
+    
+services:
+  # Sample single node setup (using env variables to show how to dynamically build values)
+  # If you intend to test the environment with single nodes ensure to set the correct values in the .env file as shown in the example file
+  kafka-node-single:
+    container_name: ${GLOBAL_KAFKA_NODES_NAME}-1
+    extends:
+      file: docker-compose.kafka.extension.yml
+      service: kafka-node
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENERS: "PLAINTEXT://${GLOBAL_KAFKA_NODES_NAME}-1:${GLOBAL_KAFKA_NODES_LISTENER_PORT},CONTROLLER://${GLOBAL_KAFKA_NODES_NAME}-1:${KAFKA_NODES_VOTER_PORT}"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://${GLOBAL_KAFKA_NODES_NAME}-1:${GLOBAL_KAFKA_NODES_LISTENER_PORT}"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@${GLOBAL_KAFKA_NODES_NAME}-1:${KAFKA_NODES_VOTER_PORT}"
+    volumes:
+      - ${GLOBAL_KAFKA_NODES_NAME}-1-data:/var/lib/kafka/data
+      - ${GLOBAL_KAFKA_NODES_NAME}-1-secrets:/etc/kafka/secrets
+
+  # Sample multi node setup (not using env variables to show the static result from dynamically built values)
+  # If you intend to test the environment with multi nodes ensure to set the correct values in the .env file as shown in the example file
+  kafka-node-1:
+    container_name: kafka-node-1
+    extends:
+      file: docker-compose.kafka.extension.yml
+      service: kafka-node
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENERS: "PLAINTEXT://kafka-node-1:9092,CONTROLLER://kafka-node-1:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka-node-1:9092"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-node-1:9093,2@kafka-node-2:9093"
+    volumes:
+      - kafka-node-1-data:/var/lib/kafka/data
+      - kafka-node-1-secrets:/etc/kafka/secrets
+
+  kafka-node-2:
+    container_name: kafka-node-2
+    extends:
+      file: docker-compose.kafka.extension.yml
+      service: kafka-node
+    environment:
+      KAFKA_NODE_ID: 2
+      KAFKA_LISTENERS: "PLAINTEXT://kafka-node-2:9092,CONTROLLER://kafka-node-2:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka-node-2:9092"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-node-1:9093,2@kafka-node-2:9093"
+    volumes:
+      - kafka-node-2-data:/var/lib/kafka/data
+      - kafka-node-2-secrets:/etc/kafka/secrets
+      
+volumes:
+  kafka-node-1-data:
+    driver: local
+  kafka-node-1-secrets:
+    driver: local
+  kafka-node-2-data:
+    driver: local
+  kafka-node-2-secrets:
+    driver: local
+

@@ -1,0 +1,127 @@
+name: 'Create Pull Request'
+description: 'Creates a GitHub Pull Request with optional labels and assignees'
+author: 'DealNexa'
+
+inputs:
+  github-token:
+    description: 'GitHub token for authentication'
+    required: true
+  title:
+    description: 'PR title'
+    required: true
+  head:
+    description: 'The name of the branch where your changes are implemented'
+    required: true
+  base:
+    description: 'The name of the branch you want the changes pulled into'
+    required: true
+  body:
+    description: 'PR body/description (supports markdown)'
+    required: true
+  labels:
+    description: 'Comma-separated list of labels to add to the PR (e.g., "release,automated")'
+    required: false
+    default: ''
+  assignees:
+    description: 'Comma-separated list of GitHub usernames to assign (e.g., "user1,user2")'
+    required: false
+    default: ''
+  reviewers:
+    description: 'Comma-separated list of GitHub usernames to request as reviewers (e.g., "user1,user2")'
+    required: false
+    default: ''
+  team-reviewers:
+    description: 'Comma-separated list of GitHub team slugs to request as reviewers (e.g., "team1,team2")'
+    required: false
+    default: ''
+
+outputs:
+  pr_number:
+    description: 'The number of the created PR'
+    value: ${{ steps.create.outputs.pr_number }}
+  pr_url:
+    description: 'The URL of the created PR'
+    value: ${{ steps.create.outputs.pr_url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Create Pull Request with metadata
+      id: create
+      uses: actions/github-script@v8
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          // Create the PR
+          const { data: pr } = await github.rest.pulls.create({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            title: ${{ toJSON(inputs.title) }},
+            head: ${{ toJSON(inputs.head) }},
+            base: ${{ toJSON(inputs.base) }},
+            body: ${{ toJSON(inputs.body) }}
+          });
+
+          console.log(`PR created: ${pr.html_url} (#${pr.number})`);
+
+          // Add labels if provided
+          const labelsInput = ${{ toJSON(inputs.labels) }}.trim();
+          if (labelsInput) {
+            const labels = labelsInput.split(',').map(l => l.trim()).filter(l => l);
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                labels: labels
+              });
+              console.log(`✓ Labels added: ${labels.join(', ')}`);
+            }
+          }
+
+          // Add assignees if provided
+          const assigneesInput = ${{ toJSON(inputs.assignees) }}.trim();
+          if (assigneesInput) {
+            const assignees = assigneesInput.split(',').map(a => a.trim()).filter(a => a);
+            if (assignees.length > 0) {
+              await github.rest.issues.addAssignees({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                assignees: assignees
+              });
+              console.log(`Assignees added: ${assignees.join(', ')}`);
+            }
+          }
+
+          // Add reviewers if provided
+          const reviewersInput = ${{ toJSON(inputs.reviewers) }}.trim();
+          const teamReviewersInput = ${{ toJSON(inputs.team-reviewers) }}.trim();
+
+          if (reviewersInput || teamReviewersInput) {
+            const reviewers = reviewersInput ? reviewersInput.split(',').map(r => r.trim()).filter(r => r) : [];
+            const teamReviewers = teamReviewersInput ? teamReviewersInput.split(',').map(t => t.trim()).filter(t => t) : [];
+            
+            if (reviewers.length > 0 || teamReviewers.length > 0) {
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+                reviewers: reviewers,
+                team_reviewers: teamReviewers
+              });
+              
+              if (reviewers.length > 0) {
+                console.log(`Reviewers requested: ${reviewers.join(', ')}`);
+              }
+              if (teamReviewers.length > 0) {
+                console.log(`Team reviewers requested: ${teamReviewers.join(', ')}`);
+              }
+            }
+          }
+
+          // Set outputs
+          core.setOutput('pr_number', pr.number);
+          core.setOutput('pr_url', pr.html_url);
+
+          return pr;

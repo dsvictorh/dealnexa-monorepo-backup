@@ -1,0 +1,9 @@
+﻿{
+  "solution": {
+    "path": "DealNexa.Net.Sdk.Topic.slnx",
+    "projects": [
+      "DealNexa.Net.Sdk.Topic.Client/DealNexa.Net.Sdk.Topic.Client.csproj",
+      "DealNexa.Net.Sdk.Topic.Core/DealNexa.Net.Sdk.Topic.Core.csproj"
+    ]
+  }
+}

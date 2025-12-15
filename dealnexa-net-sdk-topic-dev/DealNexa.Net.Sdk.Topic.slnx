@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DealNexa.Net.Sdk.Topic.Client/DealNexa.Net.Sdk.Topic.Client.csproj" />
+  <Project Path="DealNexa.Net.Sdk.Topic.Core/DealNexa.Net.Sdk.Topic.Core.csproj" />
+</Solution>
