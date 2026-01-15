@@ -1,0 +1,62 @@
+.svg(@url, @width: null, @height: null, @ratio: 1, @color: var(--color-primary), @adaptible: false) {
+   text-align: center;
+
+   &::after {
+      display: inline-block;
+      content: '';
+      & when (@adaptible = false) {
+         width: if(not(@width=null), @width, @height * @ratio);
+         height: if(not(@height=null), @height, @width * @ratio);
+      }
+
+      & when (@adaptible = true) {
+         width: if(not(@width=null), 100%, calc(100% * @ratio));
+         padding-bottom: if(not(@height=null), 0, calc(100% * @ratio));
+         height: if(not(@height=null), 100%, auto);
+         max-width: if(not(@width=null), @width, 0);
+         max-height: if(not(@height=null), @height, 0);
+      }
+
+      background-color: @color;
+
+      mask-image: url('/img/@{url}.svg');
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+
+      -webkit-mask-image: url('/img/@{url}.svg');
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+   }
+}
+
+.transition(@extra) {
+   transition:
+      box-shadow 0.05s 0.15s linear,
+      @extra;
+}
+
+.laptop(@rules) {
+   @media screen and (max-width: 1366px) {
+      @rules();
+   }
+}
+
+.laptop-height(@rules) {
+   @media screen and (max-height: 768px) {
+      @rules();
+   }
+}
+
+.tablet(@rules) {
+   @media screen and (max-width: 1024px) {
+      @rules();
+   }
+}
+
+.mobile(@rules) {
+   @media screen and (max-width: 720px) {
+      @rules();
+   }
+}

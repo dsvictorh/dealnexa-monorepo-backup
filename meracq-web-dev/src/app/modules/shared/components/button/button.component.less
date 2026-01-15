@@ -1,0 +1,137 @@
+@import '@meracq/functions';
+
+:host:not(:last-child) {
+   button,
+   a {
+      margin-bottom: 2rem;
+   }
+}
+
+button,
+a {
+   font-size: 1.6rem;
+   line-height: 1.4;
+   font-family: inherit;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 0.8rem;
+   text-decoration: none;
+   border-radius: 0.15rem;
+   background: none;
+   padding: 0;
+   border: none;
+   color: inherit;
+   .transition(~'background-color 0.15s linear, border-color 0.15s linear, transform 0.2s ease-out');
+
+   &:not(.simple) {
+      padding: 1rem 2.8rem;
+      border-radius: 1rem;
+   }
+
+   &.full-width {
+      width: 100%;
+      padding: 1.5rem 2.8rem;
+   }
+
+   &.loading {
+      cursor: progress;
+   }
+
+   &:not(:disabled),
+   &:not(.disabled) {
+      &.primary {
+         color: var(--color-white);
+         background: var(--color-primary);
+         border: solid var(--color-primary) 0.1rem;
+
+         &:hover:not(:active) {
+            background: var(--color-secondary);
+         }
+
+         &:focus:not(:active) {
+            background: var(--color-secondary);
+            box-shadow: 0 0 0 0.2rem var(--color-black);
+         }
+
+         i {
+            .svg('loading', 2.2rem, @color: var(--color-white));
+         }
+      }
+
+      &.secondary {
+         background: none;
+         color: var(--color-primary);
+         border: solid var(--color-primary) 0.1rem;
+
+         &:active {
+            border-color: var(--color-tertiary);
+         }
+
+         &:hover,
+         &:focus:not(:active) {
+            background: var(--color-tertiary);
+         }
+
+         i {
+            .svg('loading', 2.2rem);
+         }
+      }
+
+      &.tertiary {
+         &:hover,
+         &.loading {
+            background: var(--color-tertiary);
+            border: solid var(--color-tertiary) 0.1rem;
+            color: var(--color-primary);
+
+            i {
+               .svg('loading', 2.2rem, @color: var(--color-white));
+            }
+         }
+      }
+
+      &.inverted {
+         border: solid var(--color-white) 0.1rem;
+
+         &:hover {
+            background: rgba(255, 255, 255, 0.1);
+         }
+
+         &:focus:not(:active) {
+            box-shadow: 0 0 0 0.2rem var(--color-white);
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.1);
+         }
+      }
+
+      &.flat {
+         text-decoration: underline;
+
+         &:hover,
+         &:focus {
+            text-decoration: none;
+         }
+      }
+   }
+
+   &:active {
+      transform: scale(0.98);
+   }
+
+   &:disabled,
+   &.disabled {
+      border-color: var(--color-tertiary);
+      background: var(--color-tertiary);
+      color: var(--color-gray-4);
+      cursor: not-allowed;
+   }
+
+   i {
+      line-height: 0;
+
+      &::after {
+         animation: rotate-spin 2s linear infinite;
+      }
+   }
+}

@@ -20,7 +20,9 @@
          "@meracq/models": ["src/app/models"],
          "@meracq/services": ["src/app/services"],
          "@meracq/common/*": ["src/app/common/*"],
-         "@meracq/shared/*": ["src/app/modules/shared/*"]
+         "@meracq/shared/*": ["src/app/modules/shared/*"],
+         "@meracq/state": ["src/app/app.state.ts"],
+         "@meracq/functions": ["src/app/styles/functions.less"]
       }
    },
    "angularCompilerOptions": {

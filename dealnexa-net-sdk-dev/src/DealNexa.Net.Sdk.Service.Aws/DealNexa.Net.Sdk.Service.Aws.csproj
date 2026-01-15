@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Title>AWS Services Components Library</Title>
+    <PackageId>DealNexa.Net.Sdk.Service.Aws</PackageId>
+    <Description>AWS-specific components and utilities for DealNexa .NET SDK</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>configuration;aws;ssm;parameter-store</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+      <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.SimpleSystemsManagement" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DealNexa.Net.Sdk.Service\DealNexa.Net.Sdk.Service.csproj" />
+  </ItemGroup>
+
+</Project>

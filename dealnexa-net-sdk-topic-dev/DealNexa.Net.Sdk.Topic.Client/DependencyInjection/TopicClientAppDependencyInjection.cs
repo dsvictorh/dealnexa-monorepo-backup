@@ -14,14 +14,13 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
     public class TopicClientAppDependencyInjection
     {
         /// <summary>
-        /// The service collection used to register dependencies for the topic client app.
+        /// The service provider used to register dependencies for the topic client app.
         /// </summary>
-        public IServiceCollection Services { get; }
+        public IServiceProvider Services { get; }
 
         private readonly TopicClientApp _app;
         private readonly Dictionary<string, Type> _handlers;
-
-        private ServiceProvider? _provider;
+        private readonly IServiceCollection _services;
 
         /// <param name="services">The service collection to use for dependency injection.</param>
         /// <exception cref="InvalidOperationException">Thrown if called outside an entry point project (no entry assembly).</exception>
@@ -32,27 +31,27 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
                                 .GetName().Name ??
                                     throw new InvalidOperationException($"{nameof(TopicClientApp)} cannot be created outside an entry point project (Assembly.GetEntryAssembly() returned null).");
 
-            this.Services = services;
             this._app = new TopicClientApp(runningApp);
             this._handlers = new Dictionary<string, Type>();
+            this._services = services;
 
-            this.Services.AddSingleton<ITopicClientApp>(_app);
+            services.AddSingleton<ITopicClientApp>(_app);
+
+            this.Services = services.BuildServiceProvider();
         }
 
         /// <summary>
         /// Builds a <see cref="TopicClientAppDependencyInjection"/> instance using the provided schema configurations.
         /// </summary>
-        /// <param name="consumerSchemas">Optional dictionary mapping schema types to topics for consumers.</param>
-        /// <param name="producerSchemas">Optional enumerable of schema types for producers.</param>
+        /// <param name="consumerTopics">Array of topics to be used by consumers.</param>
+        /// <param name="producerTopics">Array of topics to be used by producers.</param>
         /// <param name="services">The service collection to use for dependency injection.</param>
         /// <returns>A configured <see cref="TopicClientAppDependencyInjection"/> instance.</returns>
-        internal static TopicClientAppDependencyInjection Build(Dictionary<Type, string[]>? consumerSchemas, IEnumerable<Type>? producerSchemas, IServiceCollection services)
+        internal static TopicClientAppDependencyInjection Build(string[]? consumerTopics, string[]? producerTopics, IServiceCollection services)
         {
             var dependencyInjectionApp = new TopicClientAppDependencyInjection(services);
-            var provider = services.BuildServiceProvider();
 
-            dependencyInjectionApp._provider = provider;
-            dependencyInjectionApp._app.Build(consumerSchemas, producerSchemas, provider.GetLogger());
+            dependencyInjectionApp._app.Build(consumerTopics, producerTopics, dependencyInjectionApp.Services.GetLogger<TopicClientApp>());
             return dependencyInjectionApp;
         }
 
@@ -66,11 +65,6 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
         {
             try
             {
-                if (this._provider == null)
-                {
-                    throw new InvalidOperationException($"Application has not been built. {nameof(TopicClientAppDependencyInjection.Build)} function was not called before running.");
-                }
-
                 await this._app.RunAsync(cancellationToken);
             }
             catch (Exception ex)
@@ -80,7 +74,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
             finally
             {
                 this._app.Dispose();
-                this._provider?.Dispose();
+                ((IDisposable)this.Services).Dispose();
             }
         }
 
@@ -118,7 +112,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
         /// <exception cref="Exception">Thrown if a handler does not have a <see cref="TopicAttribute"/> or if duplicate topic handlers are found.</exception>
         public TopicClientAppDependencyInjection MapTopicClientHandlers()
         {
-            var handlerTypes = this.Services.GetTopicHandlerTypes();
+            var handlerTypes = this._services.GetTopicHandlerTypes();
 
             foreach (var handlerType in handlerTypes)
             {
@@ -168,7 +162,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
         {
             return async (consumeResult, cancellationToken) =>
             {
-                using var scope = this._provider!.CreateScope();
+                using var scope = this.Services.CreateScope();
                 var service = (TopicHandlerBase<T>)scope.ServiceProvider.GetRequiredService(this._handlers[consumeResult.Topic]);
                 await service.Handle(consumeResult, cancellationToken);
             };
@@ -178,7 +172,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
         {
             return async (consumeResult, cancellationToken) =>
             {
-                using var scope = this._provider!.CreateScope();
+                using var scope = this.Services.CreateScope();
                 var service = (TopicHandlerBase)scope.ServiceProvider.GetRequiredService(this._handlers[consumeResult.Topic]);
                 await service.Handle(consumeResult, cancellationToken);
             };

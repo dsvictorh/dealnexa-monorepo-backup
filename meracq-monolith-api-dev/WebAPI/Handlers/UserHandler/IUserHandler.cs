@@ -1,9 +1,10 @@
-﻿using WebAPI.DataTransferObjects;
+﻿using Microsoft.AspNetCore.Mvc;
+using WebAPI.DataTransferObjects;
 
 namespace WebAPI.Handlers
 {
     public interface IUserHandler
     {
-        Task HandleAddNewUser(APIResponse response, AddNewUserDTO data);
+        Task<ActionResult<APIResponse>> HandleAddNewUser(APIResponse response, AddNewUserDTO data);
     }
 }

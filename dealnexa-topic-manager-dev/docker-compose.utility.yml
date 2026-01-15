@@ -9,7 +9,7 @@ services:
         GITHUB_DN_USERNAME: "${GITHUB_DN_USERNAME}"
         GITHUB_DN_TOKEN: "${GITHUB_DN_TOKEN}"
     image: topic-manager:latest
-    container_name: topic-manager
+    container_name: topic-manager-dev
     environment:
       GLOBAL_NETWORK: "${GLOBAL_NETWORK}"
       GLOBAL_REGISTRY_ROOT: "${GLOBAL_REGISTRY_ROOT}"
@@ -20,7 +20,6 @@ services:
       GLOBAL_KAFKA_NODES_COUNT: "${GLOBAL_KAFKA_NODES_COUNT}"
       RECREATE_MODE: "${RECREATE_MODE}" 
       RECREATE_MODE_RETRIES: "${RECREATE_MODE_RETRIES}" 
-    restart: "no"
     volumes:
       - ${GLOBAL_REGISTRY_ROOT}/${GLOBAL_SCHEMA_REGISTRY_FILE}:/app/${GLOBAL_SCHEMA_REGISTRY_FILE}:ro
       - ${GLOBAL_REGISTRY_ROOT}/${GLOBAL_TOPIC_REGISTRY_FILE}:/app/${GLOBAL_TOPIC_REGISTRY_FILE}:ro

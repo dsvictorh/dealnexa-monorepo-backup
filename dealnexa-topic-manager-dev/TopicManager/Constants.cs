@@ -2,6 +2,7 @@
 {
     public static class TopicManagerEnvironmentConstants
     {
+        public const string GLOBAL_NETWORK = "GLOBAL_NETWORK";
         public const string GLOBAL_SCHEMA_REGISTRY_FILE = "GLOBAL_SCHEMA_REGISTRY_FILE";
         public const string GLOBAL_TOPIC_REGISTRY_FILE = "GLOBAL_TOPIC_REGISTRY_FILE";
         public const string GLOBAL_TOPIC_TRASHBIN_FILE = "GLOBAL_TOPIC_TRASHBIN_FILE";

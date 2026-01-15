@@ -1,0 +1,34 @@
+@let id = config().id();
+@let required = config().required();
+@let disabled = config().disabled();
+@let readOnly = config().readOnly();
+@let messages = config().messages();
+@let label = configLabel();
+
+<div
+   class="meracq-form-control-field"
+   [ngClass]="{ 'read-only': disabled || readOnly }">
+   @if (label) {
+      <label
+         class="meracq-form-control-label"
+         [attr.for]="id"
+         [class.required]="required"
+         >{{ label }}</label
+      >
+   }
+   <ng-content />
+</div>
+
+@if (messages?.length > 0) {
+   <ul class="meracq-form-control-messages">
+      @for (message of messages; track $index) {
+         <li [class]="messageTypeField[message.type]">
+            @let icon = messageTypeIcon[message.type];
+            @if (icon != null) {
+               <meracq-icon [icon]="icon" />
+            }
+            <span>{{ message.text }}</span>
+         </li>
+      }
+   </ul>
+}

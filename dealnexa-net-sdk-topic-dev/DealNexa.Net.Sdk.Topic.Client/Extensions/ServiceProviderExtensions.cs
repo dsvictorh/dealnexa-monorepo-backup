@@ -18,9 +18,11 @@ namespace DealNexa.Net.Sdk.Topic.Client.Extensions
         /// An <see cref="ILogger"/> instance if available; otherwise <c>null</c>.
         /// </returns>
         /// <exception cref="ArgumentNullException">Thrown if <paramref name="provider"/> is null.</exception>
-        public static ILogger? GetLogger(this IServiceProvider provider)
+        public static ILogger<T>? GetLogger<T>(this IServiceProvider provider)
         {
-            return provider.GetService<ILogger<TopicClientApp>>() ?? provider.GetService<ILogger>();
+            var factory = provider.GetService<ILoggerFactory>();
+            var logger = factory?.CreateLogger<T>();
+            return logger;
         }
     }
 }

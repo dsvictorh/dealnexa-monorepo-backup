@@ -1,11 +1,39 @@
+@import './app/styles/functions';
+@import './app/styles/theme';
+@import './app/styles/animations';
 @import './app/styles/reset';
 
+/* STRUCTURE */
 html {
    font-size: 10px;
    height: 100%;
+
+   .laptop-height({
+      font-size: 9px;
+   });
+
+   .mobile({
+      font-size: 9px;
+   });
 }
 
 body {
+   font-family: 'Nunito Sans', Helvetica, sans-serif;
+   font-weight: 400;
    font-size: 1.4rem;
+   line-height: 1;
    height: 100%;
+   overflow: hidden;
+}
+
+/* LAYOUT */
+h1 {
+   font-weight: 800;
+   font-size: 2.4rem;
+   margin-bottom: 1.5rem;
+   color: var(--color-primary);
+}
+
+p {
+   margin-bottom: 1.5rem;
 }

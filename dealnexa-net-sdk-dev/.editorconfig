@@ -1,0 +1,93 @@
+root = true
+# editorconfig.org
+
+# top-most EditorConfig file
+
+# Default settings:
+# A newline ending every file
+# Use 4 spaces as indentation
+[*]
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+# C# files
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# Microsoft .NET properties
+# IDE0290: Use primary constructor
+dotnet_diagnostic.IDE0290.severity = none
+
+# IDE0130: Namespace does not match folder structure
+dotnet_diagnostic.IDE0130.severity = none
+
+# IDE0028: Simplify collection initialization
+dotnet_diagnostic.IDE0028.severity = none
+
+# IDE0090: Simplify object initialization
+dotnet_diagnostic.IDE0090.severity = none
+
+# IDE1005: Delegate invocation can be simplified.
+dotnet_diagnostic.IDE1005.severity = none
+
+# CA1873: Avoid potentially expensive logging
+dotnet_diagnostic.CA1873.severity = none
+
+[*.json]
+indent_style = space
+indent_size = 3
+
+# Xml files
+[*.xml]
+max_line_length = off
+indent_style = space
+indent_size = 2
+
+# Python files
+[*.py]
+indent_style = space
+indent_size = 4
+
+# JavaScript files
+[*.js]
+indent_style = space
+indent_size = 2
+quote_type = single
+
+# TypeScript files
+[*.ts]
+indent_style = space
+indent_size = 2
+quote_type = single
+
+# Shell scripts
+[*.sh]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+
+# Windows batch files
+[*.{cmd, bat, ps1}]
+indent_style = space
+indent_size = 2
+end_of_line = crlf
+
+# Terraform files
+[*.{tf, tfvars, tpl, hcl}]
+indent_style = space
+indent_size = 2
+
+# Xml project files
+[*.{csproj,props,vcxproj,vcxproj.filters,proj,nativeproj,locproj}]
+max_line_length = off
+indent_style = space
+indent_size = 4
+
+# YAML files in .github directory
+[.github/**/*.yml]
+indent_style = space
+indent_size = 2
+quote_type = single

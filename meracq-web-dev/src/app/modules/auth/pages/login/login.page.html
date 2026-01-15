@@ -1,0 +1,68 @@
+@let messages = validations();
+
+@if (mfaInfo() == null) {
+   <meracq-content [withLogo]="true" (formSubmit)="handleSubmit()">
+      <h1>Log in</h1>
+      <meracq-textbox
+         id="email"
+         label="Email"
+         name="email"
+         type="email"
+         [messages]="messages['email']"
+         [(value)]="email"
+         (input)="cleanValidation('email')" />
+      <meracq-password
+         id="password"
+         label="Password"
+         name="password"
+         [passwordMessages]="messages['password']"
+         [(password)]="password"
+         (passwordInput)="cleanValidation('password')" />
+      <p>
+         By continuing, you agree to our
+         <a routerLink="/login">Terms & Conditions</a>
+      </p>
+      <meracq-button
+         type="submit"
+         variation="primary"
+         [fullWidth]="true"
+         [loading]="loading()">
+         Log in
+      </meracq-button>
+      <p class="sign-up">
+         Don't have an account? <a routerLink="/signup">Sign up</a>
+      </p>
+   </meracq-content>
+} @else {
+   <meracq-content [withLogo]="true" (formSubmit)="handleMfa()">
+      <h1>2-Step Verification</h1>
+      <p>
+         A verification code was sent to {{ email() }}. Check your email and
+         enter de code below.
+      </p>
+      @for (message of messages['oob']; track $index) {
+         <p>{{ message }}</p>
+      }
+      <meracq-textbox
+         id="code"
+         label="Verification code"
+         name="code"
+         type="text"
+         [messages]="messages['code']"
+         [value]="mfaInfo().code"
+         (input)="cleanValidation('code')"
+         (valueChange)="handleMfaValueChange($event)" />
+      <meracq-button
+         type="submit"
+         variation="primary"
+         [fullWidth]="true"
+         [loading]="loading()">
+         Verify
+      </meracq-button>
+      <p class="back">
+         <meracq-button [fullWidth]="true" (clicked)="backToLogIn()">
+            Back to log in
+         </meracq-button>
+      </p>
+   </meracq-content>
+}

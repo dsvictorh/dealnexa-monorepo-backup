@@ -1,0 +1,32 @@
+name: PR Auto-Labeler (Trigger Example)
+
+# This is an EXAMPLE workflow showing how to use the auto-label-pr action.
+# Copy this file to your repository's .github/workflows/ folder to enable automatic PR labeling.
+
+on:
+  # Run CI on pull requests
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  auto-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto label PR
+        id: label
+        uses: deal-nexa/dealnexa-actions/auto-label-pr@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ github.event.pull_request.number }}
+
+      - name: Log Summary
+        if: steps.label.outputs.labels-count > 0
+        uses: deal-nexa/dealnexa-actions/log-message@v1
+        with:
+          title: Labels Applied
+          message: Added ${{ steps.label.outputs.labels-count }} label(s) → ${{ steps.label.outputs.labels }}
+          type: info

@@ -14,19 +14,21 @@ namespace DealNexa.Net.Sdk.Topic.Client
     /// </summary>
     public sealed class TopicClientApp : ITopicClientApp, IDisposable
     {
+        private readonly string _key;
         private readonly string _name;
         private readonly ConcurrentDictionary<Type, IClientConsumerRunner> _consumers;
-        private readonly ConcurrentDictionary<Type, IClientProducer<Event>> _producers;
+        private readonly ConcurrentDictionary<Type, object> _producers;
 
         private ILogger? _logger;
         private CancellationToken _cancellationToken;
 
-        /// <param name="app"> Arbitrary value identifier used for logging and orchestration purposes.</param>
+        /// <param name="app">App key value identifier used for logging and orchestration purposes.</param>
         public TopicClientApp(string app)
         {
+            this._key = app;
             this._name = $"{app}-{Guid.NewGuid()}";
             this._consumers = new ConcurrentDictionary<Type, IClientConsumerRunner>();
-            this._producers = new ConcurrentDictionary<Type, IClientProducer<Event>>();
+            this._producers = new ConcurrentDictionary<Type, object>();
         }
 
         /// <summary>
@@ -40,21 +42,21 @@ namespace DealNexa.Net.Sdk.Topic.Client
         /// <summary>
         /// Builds the client app by registering consumers and producers for given schemas.
         /// </summary>
-        /// <param name="consumerSchemas">Dictionary mapping schema types to topics for consumers. Default: empty.</param>
-        /// <param name="producerSchemas">Enumerable of schema types for producers. Default: empty.</param>
+        /// <param name="consumerTopics">Optional array of topics to be used by consumers. Default: empty.</param>
+        /// <param name="producerTopics">Optional array of topics to be used by producers. Default: empty.</param>
         /// <param name="logger">Optional logger instance.</param>
         /// <exception cref="ArgumentException">Thrown if a provided Type does not inherit from <see cref="Schema"/>.</exception>
         /// <exception cref="InvalidOperationException">Thrown if a consumer or producer instance cannot be created.</exception>
 
-        public void Build(Dictionary<Type, string[]>? consumerSchemas = null, IEnumerable<Type>? producerSchemas = null, ILogger? logger = null)
+        public void Build(string[]? consumerTopics = null, string[]? producerTopics = null, ILogger<TopicClientApp>? logger = null)
         {
-            // Print global configuration settings ensures failure if required env variables are missing
+            TopicClientConfig.Build(logger);
             TopicClientConfig.PrintConfiguration();
 
             this._logger = logger;
 
-            consumerSchemas ??= new Dictionary<Type, string[]>();
-            producerSchemas ??= [];
+            var consumerSchemas = TopicClientConfig.SchemaRegistry.GetAppConsumers(consumerTopics ?? []);
+            var producerSchemas = TopicClientConfig.SchemaRegistry.GetAppProducers(producerTopics ?? []);
 
             // Register consumers for each schema type
             foreach (var schema in consumerSchemas)
@@ -63,7 +65,7 @@ namespace DealNexa.Net.Sdk.Topic.Client
                 var topics = schema.Value;
 
                 // Validate if producer has payload through generics and build accordingly or a "no payload" handler
-                if (type != EventConstants.NoPayload)
+                if (type != EventTypes.NoPayload)
                 {
                     // Only types inheriting from Schema can be used
                     if (!typeof(Schema).IsAssignableFrom(type))
@@ -77,6 +79,7 @@ namespace DealNexa.Net.Sdk.Topic.Client
 
                     var consumer = (IClientConsumerRunner)(Activator.CreateInstance(
                         consumerType,
+                        this._key,
                         this._name,
                         true,
                         logger,
@@ -88,7 +91,7 @@ namespace DealNexa.Net.Sdk.Topic.Client
                 else
                 {
                     // Create "no payload" consumer
-                    this._consumers[EventConstants.NoPayload] = new ClientConsumer<Event>(this._name, true, logger, topics);
+                    this._consumers[EventTypes.NoPayload] = new ClientConsumer<Event>(this._key, this._name, true, logger, topics);
                 }
             }
 
@@ -96,7 +99,7 @@ namespace DealNexa.Net.Sdk.Topic.Client
             foreach (var type in producerSchemas)
             {
                 // Validate if producer has payload through generics and build accordingly or a "no payload" handler
-                if (type != EventConstants.NoPayload)
+                if (type != EventTypes.NoPayload)
                 {
                     // Only types inheriting from Schema can be used
                     if (!typeof(Schema).IsAssignableFrom(type))
@@ -108,18 +111,18 @@ namespace DealNexa.Net.Sdk.Topic.Client
                     var eventType = typeof(Event<>).MakeGenericType(type);
                     var producerType = typeof(ClientProducer<>).MakeGenericType(eventType);
 
-                    var producer = (IClientProducer<Event>)(Activator.CreateInstance(
-                        type,
+                    var producer = Activator.CreateInstance(
+                        producerType,
                         this._name,
                         this._logger
-                    ) ?? throw new InvalidOperationException($"Failed to create consumer for {eventType.FullName}"));
+                    ) ?? throw new InvalidOperationException($"Failed to create producer for {eventType.FullName}");
 
                     this._producers[type] = producer;
                 }
                 else
                 {
                     // Create "no payload" producer
-                    this._producers[EventConstants.NoPayload] = new ClientProducer<Event>(this._name, logger);
+                    this._producers[EventTypes.NoPayload] = new ClientProducer<Event>(this._name, logger);
                 }
             }
         }
@@ -140,12 +143,10 @@ namespace DealNexa.Net.Sdk.Topic.Client
                 // Start each consumer in its own task
                 foreach (var (_, consumer) in this._consumers)
                 {
-                    TopicClientLogger.Log(
-                        $"Consumer {consumer.GroupId} listening...",
-                        this._logger,
-                        LogLevel.Information
+                    this._logger?.LogInformation(
+                        "Consumer {clientId} listening...",
+                        consumer.ClientId
                     );
-                    Console.WriteLine();
 
                     // Create asynchrounous task for one consumer
                     tasks.Add(Task.Run(async () =>
@@ -162,29 +163,29 @@ namespace DealNexa.Net.Sdk.Topic.Client
                             }
                             catch (Exception ex) when (ex is not OperationCanceledException)
                             {
-                                TopicClientLogger.Log(
-                                    $"Error in consumer {consumer.GroupId}: {ex.Message}",
-                                    this._logger,
-                                    LogLevel.Error
+                                this._logger?.LogError(
+                                    "Error in consumer '{clientId}': {message}",
+                                    consumer.ClientId,
+                                    ex.Message
                                 );
                                 retries++;
 
-                                if (retries > ConsumerConstants.MAX_CONSUMER_FAILURES)
+                                if (retries > Consumer.MAX_CONSUMER_FAILURES)
                                 {
-                                    TopicClientLogger.Log(
-                                        $"Consumer {consumer.GroupId} exceeded retry limit.",
-                                        this._logger,
-                                        LogLevel.Critical
+                                    this._logger?.LogCritical(
+                                        "Consumer '{clientId}' exceeded retry limit.",
+                                        consumer.ClientId
                                     );
                                     throw;
                                 }
 
                                 // Exponential backoff before retry
                                 var resume = TimeSpan.FromSeconds(Math.Pow(2, retries));
-                                TopicClientLogger.Log(
-                                    $"Consumer {consumer.GroupId} resuming in {resume}s... (Retry {retries})",
-                                    this._logger,
-                                    LogLevel.Warning
+                                this._logger?.LogWarning(
+                                    "Consumer {clientId} resuming in {resume}s... (Retry {retries})",
+                                    consumer.ClientId,
+                                    resume,
+                                    retries
                                 );
                                 await Task.Delay(resume, cancellationToken);
                             }
@@ -192,27 +193,26 @@ namespace DealNexa.Net.Sdk.Topic.Client
                     }, cancellationToken));
                 }
 
-                TopicClientLogger.Log(
-                    $"Client app '{this._name}' starting...",
-                    this._logger,
-                    LogLevel.Information
+                this._logger?.LogDebug(
+                    "Client app '{name}' starting...",
+                    this._name
                 );
 
                 //App can finish when all consumers are stopped
                 await Task.WhenAll(tasks);
 
-                TopicClientLogger.Log(
-                    $"Client app '{this._name}' stopping...",
-                    this._logger,
-                    LogLevel.Information
+                this._logger?.LogDebug(
+                    "Client app '{name}' stopping...",
+                    this._name
                 );
             }
             catch (Exception ex)
             {
-                TopicClientLogger.Log(
-                    $"Client app '{this._name}' {nameof(this.RunAsync)} unexpected error: {ex.Message} - Forcing shutdown...",
-                    this._logger,
-                    LogLevel.Critical
+                this._logger?.LogCritical(
+                    "Client app '{name}' {nameOfRunAsync} unexpected error: {message} - Forcing shutdown...",
+                    this._name,
+                    nameof(TopicClientApp.RunAsync),
+                    ex.Message
                 );
             }
         }
@@ -244,9 +244,9 @@ namespace DealNexa.Net.Sdk.Topic.Client
         /// <exception cref="KeyNotFoundException">Thrown if no consumer is registered for the "no payload" event.</exception>
         public void SetTopicHandler(string topic, Func<ConsumeResult<string, Event>, CancellationToken, Task> handler)
         {
-            if (!this._consumers.TryGetValue(EventConstants.NoPayload, out var consumer))
+            if (!this._consumers.TryGetValue(EventTypes.NoPayload, out var consumer))
             {
-                throw new KeyNotFoundException($"Client app '{this._name}' doesn't have a consumer registered for schema type '{EventConstants.NoPayload.FullName}'");
+                throw new KeyNotFoundException($"Client app '{this._name}' doesn't have a consumer registered for schema type '{EventTypes.NoPayload.FullName}'");
             }
 
             ((IClientConsumer<Event>)consumer).SetTopicHandler(topic, handler);
@@ -265,10 +265,10 @@ namespace DealNexa.Net.Sdk.Topic.Client
             var type = typeof(T);
             if (!this._producers.TryGetValue(type, out var producer))
             {
-                throw new KeyNotFoundException($"Client app '{this._name}' doesn't have a producer registered for schema type '{EventConstants.NoPayload.FullName}'");
+                throw new KeyNotFoundException($"Client app '{this._name}' doesn't have a producer registered for schema type '{EventTypes.NoPayload.FullName}'");
             }
 
-            await producer.PostEventAsync(topic, e, partitionKey, this._cancellationToken);
+            await ((IClientProducer<Event<T>>)producer).PostEventAsync(topic, e, partitionKey, this._cancellationToken);
         }
 
         /// <summary>
@@ -280,12 +280,12 @@ namespace DealNexa.Net.Sdk.Topic.Client
         /// <exception cref="KeyNotFoundException">Thrown if no producer is registered for the "no payload" event.</exception>
         public async Task PostEventAsync(string topic, Event e, string? partitionKey = null)
         {
-            if (!this._producers.TryGetValue(EventConstants.NoPayload, out var producer))
+            if (!this._producers.TryGetValue(EventTypes.NoPayload, out var producer))
             {
-                throw new KeyNotFoundException($"Client app '{this._name}' doesn't have a producer registered for schema type '{EventConstants.NoPayload.FullName}'");
+                throw new KeyNotFoundException($"Client app '{this._name}' doesn't have a producer registered for schema type '{EventTypes.NoPayload.FullName}'");
             }
 
-            await producer.PostEventAsync(topic, e, partitionKey, this._cancellationToken);
+            await ((IClientProducer<Event>)producer).PostEventAsync(topic, e, partitionKey, this._cancellationToken);
         }
 
         /// <summary>

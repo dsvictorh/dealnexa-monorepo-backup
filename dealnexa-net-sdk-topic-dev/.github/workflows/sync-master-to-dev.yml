@@ -1,167 +1,18 @@
-name: Sync - Master to Dev
+name: Sync Master to Dev
 
 on:
-  workflow_call:
+  # Allow manual triggering for ad-hoc syncs
   workflow_dispatch:
 
 permissions:
   contents: write
 
-env:
-  SOURCE_BRANCH: 'master'
-  TARGET_BRANCH: 'dev'
-
 jobs:
   sync-to-dev:
-    runs-on: ubuntu-latest
-
-    steps:
-      # Generate GitHub App token
-      - name: Generate GitHub App token
-        id: generate-token
-        uses: actions/create-github-app-token@v1
-        with:
-          app-id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
-          private-key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}
-
-      # Checkout target branch
-      - name: Checkout dev branch
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ env.TARGET_BRANCH }}
-          fetch-depth: 0
-          token: ${{ steps.generate-token.outputs.token }}
-
-      # Log commit info
-      - name: Log sync information
-        uses: ./.github/actions/log-message
-        with:
-          title: Master to Dev Sync Triggered
-          message: |
-            Source: ${{ env.SOURCE_BRANCH }}
-            Target: ${{ env.TARGET_BRANCH }}
-            Commit SHA: ${{ github.sha }}
-          type: info
-
-      # Check if sync is needed
-      - name: Check if sync is needed
-        id: check_sync
-        run: |
-          # Configure git
-          git config user.name "dealnexa-devops-engine[bot]"
-          git config user.email "dealnexa-devops-engine[bot]@users.noreply.github.com"
-
-          # Fetch latest from master
-          git fetch origin ${{ env.SOURCE_BRANCH }}
-
-          # Get the commit SHAs
-          MASTER_SHA=$(git rev-parse origin/${{ env.SOURCE_BRANCH }})
-          DEV_SHA=$(git rev-parse HEAD)
-
-          echo "Master SHA: $MASTER_SHA"
-          echo "Dev SHA: $DEV_SHA"
-
-          # Check if branches point to the same commit
-          if [ "$MASTER_SHA" == "$DEV_SHA" ]; then
-            echo "sync_needed=false" >> $GITHUB_OUTPUT
-            echo "Branches point to the same commit (no sync needed)"
-            exit 0
-          fi
-
-          # Check if master is already merged into dev by looking at merge base
-          MERGE_BASE=$(git merge-base origin/${{ env.SOURCE_BRANCH }} HEAD)
-          
-          if [ "$MERGE_BASE" == "$MASTER_SHA" ]; then
-            echo "sync_needed=false" >> $GITHUB_OUTPUT
-            echo "Master is already fully merged into dev (dev is ahead)"
-            exit 0
-          fi
-
-          # Sync is needed
-          echo "sync_needed=true" >> $GITHUB_OUTPUT
-          echo "Master has commits that need to be synced to dev"
-          
-          # Count commits to sync
-          COMMITS_TO_SYNC=$(git rev-list --count HEAD..origin/${{ env.SOURCE_BRANCH }})
-          echo "commits_to_sync=$COMMITS_TO_SYNC" >> $GITHUB_OUTPUT
-          echo "Commits to sync: $COMMITS_TO_SYNC"
-
-      # Merge and push changes
-      - name: Merge and push to dev
-        if: steps.check_sync.outputs.sync_needed == 'true'
-        id: merge
-        continue-on-error: true
-        run: |
-          echo "Merging ${{ env.SOURCE_BRANCH }} into ${{ env.TARGET_BRANCH }}..."
-
-          # Attempt fast-forward merge first
-          if git merge origin/${{ env.SOURCE_BRANCH }} --ff-only; then
-            echo "Fast-forward merge successful"
-            echo "merge_type=fast-forward" >> $GITHUB_OUTPUT
-            echo "merge_status=success" >> $GITHUB_OUTPUT
-          else
-            # If fast-forward fails, do a regular merge
-            echo "Fast-forward not possible, performing regular merge..."
-            
-            if git merge origin/${{ env.SOURCE_BRANCH }} --no-edit -m "Merge ${{ env.SOURCE_BRANCH }} into ${{ env.TARGET_BRANCH }}
-
-          Syncing latest changes from master (commit: ${{ github.sha }})
-          Commits merged: ${{ steps.check_sync.outputs.commits_to_sync }}
-
-          Automated sync by GitHub Actions"; then
-              echo "merge_type=merge-commit" >> $GITHUB_OUTPUT
-              echo "merge_status=success" >> $GITHUB_OUTPUT
-            else
-              echo "merge_status=conflict" >> $GITHUB_OUTPUT
-              echo "Merge failed due to conflicts"
-              exit 1
-            fi
-          fi
-
-          # Push changes if merge was successful
-          if [ "$?" -eq 0 ]; then
-            git push origin ${{ env.TARGET_BRANCH }}
-            echo "Changes pushed to ${{ env.TARGET_BRANCH }}"
-          fi
-
-      # Handle merge conflicts
-      - name: Notify merge conflicts
-        if: steps.check_sync.outputs.sync_needed == 'true' && steps.merge.outputs.merge_status == 'conflict'
-        uses: ./.github/actions/log-message
-        with:
-          title: MERGE CONFLICT DETECTED
-          message: |
-            The automated sync from master to dev encountered merge conflicts.
-
-            Manual Resolution Steps:
-
-            1. Checkout dev branch:
-                git checkout dev
-                git pull origin dev
-
-            2. Merge master and resolve conflicts:
-                git merge origin/master
-                # Resolve conflicts in your editor
-                git add .
-                git commit
-
-            3. Push the resolved merge:
-                git push origin dev
-          type: error
-
-      - name: Fail workflow on conflict
-        if: steps.check_sync.outputs.sync_needed == 'true' && steps.merge.outputs.merge_status == 'conflict'
-        run: exit 1
-
-      # Sync Summary
-      - name: Sync Summary
-        uses: ./.github/actions/log-message
-        with:
-          title: Sync Completed
-          message: |
-            From: ${{ env.SOURCE_BRANCH }}
-            To: ${{ env.TARGET_BRANCH }}
-            Commit: ${{ github.sha }}
-            Merge Type: ${{ steps.merge.outputs.merge_type || 'N/A' }}
-            Status: ${{ steps.check_sync.outputs.sync_needed == 'false' && 'No sync needed (branches already in sync)' || format('Successfully synced {0} commit(s)', steps.check_sync.outputs.commits_to_sync) }}
-          type: info
+    uses: deal-nexa/dealnexa-actions/.github/workflows/sync-branches.yml@v1
+    with:
+      source_branch: 'master'
+      target_branch: 'dev'
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}

@@ -13,7 +13,7 @@ namespace DealNexa.Net.Sdk.Topic.Client
         /// Abstract method to handle a consumed message with a typed event payload.
         /// Must be implemented by derived classes.
         /// </summary>
-        /// <param name="result">The consumed message containing key and Event&lt;T&gt; value.</param>
+        /// <param name="result">The consumed message containing key and <see cref="Event{T}"/> value.</param>
         /// <param name="cancellationToken">Token to observe for cancellation requests.</param>
         public abstract Task Handle(ConsumeResult<string, Event<T>> result, CancellationToken cancellationToken);
     }
@@ -27,7 +27,7 @@ namespace DealNexa.Net.Sdk.Topic.Client
         /// Abstract method to handle a consumed message without a payload.
         /// Must be implemented by derived classes.
         /// </summary>
-        /// <param name="result">The consumed message containing key and Event value.</param>
+        /// <param name="result">The consumed message containing key and <see cref="Event"/> value.</param>
         /// <param name="cancellationToken">Token to observe for cancellation requests.</param>
         public abstract Task Handle(ConsumeResult<string, Event> result, CancellationToken cancellationToken);
     }

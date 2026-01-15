@@ -1,6 +1,6 @@
-export type APIResponse<T> = {
+export type IApiResponse = {
    httpStatusCode: number;
    success: boolean;
-   messages: string[]; //TODO: How to handle message or messages?
-   data: T;
+   messages: Record<string, string[]>;
+   data: unknown;
 };

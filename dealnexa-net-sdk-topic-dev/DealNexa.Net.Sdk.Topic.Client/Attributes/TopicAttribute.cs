@@ -8,7 +8,7 @@
     public sealed class TopicAttribute : Attribute
     {
         /// <summary>
-        /// Gets the name of the topic associated with the handler.
+        /// The name of the topic associated with the handler.
         /// </summary>
         public string Topic { get; }
 

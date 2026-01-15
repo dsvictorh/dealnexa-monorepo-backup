@@ -1,6 +1,7 @@
 ﻿using BusinessLayer.Services;
 using DataLayer.Entity.Models;
 using Mapster;
+using Microsoft.AspNetCore.Mvc;
 using WebAPI.DataTransferObjects;
 
 namespace WebAPI.Handlers
@@ -16,13 +17,14 @@ namespace WebAPI.Handlers
             this._userService = userService;
         }
 
-        public async Task HandleAddNewUser(APIResponse response, AddNewUserDTO data)
+        public async Task<ActionResult<APIResponse>> HandleAddNewUser(APIResponse response, AddNewUserDTO data)
         {
             var entity = data.Adapt<User>();
             var result = await this._userService.AddNewUser(entity);
             response.Success = result.Success;
             response.Messages = result.Errors;
             response.Data = entity.Adapt<GetUserDTO>();
+            return response;
         }
     }
 }

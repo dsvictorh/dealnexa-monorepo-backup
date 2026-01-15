@@ -1,13 +1,10 @@
-type Constructable = new (...args: unknown[]) => unknown;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any to ensure all objects with constructor fit the type
+type Constructable = new (...args: any[]) => unknown;
 
-type Primitive =
-   | StringConstructor
-   | NumberConstructor
-   | BooleanConstructor
-   | BigIntConstructor
-   | SymbolConstructor;
+type Primitive = StringConstructor | NumberConstructor | BooleanConstructor | BigIntConstructor | SymbolConstructor;
 
 type Prop = Constructable | Primitive;
+type Dictionary = Record<string | number | symbol, Prop>;
 
 export type PropObject = Record<string, unknown>;
 
@@ -18,21 +15,43 @@ export type PropObject = Record<string, unknown>;
 export class BaseModel {
    private static _primitives: Primitive[] = [String, Number, Boolean, BigInt, Symbol];
 
-   protected init(data: PropObject, props: { [key: string]: Prop | Prop[] }): void {
+   protected init(
+      data: PropObject | null,
+      props: Record<string, [prop: Prop, descriptors?: { isArray?: boolean; isDictionary?: boolean }]>
+   ): void {
       // Deep copy values
       data = data ? JSON.parse(JSON.stringify(data)) : {};
 
       // Iterate over all properties of derived class to ensure the model's structure
       for (const key in props) {
-         const prop = props[key];
+         const [prop, { isArray = false, isDictionary = false } = {}] = props[key];
+         const obj = this as Record<string, unknown>;
 
-         if (Array.isArray(prop)) {
-            (this as Record<string, unknown>)[key] =
-               (data[key] as unknown[])?.map((item: unknown) => this.getNewProp(item, prop[0])) ??
-               [];
+         if (isDictionary) {
+            const subObj = {} as Record<string, unknown>;
+            const subData = data[key] as Dictionary;
+            for (const subkey in subData) {
+               this.initializeProp(subObj, subkey, subData[subkey], prop, isArray);
+            }
+
+            obj[key] = subObj;
          } else {
-            (this as Record<string, unknown>)[key] = this.getNewProp(data[key], prop);
+            this.initializeProp(obj, key, data[key], prop, isArray);
          }
+      }
+   }
+
+   private initializeProp(
+      obj: Record<string, unknown>,
+      key: string,
+      value: unknown,
+      prop: Prop,
+      isArray: boolean
+   ): void {
+      if (isArray) {
+         obj[key] = (value as unknown[])?.map((item: unknown) => this.getNewProp(item, prop)) ?? [];
+      } else {
+         obj[key] = this.getNewProp(value, prop);
       }
    }
 

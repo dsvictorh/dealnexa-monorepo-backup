@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<Title>Base Logging Components Library</Title>
+		<PackageId>DealNexa.Net.Sdk.Logging</PackageId>
+		<Description>Base logging components and configuration for DealNexa .NET SDK</Description>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageTags>logging;configuration;abstractions</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="/" />
+	</ItemGroup>
+</Project>

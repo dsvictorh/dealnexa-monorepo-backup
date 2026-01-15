@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Title>Basic Components Library</Title>
+        <PackageId>DealNexa.Net.Sdk.Basics</PackageId>
+        <Description>Basic components and utilities for DealNexa .NET SDK</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageTags>utilities;basics;helpers;validators</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+
+</Project>

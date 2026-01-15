@@ -1,14 +1,16 @@
 ﻿using Confluent.Kafka;
+using DealNexa.Net.Sdk.Topic.Core;
 using Microsoft.Extensions.Logging;
+using System.Runtime.Serialization;
 using System.Text.Json;
 
 namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
 {
     /// <summary>
-    /// Consumer deserializer that converts objects of type  JSON byte arrays into <typeparamref name="T"/>.
+    /// Consumer deserializer that converts objects of type JSON byte arrays into <typeparamref name="T"/>.
     /// </summary>
     /// <typeparam name="T">The type of object to deserialize.</typeparam>
-    public class ClientConsumerDeserializer<T> : IDeserializer<T> 
+    public class ClientConsumerDeserializer<T> : IDeserializer<T> where T : Event
     {
         private readonly ILogger? _logger;
         private readonly JsonSerializerOptions _options;
@@ -26,6 +28,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         /// Logs the serialized payload if a logger is provided.
         /// </summary>
         /// <param name="data">The object to deserialize.</param>
+        /// <param name="isNull">Whether the value is null.</param>
         /// <param name="context">Deserialization context, including topic information.</param>
         /// <returns>A new instance of <typeparamref name="T"/>.</returns>
         /// <exception cref="NotSupportedException">Thrown if the type <typeparamref name="T"/> is not supported by <see cref="JsonSerializer"/>.</exception>
@@ -34,19 +37,22 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         {
             if (isNull || data.IsEmpty)
             {
-                return default!;
+                throw new SerializationException("Event payload cannot be null");
             }
 
-            var deserialized = JsonSerializer.Deserialize<T>(data, this._options);
+            var deserialized = JsonSerializer.Deserialize<T>(data, this._options)
+                ?? throw new SerializationException("Event payload deserialized into null");
 
-            //TODO: create extension method to obfuscate schemas for PII and other sensitive information inside paylods for logging
-            TopicClientLogger.Log(
-                $"Receiving topic {context.Topic}: {JsonSerializer.Serialize(deserialized, deserialized!.GetType(), this._options)}",
-                this._logger,
-                LogLevel.Debug
+            //TODO: Validate schema and throw exception if not valid
+
+            this._logger?.LogDebug(
+                "Deserialized topic '{topic}' with correlationId '{correlationId}': {event}",
+                context.Topic,
+                deserialized.CorrelationId,
+                JsonSerializer.Serialize(deserialized, deserialized.GetType(), this._options)
             );
 
-            return deserialized!;
+            return deserialized;
         }
     }
 }

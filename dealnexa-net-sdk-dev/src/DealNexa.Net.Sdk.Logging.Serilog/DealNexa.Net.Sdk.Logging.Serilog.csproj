@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Title>Serilog Logging Configuration Library</Title>
+        <PackageId>DealNexa.Net.Sdk.Logging.Serilog</PackageId>
+        <Description>.NET Development Logging Configuration Library</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageTags>logging;serilog;grafana;loki;file</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Serilog.Expressions" />
+        <PackageReference Include="Serilog.Extensions.Logging" />
+        <PackageReference Include="Serilog.Settings.Configuration" />
+        <PackageReference Include="Serilog.Sinks.Console" />
+        <PackageReference Include="Serilog.Sinks.File" />
+        <PackageReference Include="Serilog.Sinks.Grafana.Loki" />
+        <PackageReference Include="Serilog" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\DealNexa.Net.Sdk.Basics\DealNexa.Net.Sdk.Basics.csproj" />
+        <ProjectReference Include="..\DealNexa.Net.Sdk.Logging\DealNexa.Net.Sdk.Logging.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="README.md" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>

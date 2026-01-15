@@ -1,0 +1,12 @@
+﻿{
+  "solution": {
+    "path": "DealNexa.Net.Sdk.slnx",
+    "projects": [
+      "src/DealNexa.Net.Sdk.Basics/DealNexa.Net.Sdk.Basics.csproj",
+      "src/DealNexa.Net.Sdk.Service/DealNexa.Net.Sdk.Service.csproj",
+      "src/DealNexa.Net.Sdk.Logging.Serilog/DealNexa.Net.Sdk.Logging.Serilog.csproj",
+      "src/DealNexa.Net.Sdk.Service.Aws/DealNexa.Net.Sdk.Service.Aws.csproj",
+      "tests/DealNexa.Net.Sdk.Logging.Serilog.Tests/DealNexa.Net.Sdk.Logging.Serilog.Tests.csproj"
+    ]
+  }
+}

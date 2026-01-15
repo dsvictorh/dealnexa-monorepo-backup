@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using WebAPI.Constants;
 
 namespace WebAPI.Controllers
 {
@@ -36,7 +37,7 @@ namespace WebAPI.Controllers
             switch (response.StatusCode)
             {
                 case HttpStatusCode.InternalServerError:
-                    response.Messages.Add("An unexpected error has happened on the server");
+                    response.Messages[Errors.GLOBAL_ERROR_KEY] = ["An unexpected error has happened on the server"];
 
                     if (this._env.IsDevelopment())
                     {

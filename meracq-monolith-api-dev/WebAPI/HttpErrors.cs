@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using WebAPI.Constants;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace WebAPI
 {
@@ -10,7 +12,7 @@ namespace WebAPI
             return new BadRequestObjectResult(GetErrorAPIResponse(HttpStatusCode.BadRequest, message, data));
         }
 
-        public static BadRequestObjectResult BadRequest(List<string> messages, object? data = null)
+        public static BadRequestObjectResult BadRequest(Dictionary<string, List<string>> messages, object? data = null)
         {
             return new BadRequestObjectResult(GetErrorAPIResponse(HttpStatusCode.BadRequest, messages, data));
         }
@@ -35,25 +37,32 @@ namespace WebAPI
 
         private static APIResponse GetErrorAPIResponse(HttpStatusCode statusCode, string? message, object? data)
         {
-            var messages = new List<string>();
+            Dictionary<string, List<string>>? messages = null;
 
             if (!string.IsNullOrWhiteSpace(message))
             {
-                messages.Add(message);
+                messages = new Dictionary<string, List<string>>
+                {
+                    [Errors.GLOBAL_ERROR_KEY] = [message]
+                };
             }
 
             return GetErrorAPIResponse(statusCode, messages, data);
         }
 
-        private static APIResponse GetErrorAPIResponse(HttpStatusCode statusCode, List<string> messages, object? data)
+        private static APIResponse GetErrorAPIResponse(HttpStatusCode statusCode, Dictionary<string, List<string>>? messages, object? data)
         {
             var response = new APIResponse()
             {
                 StatusCode = statusCode,
                 Success = false,
                 Data = data,
-                Messages = messages
             };
+
+            if (messages != null)
+            {
+                response.Messages = messages;
+            }
 
             return response;
         }

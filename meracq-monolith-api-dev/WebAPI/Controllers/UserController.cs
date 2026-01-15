@@ -22,12 +22,14 @@ namespace WebAPI.Controllers
         public async Task<ActionResult<APIResponse>> AddNewUser(AddNewUserDTO data)
         {
             var response = new APIResponse();
-            if (response.Success = UserValidator.ValidateAddNewUser(data, response.Messages))
+            response.Success = UserValidator.ValidateAddNewUser(data, response.Messages);
+            
+            if (!response.Success)
             {
-                await this._userHandler.HandleAddNewUser(response, data);
+                return response;
             }
 
-            return response;
+            return await this._userHandler.HandleAddNewUser(response, data);
         }
     }
 }

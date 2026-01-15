@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace DealNexa.Net.Sdk.Topic.Core
 {
@@ -7,6 +8,8 @@ namespace DealNexa.Net.Sdk.Topic.Core
     /// </summary>
     public class TopicRegistry
     {
+        private readonly ILogger? _logger;
+
         /// <summary>
         /// Dictionary of registered topics keyed by topic name.
         /// </summary>
@@ -20,28 +23,30 @@ namespace DealNexa.Net.Sdk.Topic.Core
 
         /// <param name="topicRegistryFile">Path to the JSON file containing registered topics.</param>
         /// <param name="topicTrashbinFile">Optional path to the JSON file containing trashed topics.</param>
-        /// <param name="verbose">If true, prints detailed information on the configuration loaded.</param>
-        public TopicRegistry(string topicRegistryFile, string? topicTrashbinFile = null, bool verbose = false)
+        /// <param name="logger">Optional logger for diagnostic output. If set the registry will act in "verbose" mode.</param>
+        public TopicRegistry(string topicRegistryFile, string? topicTrashbinFile = null, ILogger? logger = null)
         {
+            this._logger = logger;
+
             // Read and deserialize the topic registry JSON file
             var topicRegistryJson = File.ReadAllText(topicRegistryFile);
             var topicRegistry = JsonSerializer.Deserialize<Dictionary<string, TopicConfig>>(
                 topicRegistryJson,
-                SerializationConstants.JsonSerializerOptions
+                Serialization.JsonSerializerOptions
             ) ?? throw new Exception("Topic registry file is not properly structured");
 
             this.RegisteredTopics = topicRegistry;
 
             // Print loaded registry
-            if (verbose)
+            this._logger?.LogInformation("Topic Registry Loaded:");
+            foreach (var topic in this.RegisteredTopics)
             {
-                Console.WriteLine("Topic Registry Loaded:");
-                foreach (var topic in this.RegisteredTopics)
-                {
-                    // Print topic name and schema (or a default constant if schema is null)
-                    Console.WriteLine($"Topic '{topic.Key}' schema: {topic.Value?.Schema ?? EventConstants.NO_PAYLOAD_TYPE_JSON_KEY}.");
-                }
-                Console.WriteLine();
+                // Print topic name and schema (or a default constant if schema is null)
+                this._logger?.LogInformation(
+                    "Topic '{key}' schema: {schema}.",
+                    topic.Key,
+                    topic.Value?.Schema ?? EventTypes.NO_PAYLOAD_TYPE_JSON_KEY
+                );
             }
 
             // Read and deserialize the topic trashbin JSON file.
@@ -50,20 +55,20 @@ namespace DealNexa.Net.Sdk.Topic.Core
                 var topicsTrashbinJson = File.ReadAllText(topicTrashbinFile);
                 var topicsTrashbin = JsonSerializer.Deserialize<Dictionary<string, TopicConfig>>(
                     topicsTrashbinJson,
-                    SerializationConstants.JsonSerializerOptions
+                    Serialization.JsonSerializerOptions
                 ) ?? throw new Exception("Topic trashbin file is not properly structured");
 
                 this.TopicTrashbin = topicsTrashbin;
 
                 // Print loaded trashbin
-                if (verbose)
+                this._logger?.LogInformation("Topic Trashbin Loaded:");
+                foreach (var topic in this.TopicTrashbin)
                 {
-                    Console.WriteLine("Topic Trashbin Loaded:");
-                    foreach (var topic in this.TopicTrashbin)
-                    {
-                        Console.WriteLine($"Topic '{topic.Key}' schema: {topic.Value?.Schema ?? EventConstants.NO_PAYLOAD_TYPE_JSON_KEY}.");
-                    }
-                    Console.WriteLine();
+                    this._logger?.LogInformation(
+                        "Topic '{key}' schema: {schema}.",
+                        topic.Key,
+                        topic.Value?.Schema ?? EventTypes.NO_PAYLOAD_TYPE_JSON_KEY
+                    );
                 }
             }
         }

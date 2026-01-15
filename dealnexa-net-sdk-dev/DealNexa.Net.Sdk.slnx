@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/DealNexa.Net.Sdk.Logging.Serilog.Sample/DealNexa.Net.Sdk.Logging.Serilog.Sample.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/DealNexa.Net.Sdk.Basics/DealNexa.Net.Sdk.Basics.csproj" />
+    <Project Path="src/DealNexa.Net.Sdk.Logging.Serilog/DealNexa.Net.Sdk.Logging.Serilog.csproj" />
+    <Project Path="src/DealNexa.Net.Sdk.Logging/DealNexa.Net.Sdk.Logging.csproj" />
+    <Project Path="src/DealNexa.Net.Sdk.Service.Aws/DealNexa.Net.Sdk.Service.Aws.csproj" />
+    <Project Path="src/DealNexa.Net.Sdk.Service/DealNexa.Net.Sdk.Service.csproj" />
+    
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DealNexa.Net.Sdk.Logging.Serilog.Tests/DealNexa.Net.Sdk.Logging.Serilog.Tests.csproj" />
+    <Project Path="tests/DealNexa.Net.Sdk.Service.Tests/DealNexa.Net.Sdk.Service.Tests.csproj" />
+  </Folder>
+  <Folder Name="/_solution.props/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>

@@ -21,16 +21,16 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
         private readonly ILogger? _logger;
         private readonly IProducer<string, T> _producer;
 
-        /// <param name="appKey">Application key used to append to producer client id.</param>
+        /// <param name="appName">Application key used to append to producer client id.</param>
         /// <param name="logger">Optional logger for diagnostic output.</param>
         /// <exception cref="ArgumentException">Thrown if schema type resolution fails.</exception>
         /// <exception cref="KafkaException">Thrown if the producer cannot be built.</exception>
-        public ClientProducer(string appKey, ILogger? logger = null)
+        public ClientProducer(string appName, ILogger? logger = null)
         {
             // Producer name is defined from the app key and the type of event
             var type = typeof(T);
-            this._schemaType = EventConstants.NoPayload;
-            this.ClientId = appKey;
+            this._schemaType = EventTypes.NoPayload;
+            this.ClientId = appName;
             if (type.IsGenericType)
             {
                 this._schemaType = type.GetGenericArguments()[0];
@@ -44,7 +44,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
                 ClientId = this.ClientId
             })
             .SetValueSerializer(new ClientProducerSerializer<T>(
-                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase },
+                Serialization.JsonSerializerOptions,
                 logger
             ))
             .Build();
@@ -90,27 +90,30 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
             var timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutCancellation.CancelAfter(TimeSpan.FromSeconds(25));
 
-            TopicClientLogger.Log(
-                $"Producer '{this.ClientId}' is posting a new event to topic '{topic}'",
-                this._logger,
-                LogLevel.Information
+            this._logger?.LogInformation(
+                "Producer '{clientId}' is posting a new event to topic '{topic}' with correlationId '{correlationId}'",
+                this.ClientId,
+                topic,
+                message.Value.CorrelationId
             );
 
             try
             {
                 await this._producer.ProduceAsync(topic, message, timeoutCancellation.Token);
-                TopicClientLogger.Log(
-                    $"Producer '{this.ClientId}' succesfully posted event to topic '{topic}'",
-                    this._logger,
-                    LogLevel.Information
+                this._logger?.LogInformation(
+                    "Producer '{clientId}' succesfully posted event to topic '{topic}' with correlationId '{correlationId}'",
+                    this.ClientId,
+                    topic,
+                    message.Value.CorrelationId
                 );
             }
             catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                TopicClientLogger.Log(
-                    $"Producer '{this.ClientId}' timed out. Event failed to post.",
-                    this._logger,
-                    LogLevel.Error
+                this._logger?.LogError(
+                    "Producer '{clientId}' timed out. Failed to post event to topic '{topic}' with correlationId '{correlationId}'.",
+                    this.ClientId,
+                    topic,
+                    message.Value.CorrelationId
                 );
             }
         }
@@ -124,18 +127,18 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
         {
             try
             {
-                TopicClientLogger.Log(
-                    $"Flushing producer '{this.ClientId}'",
-                    this._logger
+                this._logger?.LogDebug(
+                    "Flushing producer '{clientId}'",
+                    this.ClientId
                 );
                 this._producer.Flush(TimeSpan.FromSeconds(10));
             }
             catch (Exception ex)
             {
-                TopicClientLogger.Log(
-                    $"Failed to flush producer '{this.ClientId}': {ex.Message}",
-                    this._logger,
-                    LogLevel.Error
+                this._logger?.LogError(
+                    "Failed to flush producer '{clientId}': {message}",
+                    this.ClientId,
+                    ex.Message
                 );
             }
 

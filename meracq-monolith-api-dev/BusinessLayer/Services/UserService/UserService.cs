@@ -1,4 +1,6 @@
-﻿using DataLayer.Entity.Models;
+﻿using BusinessLayer.Extensions;
+using BusinessLayer.Utils;
+using DataLayer.Entity.Models;
 using DataLayer.Repositories;
 
 namespace BusinessLayer.Services
@@ -18,7 +20,8 @@ namespace BusinessLayer.Services
 
             if (this._context.UserRepository.Query.Any(u => u.Id == entity.Id))
             {
-                result.Errors.Add($"User id {entity.Id} already exists in the database");
+                var (idKey, idLabel) = Validation.Set(nameof(entity.Id));
+                result.Errors[idKey] = [$"{nameof(User).SplitPascalCase()} {idLabel} {entity.Id} already exists in the database"];
                 result.Success = false;
                 return result;
             }

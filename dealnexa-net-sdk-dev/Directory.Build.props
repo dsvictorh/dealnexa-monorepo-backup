@@ -1,0 +1,36 @@
+<Project>
+    <PropertyGroup>
+        <!-- Language and Framework Settings -->
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <TargetFramework>net10.0</TargetFramework>
+
+        <!-- Common Package Metadata -->
+        <Authors>Deal-Nexa</Authors>
+        <Company>Deal-Nexa</Company>
+        <Product>DealNexa .NET SDK</Product>
+        <Copyright>Copyright © Deal-Nexa 2025</Copyright>
+        <RepositoryUrl>https://github.com/deal-nexa/dealnexa-net-sdk</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageProjectUrl>https://github.com/deal-nexa/dealnexa-net-sdk</PackageProjectUrl>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+
+        <!-- Package Assets -->
+        <PackageIcon>logo.png</PackageIcon>
+
+        <!-- Version Management -->
+        <VersionPrefix>0.0.5</VersionPrefix>
+        <AssemblyVersion>$(VersionPrefix)</AssemblyVersion>
+        <FileVersion>$(VersionPrefix)</FileVersion>
+        <Version>$(VersionPrefix)</Version>
+    </PropertyGroup>
+
+    <!-- Common Package Files -->
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)logo.png" Condition="Exists('$(MSBuildThisFileDirectory)logo.png')">
+            <Pack>True</Pack>
+            <PackagePath>/</PackagePath>
+        </None>
+    </ItemGroup>
+</Project>

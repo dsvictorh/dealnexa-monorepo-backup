@@ -1,8 +1,8 @@
 using BusinessLayer;
 using Mapster;
 using WebAPI;
+using WebAPI.Constants;
 using WebAPI.Handlers;
-using WebAPI.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,12 +14,13 @@ builder.Services.AddControllers()
        options.InvalidModelStateResponseFactory = context =>
        {
            var errors = context.ModelState
-                               .Values
-                               .SelectMany(v => v.Errors)
-                               .Select(e => e.ErrorMessage)
-                               .ToList();
+                               .Where(ms => ms.Value!.Errors.Any())
+                               .ToDictionary(
+                                    ms => ms.Key,
+                                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToList()
+                               );
 
-           return HttpErrors.BadRequest(messages: errors);
+           return HttpErrors.BadRequest(errors);
        };
    });
 
@@ -37,7 +38,7 @@ app.UseCors(options =>
     options.WithOrigins(app.Configuration.GetSection("CORS:Origins").Get<string[]>()!)
            .WithMethods(app.Configuration.GetSection("CORS:Methods").Get<string[]>()!)
            .WithHeaders(app.Configuration.GetSection("CORS:Headers").Get<string[]>()!)
-           .WithExposedHeaders(ResponseHeaders.AccessTokenExpired);
+           .WithExposedHeaders(ResponseHeaders.ACCESS_TOKEN_EXPIRED);
 });
 
 app.UseExceptionHandler("/errors/500");

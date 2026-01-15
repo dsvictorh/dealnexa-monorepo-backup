@@ -14,13 +14,17 @@ services:
   kafka-node-single:
     container_name: ${GLOBAL_KAFKA_NODES_NAME}-1
     extends:
-      file: docker-compose.kafka.extension.yml
-      service: kafka-node
+      file: docker-compose.kafka.extensions.yml
+      service: kafka-node-base
+    networks:
+      global-network:
+        aliases:
+          - ${GLOBAL_KAFKA_NODES_NAME}-1.${GLOBAL_NETWORK}
     environment:
       KAFKA_NODE_ID: 1
-      KAFKA_LISTENERS: "PLAINTEXT://${GLOBAL_KAFKA_NODES_NAME}-1:${GLOBAL_KAFKA_NODES_LISTENER_PORT},CONTROLLER://${GLOBAL_KAFKA_NODES_NAME}-1:${KAFKA_NODES_VOTER_PORT}"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://${GLOBAL_KAFKA_NODES_NAME}-1:${GLOBAL_KAFKA_NODES_LISTENER_PORT}"
-      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@${GLOBAL_KAFKA_NODES_NAME}-1:${KAFKA_NODES_VOTER_PORT}"
+      KAFKA_LISTENERS: "PLAINTEXT://${GLOBAL_KAFKA_NODES_NAME}-1.${GLOBAL_NETWORK}:${GLOBAL_KAFKA_NODES_LISTENER_PORT},CONTROLLER://${GLOBAL_KAFKA_NODES_NAME}-1.${GLOBAL_NETWORK}:${KAFKA_NODES_VOTER_PORT}"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://${GLOBAL_KAFKA_NODES_NAME}-1.${GLOBAL_NETWORK}:${GLOBAL_KAFKA_NODES_LISTENER_PORT}"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@${GLOBAL_KAFKA_NODES_NAME}-1.${GLOBAL_NETWORK}:${KAFKA_NODES_VOTER_PORT}"
     volumes:
       - ${GLOBAL_KAFKA_NODES_NAME}-1-data:/var/lib/kafka/data
       - ${GLOBAL_KAFKA_NODES_NAME}-1-secrets:/etc/kafka/secrets
@@ -30,13 +34,17 @@ services:
   kafka-node-1:
     container_name: kafka-node-1
     extends:
-      file: docker-compose.kafka.extension.yml
-      service: kafka-node
+      file: docker-compose.kafka.extensions.yml
+      service: kafka-node-base
+    networks:
+      global-network:
+        aliases:
+          - $kafka-node-1.${GLOBAL_NETWORK}
     environment:
       KAFKA_NODE_ID: 1
-      KAFKA_LISTENERS: "PLAINTEXT://kafka-node-1:9092,CONTROLLER://kafka-node-1:9093"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka-node-1:9092"
-      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-node-1:9093,2@kafka-node-2:9093"
+      KAFKA_LISTENERS: "PLAINTEXT://kafka-node-1.${GLOBAL_NETWORK}:9092,CONTROLLER://kafka-node-1.${GLOBAL_NETWORK}:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka-node-1.${GLOBAL_NETWORK}:9092"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-node-1.${GLOBAL_NETWORK}:9093,2@kafka-node-2.${GLOBAL_NETWORK}:9093"
     volumes:
       - kafka-node-1-data:/var/lib/kafka/data
       - kafka-node-1-secrets:/etc/kafka/secrets
@@ -44,16 +52,41 @@ services:
   kafka-node-2:
     container_name: kafka-node-2
     extends:
-      file: docker-compose.kafka.extension.yml
-      service: kafka-node
+      file: docker-compose.kafka.extensions.yml
+      service: kafka-node-base
+    networks:
+      global-network:
+        aliases:
+          - $kafka-node-2.${GLOBAL_NETWORK}
     environment:
       KAFKA_NODE_ID: 2
-      KAFKA_LISTENERS: "PLAINTEXT://kafka-node-2:9092,CONTROLLER://kafka-node-2:9093"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka-node-2:9092"
-      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-node-1:9093,2@kafka-node-2:9093"
+      KAFKA_LISTENERS: "PLAINTEXT://kafka-node-2.${GLOBAL_NETWORK}:9092,CONTROLLER://kafka-node-2.${GLOBAL_NETWORK}:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka-node-2.${GLOBAL_NETWORK}:9092"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-node-1.${GLOBAL_NETWORK}:9093,2@kafka-node-2.${GLOBAL_NETWORK}:9093"
     volumes:
       - kafka-node-2-data:/var/lib/kafka/data
       - kafka-node-2-secrets:/etc/kafka/secrets
+
+  topic-manager:
+    image: ghcr.io/deal-nexa/topic-manager:latest
+    container_name: topic-manager
+    environment:
+      GLOBAL_NETWORK: "${GLOBAL_NETWORK}"
+      GLOBAL_REGISTRY_ROOT: "${GLOBAL_REGISTRY_ROOT}"
+      GLOBAL_SCHEMA_REGISTRY_FILE: "${GLOBAL_SCHEMA_REGISTRY_FILE}"
+      GLOBAL_TOPIC_REGISTRY_FILE: "${GLOBAL_TOPIC_REGISTRY_FILE}"
+      GLOBAL_TOPIC_TRASHBIN_FILE: "${GLOBAL_TOPIC_TRASHBIN_FILE}"
+      GLOBAL_KAFKA_NODES_NAME: "${GLOBAL_KAFKA_NODES_NAME}"
+      GLOBAL_KAFKA_NODES_COUNT: "${GLOBAL_KAFKA_NODES_COUNT}"
+      RECREATE_MODE: "${RECREATE_MODE}" 
+      RECREATE_MODE_RETRIES: "${RECREATE_MODE_RETRIES}"
+    restart: "no"
+    volumes:
+      - ${GLOBAL_REGISTRY_ROOT}/${GLOBAL_SCHEMA_REGISTRY_FILE}:/app/${GLOBAL_SCHEMA_REGISTRY_FILE}:ro
+      - ${GLOBAL_REGISTRY_ROOT}/${GLOBAL_TOPIC_REGISTRY_FILE}:/app/${GLOBAL_TOPIC_REGISTRY_FILE}:ro
+      - ${GLOBAL_REGISTRY_ROOT}/${GLOBAL_TOPIC_TRASHBIN_FILE}:/app/${GLOBAL_TOPIC_TRASHBIN_FILE}:ro
+    networks:
+      - global-network
       
 volumes:
   kafka-node-1-data:

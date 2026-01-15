@@ -1,0 +1,33 @@
+@if (link()) {
+   <a
+      class="button"
+      [class]="variation()"
+      [class.disabled]="disabled()"
+      [class.full-width]="fullWidth()"
+      [class.loading]="loading()"
+      [routerLink]="!disabled() ? link() : null"
+      (click)="handleClicked($event)">
+      <ng-container *ngTemplateOutlet="content" />
+      @if (loading()) {
+         <i></i>
+      }
+   </a>
+} @else {
+   <button
+      class="button"
+      [class]="variation()"
+      [class.full-width]="fullWidth()"
+      [class.loading]="loading()"
+      [disabled]="disabled()"
+      [type]="type()"
+      (click)="handleClicked($event)">
+      <ng-container *ngTemplateOutlet="content" />
+      @if (loading()) {
+         <i></i>
+      }
+   </button>
+}
+
+<ng-template #content>
+   <ng-content />
+</ng-template>

@@ -1,0 +1,68 @@
+@let messages = validations();
+@let passwordMessages =
+   messages['password']?.length > 0
+      ? messages['password']
+      : passwordStrengthMessage;
+
+<section class="welcome">
+   <figure class="logo"></figure>
+   <h2>Welcome.</h2>
+   <p>
+      Get exclusive access to everything you need to source, evaluate and close
+      investment deals efficiently
+   </p>
+</section>
+<section class="signup">
+   <div class="login">
+      <figure class="logo"></figure>
+      <span>Already have an account? Log in</span>
+      <meracq-button link="/login" variation="inverted">Log In</meracq-button>
+   </div>
+   <meracq-content (formSubmit)="handleSubmit()">
+      <h1>Sign up now</h1>
+      <meracq-textbox
+         autocomplete="fullName"
+         id="full-name"
+         label="Full Name"
+         name="fullName"
+         type="text"
+         [messages]="messages['fullName']"
+         [(value)]="fullName"
+         (input)="cleanValidation('fullName')" />
+      <meracq-textbox
+         autocomplete="email"
+         id="email"
+         label="Email"
+         name="email"
+         type="email"
+         [messages]="messages['email']"
+         [(value)]="email"
+         (input)="cleanValidation('email')" />
+      <meracq-password
+         id="password"
+         label="Password"
+         name="password"
+         [confirmMessages]="messages['confirmPassword']"
+         [passwordMessages]="passwordMessages"
+         [(confirm)]="confirmPassword"
+         [(password)]="password"
+         (confirmInput)="cleanValidation('confirmPassword')"
+         (passwordInput)="cleanValidation('password')" />
+      <meracq-checkbox
+         id="remember"
+         name="remember"
+         [messages]="messages['agree']"
+         [(value)]="agree"
+         (change)="cleanValidation('agree')">
+         By creating an account you agree to our
+         <a routerLink="/signup">Terms & Conditions</a>
+      </meracq-checkbox>
+      <meracq-button
+         type="submit"
+         variation="primary"
+         [fullWidth]="true"
+         [loading]="loading()">
+         Sign Up
+      </meracq-button>
+   </meracq-content>
+</section>

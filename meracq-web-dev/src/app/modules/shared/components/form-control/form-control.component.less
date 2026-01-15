@@ -1,0 +1,112 @@
+@import '@meracq/functions';
+
+meracq-form-control {
+   display: block;
+   margin-bottom: 1.5rem;
+
+   .meracq-form-control-label {
+      display: inline-block;
+      margin-bottom: 0.7rem;
+      cursor: pointer;
+
+      &.required::after {
+         content: '*';
+      }
+   }
+
+   .meracq-form-control-field {
+      &.read-only {
+         .meracq-form-control-label {
+            cursor: default;
+            color: var(--color-gray-4);
+         }
+
+         input:not([type='checkbox']),
+         select,
+         textarea {
+            color: var(--color-gray-4);
+            background: var(--color-tertiary);
+            appearance: none;
+            -moz-appearance: textfield;
+
+            &::-webkit-outer-spin-button,
+            &::-webkit-inner-spin-button {
+               margin: 0;
+               -webkit-appearance: none;
+            }
+         }
+      }
+
+      input:not([type='checkbox']),
+      select,
+      textarea {
+         font-weight: inherit;
+         margin: 0;
+         font: inherit;
+         font-weight: inherit;
+         line-height: inherit;
+         color: inherit;
+         background: var(--color-interactive);
+         vertical-align: top;
+         border-radius: 1rem;
+         border: solid 0.1rem var(--color-gray-2);
+         padding: 1.5rem;
+         display: inline-block;
+         width: 100%;
+         .transition(~'background-color 0.1s linear, border-color 0.15s linear');
+
+         &:read-only {
+            cursor: default;
+         }
+
+         &:disabled {
+            cursor: not-allowed;
+         }
+
+         &:focus:not(:active) {
+            border-color: transparent;
+         }
+
+         &:hover:not(:focus) {
+            background: var(--color-tertiary);
+         }
+
+         &::placeholder {
+            color: var(--color-gray-2);
+         }
+      }
+   }
+
+   .meracq-form-control-messages {
+      font-size: 1.2rem;
+      margin-top: 0.7rem;
+
+      li {
+         display: flex;
+         align-items: flex-start;
+         gap: 0.8rem;
+      }
+
+      meracq-icon {
+         font-size: 1.6rem;
+         line-height: 0.6;
+         font-weight: 300;
+      }
+
+      .neutral {
+         color: var(--color-gray-2);
+      }
+
+      .success {
+         color: var(--color-green-3);
+      }
+
+      .warning {
+         color: var(--color-yellow-1);
+      }
+
+      .danger {
+         color: var(--color-red-3);
+      }
+   }
+}

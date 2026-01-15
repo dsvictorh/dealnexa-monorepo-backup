@@ -1,1 +1,1 @@
-export * from './observable.extension';
+export * from './string.extensions';

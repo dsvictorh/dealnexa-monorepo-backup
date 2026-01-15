@@ -1,5 +1,7 @@
 ﻿using Confluent.Kafka;
+using DealNexa.Net.Sdk.Topic.Core;
 using Microsoft.Extensions.Logging;
+using System.Runtime.Serialization;
 using System.Text.Json;
 
 namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
@@ -8,7 +10,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
     /// Producer serializer that converts objects of type <typeparamref name="T"/> into JSON byte arrays.
     /// </summary>
     /// <typeparam name="T">The type of object to serialize.</typeparam>
-    public class ClientProducerSerializer<T> : ISerializer<T>
+    public class ClientProducerSerializer<T> : ISerializer<T> where T : Event
     {
         private readonly ILogger? _logger;
         private readonly JsonSerializerOptions _options;
@@ -32,14 +34,23 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
         /// <exception cref="JsonException">Thrown if serialization fails due to invalid JSON structure.</exception>
         public byte[] Serialize(T data, SerializationContext context)
         {
-            //TODO: create extension method to obfuscate schemas for PII and other sensitive information inside paylods for logging
-            TopicClientLogger.Log(
-                $"Producing topic {context.Topic}: {JsonSerializer.Serialize(data, data!.GetType(), this._options)}",
-                this._logger,
-                LogLevel.Debug
+            if (data == null)
+            {
+                throw new SerializationException("Event payload cannot be null");
+            }
+
+            var type = data.GetType();
+
+            this._logger?.LogDebug(
+                "Serializing topic '{topic}' with correlationId '{correlationId}': {event}",
+                context.Topic,
+                data.CorrelationId,
+                JsonSerializer.Serialize(data, type, this._options)
             );
 
-            return JsonSerializer.SerializeToUtf8Bytes(data, data!.GetType(), _options);
+            //TODO: Validate schema and throw exception if not valid
+
+            return JsonSerializer.SerializeToUtf8Bytes(data, type, this._options);
         }
     }
 }

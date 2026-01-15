@@ -1,0 +1,29 @@
+{
+   "gateway.respond": {
+      "schema": "gatewayResponse"
+   },
+   "mfa.start": {
+      "schema": "mfaInfo"
+   },
+   "mfa.complete": {
+      "schema": "mfaInfo"
+   },
+   "session.login": {
+      "schema": "userCredentials"
+   },
+   "session.refresh": {
+      "schema": "userTokens"
+   },
+   "user.register": {
+      "schema": "userRegistration"
+   },
+   "user.update": {
+      "schema": "userAccount"
+   },
+   "user.verify": {
+      "schema": "userIdentifier"
+   },
+   "user.reset-password": {
+      "schema": "userIdentifier"
+   }
+}

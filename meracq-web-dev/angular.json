@@ -7,7 +7,7 @@
    },
    "newProjectRoot": "projects",
    "projects": {
-      "deal-platform-web": {
+      "meracq-web": {
          "projectType": "application",
          "schematics": {
             "@schematics/angular:component": {
@@ -54,7 +54,34 @@
                            "maximumError": "8kB"
                         }
                      ],
-                     "outputHashing": "all"
+                     "outputHashing": "all",
+                     "fileReplacements": [
+                        {
+                           "replace": "src/environments/environment.ts",
+                           "with": "src/environments/environment.production.ts"
+                        }
+                     ]
+                  },
+                  "staging": {
+                     "budgets": [
+                        {
+                           "type": "initial",
+                           "maximumWarning": "500kB",
+                           "maximumError": "1MB"
+                        },
+                        {
+                           "type": "anyComponentStyle",
+                           "maximumWarning": "4kB",
+                           "maximumError": "8kB"
+                        }
+                     ],
+                     "outputHashing": "all",
+                     "fileReplacements": [
+                        {
+                           "replace": "src/environments/environment.ts",
+                           "with": "src/environments/environment.staging.ts"
+                        }
+                     ]
                   },
                   "development": {
                      "optimization": false,
@@ -66,6 +93,17 @@
                            "with": "src/environments/environment.development.ts"
                         }
                      ]
+                  },
+                  "local": {
+                     "optimization": false,
+                     "extractLicenses": false,
+                     "sourceMap": true,
+                     "fileReplacements": [
+                        {
+                           "replace": "src/environments/environment.ts",
+                           "with": "src/environments/environment.local.ts"
+                        }
+                     ]
                   }
                },
                "defaultConfiguration": "production"
@@ -74,13 +112,19 @@
                "builder": "@angular/build:dev-server",
                "configurations": {
                   "production": {
-                     "buildTarget": "deal-platform-web:build:production"
+                     "buildTarget": "meracq-web:build:production"
+                  },
+                  "staging": {
+                     "buildTarget": "meracq-web:build:staging"
                   },
                   "development": {
-                     "buildTarget": "deal-platform-web:build:development"
+                     "buildTarget": "meracq-web:build:development"
+                  },
+                  "local": {
+                     "buildTarget": "meracq-web:build:local"
                   }
                },
-               "defaultConfiguration": "development"
+               "defaultConfiguration": "local"
             },
             "test": {
                "builder": "@angular/build:unit-test"

@@ -1,0 +1,31 @@
+@import '@meracq/functions';
+
+:host {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   flex-wrap: wrap;
+   height: 100%;
+   padding: 3.5rem;
+   overflow: auto;
+   background: linear-gradient(113deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+
+   .mobile({
+         align-items: flex-start;
+   });
+
+   > ::ng-deep:not(router-outlet) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-grow: 1;
+
+      .mobile({
+         align-items: flex-start;
+      });
+   }
+
+   router-outlet {
+      display: none;
+   }
+}

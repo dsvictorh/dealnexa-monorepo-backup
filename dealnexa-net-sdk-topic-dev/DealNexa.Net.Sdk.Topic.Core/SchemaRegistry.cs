@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using Microsoft.Extensions.Logging;
+using System.Reflection;
 using System.Text.Json;
 
 namespace DealNexa.Net.Sdk.Topic.Core
@@ -14,12 +15,18 @@ namespace DealNexa.Net.Sdk.Topic.Core
     /// </exception>
     public class SchemaRegistry
     {
+        private readonly TopicRegistry _topicRegistry;
         private readonly Dictionary<string, Type?> _appRegistryMap;
+        private readonly ILogger? _logger;
 
+        /// <param name="topicRegistry">Topic registry object with information about the availables topics.</param>
         /// <param name="schemaRegistryFile">Path to the JSON file containing registered schemas.</param>
-        /// <param name="verbose">If true, prints detailed information on the configuration loaded.</param>
-        public SchemaRegistry(string schemaRegistryFile, bool verbose = false)
+        /// <param name="logger">Optional logger for diagnostic output. If set the registry will act in "verbose" mode.</param>
+        public SchemaRegistry(TopicRegistry topicRegistry, string schemaRegistryFile, ILogger? logger = null)
         {
+            this._topicRegistry = topicRegistry;
+            this._logger = logger;
+
             // Collect all classes in the current AppDomain that inherit from Schema
             var appSchemas = AppDomain.CurrentDomain.GetAssemblies()
              .SelectMany(a =>
@@ -41,7 +48,7 @@ namespace DealNexa.Net.Sdk.Topic.Core
             var schemaRegistryJson = File.ReadAllText(schemaRegistryFile);
             var schemaRegistry = JsonSerializer.Deserialize<Dictionary<string, object>>(
                 schemaRegistryJson,
-                SerializationConstants.JsonSerializerOptions
+                Serialization.JsonSerializerOptions
             ) ?? throw new Exception("Schema registry file is not properly structured");
 
             var unregisteredSchemas = new List<string>();
@@ -52,7 +59,7 @@ namespace DealNexa.Net.Sdk.Topic.Core
                 .ToDictionary();
 
             // Add a special entry for "no schema" type.
-            this._appRegistryMap.Add(EventConstants.NO_PAYLOAD_TYPE_JSON_KEY, EventConstants.NoPayload);
+            this._appRegistryMap.Add(EventTypes.NO_PAYLOAD_TYPE_JSON_KEY, EventTypes.NoPayload);
 
             // Match application schema classes to registry keys
             foreach (var schema in appSchemas)
@@ -71,26 +78,26 @@ namespace DealNexa.Net.Sdk.Topic.Core
             // If unregistered schemas exist, log them and throw an exception
             if (unregisteredSchemas.Count > 0)
             {
-                if (verbose)
+                foreach (var schema in unregisteredSchemas)
                 {
-                    foreach (var schema in unregisteredSchemas)
-                    {
-                        Console.WriteLine($"Schema '{schema}' is not registered on the environment's registry.");
-                    }
+                    this._logger?.LogError(
+                        "Schema '{schema}' is not registered on the environment's registry.",
+                        schema
+                    );
                 }
 
                 throw new Exception($"{nameof(SchemaRegistry)} configuration error. Unregistered schemas exist in the application.");
             }
 
             // Print loaded registry
-            if (verbose)
+            this._logger?.LogInformation("Schema Registry Loaded:");
+            foreach (var schema in this._appRegistryMap)
             {
-                Console.WriteLine("Schema Registry Loaded:");
-                foreach (var schema in this._appRegistryMap)
-                {
-                    Console.WriteLine($"Schema '{schema.Key}' class: {schema.Value?.FullName ?? "type unused by application (Unloaded for this process)"}.");
-                }
-                Console.WriteLine();
+                this._logger?.LogInformation(
+                    "Schema '{key}' class: {fullName}.",
+                    schema.Key,
+                    schema.Value?.FullName ?? "type unused by application (Unloaded for this process)"
+                );
             }
         }
 
@@ -104,7 +111,7 @@ namespace DealNexa.Net.Sdk.Topic.Core
         /// </exception>
         public Type? GetSchemaType(string? schema)
         {
-            if (!this._appRegistryMap.TryGetValue(schema ?? EventConstants.NO_PAYLOAD_TYPE_JSON_KEY, out Type? type))
+            if (!this._appRegistryMap.TryGetValue(schema ?? EventTypes.NO_PAYLOAD_TYPE_JSON_KEY, out Type? type))
             {
                 throw new Exception($"Schema '{schema}' is not registered on the environment's registry.");
             }
@@ -118,12 +125,12 @@ namespace DealNexa.Net.Sdk.Topic.Core
         /// <param name="topicRegistry">Loaded topic registry to get schema configured on topics.</param>
         /// <param name="consumerTopics">Consumer topic names to get Types from.</param>
         /// <returns>Dictionary mapping schema Types to topics to be used by consumers.</returns>
-        public Dictionary<Type, string[]> GetAppConsumers(TopicRegistry topicRegistry, string[] consumerTopics)
+        public Dictionary<Type, string[]> GetAppConsumers(string[] consumerTopics)
         {
             return consumerTopics
                     .Select(ct => new KeyValuePair<string, string>(
                         ct,
-                        topicRegistry.RegisteredTopics[ct].Schema ?? EventConstants.NO_PAYLOAD_TYPE_JSON_KEY))
+                        this._topicRegistry.RegisteredTopics[ct].Schema ?? EventTypes.NO_PAYLOAD_TYPE_JSON_KEY))
                     .GroupBy(ts => ts.Value)
                     .Select(g =>
                     {
@@ -132,7 +139,11 @@ namespace DealNexa.Net.Sdk.Topic.Core
                         // Warns for topics that have an existing schema but the current AppDomain does not have a .NET Type definition for it.
                         if (key == null)
                         {
-                            Console.WriteLine($"WARNING: Consumer topics '[{string.Join(",", g.Select(ct => ct.Key))}]' ignored. Application does not have registered class for schema '{g.Key}'");
+                            this._logger?.LogWarning(
+                                "Consumer topics '[{topics}]' ignored. Application does not have registered class for schema '{key}'",
+                                string.Join(",", g.Select(ct => ct.Key)),
+                                g.Key
+                            );
                         }
 
                         var value = g.Select((ct) => ct.Key).ToArray();
@@ -148,12 +159,12 @@ namespace DealNexa.Net.Sdk.Topic.Core
         /// <param name="topicRegistry">Loaded topic registry to get schema configured on topics.</param>
         /// <param name="consumerTopics">Producer topic names to get Types from.</param>
         /// <returns>Enumerable of schema Types to be used by producers.</returns>
-        public IEnumerable<Type> GetAppProducers(TopicRegistry topicRegistry, string[] producerTopics)
+        public IEnumerable<Type> GetAppProducers(string[] producerTopics)
         {
             return producerTopics
                     .Select(ct => new KeyValuePair<string, string>(
                         ct,
-                        topicRegistry.RegisteredTopics[ct].Schema ?? EventConstants.NO_PAYLOAD_TYPE_JSON_KEY))
+                        this._topicRegistry.RegisteredTopics[ct].Schema ?? EventTypes.NO_PAYLOAD_TYPE_JSON_KEY))
                     .GroupBy(ts => ts.Value)
                     .Select(g =>
                     {
@@ -162,7 +173,11 @@ namespace DealNexa.Net.Sdk.Topic.Core
                         // Warns for topics that have an existing schema but the current AppDomain does not have a .NET Type definition for it.
                         if (key == null)
                         {
-                            Console.WriteLine($"WARNING: Producer topics '[{string.Join(",", g.Select(ct => ct.Key))}]' ignored. Application does not have registered class for schema '{g.Key}'");
+                            this._logger?.LogWarning(
+                                "Producer topics '[{topics}]' ignored. Application does not have registered class for schema '{key}'",
+                                string.Join(",", g.Select(ct => ct.Key)),
+                                g.Key
+                            );
                         }
 
                         return key;

@@ -57,24 +57,12 @@ namespace DealNexa.Net.Sdk.Topic.Client.Extensions
         }
 
         /// <summary>
-        /// Registers a typed logger for <see cref="TopicClientApp"/> in the service collection.
+        /// Registers a logger factory in the service collection.
         /// </summary>
-        /// <param name="services">The service collection to add the logger to.</param>
-        /// <param name="configure">Factory function to configure the logger.</param>
+        /// <param name="services">The service collection to add the logger factory to.</param>
+        /// <param name="configure">Factory function to configure the logger factory.</param>
         /// <returns>The updated service collection.</returns>
-        public static IServiceCollection AddLogger(this IServiceCollection services, Func<ILogger<TopicClientApp>> configure)
-        {
-            services.AddSingleton(configure());
-            return services;
-        }
-
-        /// <summary>
-        /// Registers a generic logger in the service collection.
-        /// </summary>
-        /// <param name="services">The service collection to add the logger to.</param>
-        /// <param name="configure">Factory function to configure the logger.</param>
-        /// <returns>The updated service collection.</returns>
-        public static IServiceCollection AddLogger(this IServiceCollection services, Func<ILogger> configure)
+        public static IServiceCollection AddLoggerFactory(this IServiceCollection services, Func<ILoggerFactory> configure)
         {
             services.AddSingleton(configure());
             return services;
@@ -85,13 +73,18 @@ namespace DealNexa.Net.Sdk.Topic.Client.Extensions
         /// </summary>
         /// <typeparam name="T">Schema type associated with the event.</typeparam>
         /// <param name="services">The service collection to add the consumer to.</param>
-        /// <param name="appKey">Application key used to identify the consumer.</param>
+        /// <param name="appKey">Application key used to group consumers for partition distribution.</param>
+        /// <param name="appName">Application name used to identify the consumer.</param>
         /// <param name="useConcurrencyBag">Flag to activate concurrency bag for outside catching of async errors from consumer threads.</param>
         /// <param name="topics">Array of topics to consume.</param>
         /// <returns>The updated service collection.</returns>
-        public static IServiceCollection AddTopicClientConsumer<T>(this IServiceCollection services, string appKey, bool useConcurrencyBag = true, params string[] topics) where T : Schema
+        public static IServiceCollection AddTopicClientConsumer<T>(this IServiceCollection services, string appKey, string appName, bool useConcurrencyBag = true, params string[] topics) where T : Schema
         {
-            services.AddSingleton<IClientConsumer<Event<T>>>(sp => new ClientConsumer<Event<T>>(appKey, useConcurrencyBag, sp.GetLogger(), topics));
+            services.AddSingleton<IClientConsumer<Event<T>>>(sp =>
+            {
+                TopicClientConfig.Build(sp.GetLogger<TopicClientConfig>());
+                return new ClientConsumer<Event<T>>(appKey, appName, useConcurrencyBag, sp.GetLogger<ClientConsumer<Event<T>>>(), topics);
+            });
             return services;
         }
 
@@ -99,13 +92,18 @@ namespace DealNexa.Net.Sdk.Topic.Client.Extensions
         /// Registers a topic client consumer for events without a payload.
         /// </summary>
         /// <param name="services">The service collection to add the consumer to.</param>
-        /// <param name="appKey">Application key used to identify the consumer.</param>
+        /// <param name="appKey">Application key used to group consumers for partition distribution.</param>
+        /// <param name="appName">Application name used to identify the consumer.</param>
         /// <param name="useConcurrencyBag">Flag to activate concurrency bag for outside catching of async errors from consumer threads.</param>
         /// <param name="topics">Array of topics to consume.</param>
         /// <returns>The updated service collection.</returns>
-        public static IServiceCollection AddTopicClientConsumer(this IServiceCollection services, string appKey, bool useConcurrencyBag = true, params string[] topics)
+        public static IServiceCollection AddTopicClientConsumer(this IServiceCollection services, string appKey, string appName, bool useConcurrencyBag = true, params string[] topics)
         {
-            services.AddSingleton<IClientConsumer<Event>>(sp => new ClientConsumer<Event>(appKey, useConcurrencyBag, sp.GetLogger(), topics));
+            services.AddSingleton<IClientConsumer<Event>>(sp =>
+            {
+                TopicClientConfig.Build(sp.GetLogger<TopicClientConfig>());
+                return new ClientConsumer<Event>(appKey, appName, useConcurrencyBag, sp.GetLogger<ClientConsumer<Event>>(), topics);
+            });
             return services;
         }
 
@@ -114,11 +112,15 @@ namespace DealNexa.Net.Sdk.Topic.Client.Extensions
         /// </summary>
         /// <typeparam name="T">Schema type associated with the event.</typeparam>
         /// <param name="services">The service collection to add the producer to.</param>
-        /// <param name="appKey">Application key used to identify the producer.</param>
+        /// <param name="appName">Application name used to identify the producer.</param>
         /// <returns>The updated service collection.</returns>
-        public static IServiceCollection AddTopicClientProducer<T>(this IServiceCollection services, string appKey) where T : Schema
+        public static IServiceCollection AddTopicClientProducer<T>(this IServiceCollection services, string appName) where T : Schema
         {
-            services.AddScoped<IClientProducer<Event<T>>>(sp => new ClientProducer<Event<T>>(appKey, sp.GetLogger()));
+            services.AddScoped<IClientProducer<Event<T>>>(sp =>
+            {
+               TopicClientConfig.Build(sp.GetLogger<TopicClientConfig>());
+               return new ClientProducer<Event<T>>(appName, sp.GetLogger<ClientProducer<Event<T>>>());
+            });
             return services;
         }
 
@@ -126,11 +128,15 @@ namespace DealNexa.Net.Sdk.Topic.Client.Extensions
         /// Registers a topic client producer for events without a payload.
         /// </summary>
         /// <param name="services">The service collection to add the producer to.</param>
-        /// <param name="appKey">Application key used to identify the producer.</param>
+        /// <param name="appName">Application name used to identify the producer.</param>
         /// <returns>The updated service collection.</returns>
-        public static IServiceCollection AddTopicClientProducer(this IServiceCollection services, string appKey)
+        public static IServiceCollection AddTopicClientProducer(this IServiceCollection services, string appName)
         {
-            services.AddScoped<IClientProducer<Event>>(sp => new ClientProducer<Event>(appKey, sp.GetLogger()));
+            services.AddScoped<IClientProducer<Event>>(sp =>
+            {
+                TopicClientConfig.Build(sp.GetLogger<TopicClientConfig>());
+                return new ClientProducer<Event>(appName, sp.GetLogger<ClientProducer<Event>>());
+            });
             return services;
         }
     }

@@ -129,12 +129,20 @@ table {
    border-spacing: 0;
 }
 
-a,
+a {
+   color: var(--color-primary);
+
+   &.disabled {
+      color: var(--color-gray-4);
+   }
+}
+
 button {
    color: inherit;
 }
 
-a:hover {
+a:hover,
+a:focus {
    text-decoration: none;
 }
 
@@ -148,6 +156,16 @@ input {
    margin: 0;
 }
 
+:focus {
+   outline: none;
+
+   &:not(:active) {
+      box-shadow: 0 0 0 0.2rem var(--color-gray-1);
+      border-radius: 0.2rem;
+   }
+}
+
 * {
    box-sizing: border-box;
+   transition: box-shadow 0.05s 0.15s linear;
 }

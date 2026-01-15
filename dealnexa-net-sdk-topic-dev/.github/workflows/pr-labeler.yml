@@ -1,6 +1,7 @@
 name: PR Auto-Labeler
 
 on:
+  # Run CI on pull requests
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -11,22 +12,17 @@ permissions:
 jobs:
   auto-label:
     runs-on: ubuntu-latest
-
     steps:
-      # Checkout code to access composite actions
-      - name: Checkout code
-        uses: actions/checkout@v6
-
       - name: Auto label PR
         id: label
-        uses: ./.github/actions/auto-label-pr
+        uses: deal-nexa/dealnexa-actions/auto-label-pr@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           pr-number: ${{ github.event.pull_request.number }}
 
       - name: Log Summary
         if: steps.label.outputs.labels-count > 0
-        uses: ./.github/actions/log-message
+        uses: deal-nexa/dealnexa-actions/log-message@v1
         with:
           title: Labels Applied
           message: Added ${{ steps.label.outputs.labels-count }} label(s) → ${{ steps.label.outputs.labels }}

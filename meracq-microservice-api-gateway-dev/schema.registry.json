@@ -1,0 +1,46 @@
+{
+   "gatewayResponse": {
+      "statusCode?": "number",
+      "success": "bool",
+      "messages{}?": {
+         "key": "string",
+         "value[]": "string"
+      },
+      "data": "any"
+   },
+   "mfaInfo": {
+      "token": "string",
+      "oob?": "string",
+      "code?": "string"
+   },
+   "userRegistration": {
+      "email": "string",
+      "fullName": "string",
+      "password": "string"
+   },
+   "userAccount": {
+      "userId": "string",
+      "email": "string",
+      "fullName": "string",
+      "emailVerified": "bool",
+      "blocked": "bool",
+      "userMetadata": {
+         "country?": "string",
+         "stateProvince?": "string",
+         "zip?": "string",
+         "address1?": "string",
+         "address2?": "string"
+      }
+   },
+   "userCredentials": {
+      "email": "string",
+      "password": "string"
+   },
+   "userIdentifier": {
+      "userId?": "string",
+      "email?": "string"
+   },
+   "userTokens": {
+      "refreshToken": "string"
+   }
+}

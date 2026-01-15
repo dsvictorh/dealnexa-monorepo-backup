@@ -1,0 +1,33 @@
+<meracq-form-control [config]="this">
+   <label
+      class="check"
+      role="checkbox"
+      [attr.aria-checked]="value()"
+      [attr.aria-disabled]="disabled()"
+      [attr.tabindex]="checkboxTabIndex()"
+      [class.error]="error()"
+      (blur)="handleBlur($event)"
+      (click)="handleClicked($event)"
+      (focus)="handleFocus($event)"
+      (keydown)="handleKeydown($event)"
+      (keyup)="handleKeyup($event)"
+      (keyup.enter)="triggerChange($event)"
+      (keyup.space)="triggerChange($event)">
+      <input
+         type="checkbox"
+         [attr.aria-label]="ariaLabel()"
+         [attr.autocomplete]="autocomplete() ? 'on' : null"
+         [attr.id]="id()"
+         [checked]="value()"
+         [disabled]="disabled()"
+         [readOnly]="readOnly()"
+         [required]="required()"
+         (change)="handleChange($event)" />
+      <i>
+         <meracq-icon icon="check" />
+      </i>
+      <span>
+         <ng-content />
+      </span>
+   </label>
+</meracq-form-control>

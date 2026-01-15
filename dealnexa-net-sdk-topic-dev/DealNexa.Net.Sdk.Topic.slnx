@@ -1,4 +1,8 @@
 <Solution>
   <Project Path="DealNexa.Net.Sdk.Topic.Client/DealNexa.Net.Sdk.Topic.Client.csproj" />
   <Project Path="DealNexa.Net.Sdk.Topic.Core/DealNexa.Net.Sdk.Topic.Core.csproj" />
+  <Folder Name="/_solution.props/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
 </Solution>

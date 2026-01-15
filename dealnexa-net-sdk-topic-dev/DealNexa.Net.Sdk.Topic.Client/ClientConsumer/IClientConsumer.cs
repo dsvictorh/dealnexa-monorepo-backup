@@ -10,9 +10,14 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
     public interface IClientConsumerRunner
     {
         /// <summary>
-        /// Unique arbitraty identifier for the consumer client intended for logging purposes.
+        /// Group id used to group consumers for Kafka to distribute partitions per instance.
         /// </summary>
-        string GroupId { get; }
+        public string GroupId { get; }
+
+        /// <summary>
+        /// Unique arbitraty identifier for the producer client intended for logging purposes.
+        /// </summary>
+        public string ClientId { get; }
 
         /// <summary>
         /// Consumes a single event from subscribed topics and executes the corresponding handler.

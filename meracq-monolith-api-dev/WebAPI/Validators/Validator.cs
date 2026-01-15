@@ -2,17 +2,20 @@
 {
     public abstract class Validator
     {
-        protected static bool Validate<T>(T value, List<string> messages, Action<T, List<string>> onValidate)
+        protected static bool Validate<T>(T value, Dictionary<string, List<string>> messages, Action<T, Dictionary<string, List<string>>> onValidate)
         {
             onValidate(value, messages);
-            return !messages.Any();
+            return messages.Count == 0;
         }
-        protected static void Check<T>(T value, List<string> errors, string message, Func<T, bool> validation)
+        protected static bool Check<T>(string key, T value, Dictionary<string, List<string>> errors, string message, Func<T, bool> validation)
         {
-            if (!validation(value))
+            var valid = validation(value);
+            if (!valid && !errors.TryAdd(key, [message]))
             {
-                errors.Add(message);
+                errors[key].Add(message);
             }
+
+            return valid;
         }
     }
 }

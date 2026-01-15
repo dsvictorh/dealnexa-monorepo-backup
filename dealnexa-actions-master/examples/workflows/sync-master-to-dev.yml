@@ -1,0 +1,22 @@
+name: Sync Master to Dev (Trigger Example)
+
+# This is an EXAMPLE workflow showing how to use the sync-branches reusable workflow.
+# Copy this file to your repository's .github/workflows/ folder to enable automatic
+# branch synchronization after releases or other master branch updates.
+
+on:
+  # Allow manual triggering for ad-hoc syncs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-to-dev:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/sync-branches.yml@v1
+    with:
+      source_branch: 'master'
+      target_branch: 'dev'
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}

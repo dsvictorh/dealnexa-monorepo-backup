@@ -226,6 +226,12 @@ static bool CheckForReplicationMismatch(string topic, TopicConfig topicConfig, i
 
 static async Task UpdateTopicsConfiguration(Dictionary<string, TopicConfig> topics, IAdminClient adminClient)
 {
+    if (topics.Count == 0)
+    {
+        Console.WriteLine("UPDATE TOPICS CONFIGURATION - No topics require configuration updates");
+        return;
+    }
+
     var configs = topics.Select(t =>
     {
         var topic = t.Key;

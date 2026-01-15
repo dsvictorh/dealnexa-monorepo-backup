@@ -1,0 +1,24 @@
+<meracq-form-control [config]="this">
+   <input
+      [attr.aria-label]="ariaLabel()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.id]="id()"
+      [attr.max]="max()"
+      [attr.maxlength]="maxLength()"
+      [attr.min]="min()"
+      [attr.name]="name()"
+      [attr.placeholder]="placeholder()"
+      [attr.tabindex]="tabIndex()"
+      [disabled]="disabled()"
+      [readOnly]="readOnly()"
+      [required]="required()"
+      [type]="type()"
+      [value]="value() ?? ''"
+      (blur)="handleBlur($event)"
+      (change)="handleChange($event)"
+      (click)="handleClicked($event)"
+      (focus)="handleFocus($event)"
+      (input)="handleInput($event)"
+      (keydown)="handleKeydown($event)"
+      (keyup)="handleKeyup($event)" />
+</meracq-form-control>

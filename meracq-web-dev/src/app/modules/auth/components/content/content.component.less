@@ -1,0 +1,19 @@
+@import '@meracq/functions';
+
+:host {
+   padding: 4.5rem 6.7rem;
+   border-radius: 2rem;
+   width: 100%;
+   max-width: 75rem;
+   background: var(--color-white);
+   display: block;
+
+   .mobile({
+      padding: 2.5rem 3rem;
+   });
+}
+
+.logo {
+   .svg('dealnexa-logo', 13rem, @ratio: 0.6);
+   margin-bottom: 2rem;
+}

@@ -1,13 +1,15 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { App } from './app';
 import { AppRoutingModule } from './app-routing-module';
+import { refreshInterceptor } from './interceptors';
 
 @NgModule({
    declarations: [App],
    imports: [BrowserModule, AppRoutingModule],
-   providers: [provideBrowserGlobalErrorListeners()],
-   bootstrap: [App],
+   providers: [provideBrowserGlobalErrorListeners(), provideHttpClient(withInterceptors([refreshInterceptor]))],
+   bootstrap: [App]
 })
 export class AppModule {}

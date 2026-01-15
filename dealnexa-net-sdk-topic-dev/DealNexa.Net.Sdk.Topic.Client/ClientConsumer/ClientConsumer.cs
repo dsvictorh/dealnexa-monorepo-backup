@@ -2,7 +2,6 @@
 using DealNexa.Net.Sdk.Topic.Core;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
-using System.Text.Json;
 
 namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
 {
@@ -14,9 +13,14 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
     public sealed class ClientConsumer<T> : IClientConsumer<T> where T : Event
     {
         /// <summary>
-        /// Unique arbitraty identifier for the consumer client intended for logging purposes.
+        /// Group id used to group consumers for Kafka to distribute partitions to instances.
         /// </summary>
         public string GroupId { get; }
+
+        /// <summary>
+        /// Unique arbitraty identifier for the producer client intended for logging purposes.
+        /// </summary>
+        public string ClientId { get; }
 
         private readonly ILogger? _logger;
         private readonly IConsumer<string, T> _consumer;
@@ -24,17 +28,19 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         private readonly Dictionary<string, Func<ConsumeResult<string, T>, CancellationToken, Task>> _topicHandlers;
         private KafkaException? _consumeException;
 
-        /// <param name="appKey">Application key used to append to consumer client id.</param>
+        /// <param name="appKey">Application key used to append to consumer group id.</param>
+        /// <param name="appName">Application name used to append to consumer client id.</param>
         /// <param name="logger">Optional logger for diagnostic output.</param>
         /// <param name="useConcurrencyBag">Flag to activate concurrency bag for outside catching of async errors from consumer threads.</param>
         /// <param name="topics">Array of topics to subscribe to.</param>
         /// <exception cref="Exception">Thrown if a topic schema does not match the expected consumer schema type.</exception>
-        public ClientConsumer(string appKey, bool useConcurrencyBag = true, ILogger? logger = null, params string[] topics)
+        public ClientConsumer(string appKey, string appName, bool useConcurrencyBag = true, ILogger? logger = null, params string[] topics)
         {
             // Consumer name is defined from the app key and the type of event
-            Type consumerSchemaType = EventConstants.NoPayload;
+            Type consumerSchemaType = EventTypes.NoPayload;
             var type = typeof(T);
             this.GroupId = appKey;
+            this.ClientId = appName;
             if (type.IsGenericType)
             {
                 consumerSchemaType = type.GetGenericArguments()[0];
@@ -45,10 +51,11 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
             this._consumer = new ConsumerBuilder<string, T>(new ConsumerConfig
             {
                 BootstrapServers = TopicClientConfig.BootstrapServers,
-                GroupId = this.GroupId
+                GroupId = this.GroupId,
+                ClientId = this.ClientId,
             })
             .SetValueDeserializer(new ClientConsumerDeserializer<T>(
-                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase },
+                Serialization.JsonSerializerOptions,
                 logger
             ))
             // Set logic for special cases in which consume exceptions need to be handled 
@@ -78,10 +85,9 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
 
             foreach (var topic in topics.Except(registeredTopics))
             {
-                TopicClientLogger.Log(
-                    $"Topic '{topic}' is not registered. Ignoring attempt to subscribe to consumer.",
-                    this._logger,
-                    LogLevel.Warning
+                this._logger?.LogWarning(
+                    "Topic '{topic}' is not registered. Ignoring attempt to subscribe to consumer.",
+                    topic
                 );
             }
 
@@ -92,7 +98,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
                 var schemaType = TopicClientConfig.SchemaRegistry.GetSchemaType(schema);
                 if (schemaType != consumerSchemaType)
                 {
-                    throw new Exception($"Topic '{topic}' cannot be subscribed to consumer '{this.GroupId}'. Expected topic to have schema configuration for '{consumerSchemaType.FullName}' but found '{schemaType?.FullName ?? "[NO SCHEMA]"}'.");
+                    throw new Exception($"Topic '{topic}' cannot be subscribed to consumer '{this.ClientId}'. Expected topic to have schema configuration for '{consumerSchemaType.FullName}' but found '{schemaType?.FullName ?? "[NO SCHEMA]"}'.");
                 }
             }
 
@@ -140,20 +146,20 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
 
             if (!this._topicHandlers.TryGetValue(consumeResult.Topic, out var handler))
             {
-                TopicClientLogger.Log(
-                    $"Consumer {this.GroupId} received event for subscribed topic '{consumeResult.Topic}' but no handler was set for it. No action performed",
-                    this._logger,
-                    LogLevel.Warning
+                this._logger?.LogWarning(
+                    "Consumer '{clientId}' received event for subscribed topic '{topic}' but no handler was set for it. No action performed",
+                    this.ClientId,
+                    consumeResult.Topic
                 );
                 return;
             }
 
-            TopicClientLogger.Log(
-                $"Consumer {this.GroupId} received event for subscribed topic '{consumeResult.Topic}' with key {consumeResult.Message.Key}",
-                this._logger,
-                LogLevel.Information
+            this._logger?.LogInformation(
+                "Consumer '{clientId}' received event for subscribed topic '{topic}' with correlationId '{correlationId}'",
+                this.ClientId,
+                consumeResult.Topic,
+                consumeResult.Message.Value.CorrelationId
             );
-            Console.WriteLine();
 
             // Because of exception handling this code can only be reached
             // if a consume operation actually brings back a message
@@ -165,21 +171,24 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
                 {
                     await handler(consumeResult, cancellationToken);
                 }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    TopicClientLogger.Log(
-                        $"Consumer {this.GroupId} handler for '{consumeResult.Topic}' with key {consumeResult.Message.Key} failed: {ex.Message}",
-                        this._logger,
-                        LogLevel.Error
-                    );
-                    throw;
-                }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
                     // If the operation was cancelled due to the upper cancellation token being requested
                     // this is expected behavior and not an error
                     return;
                 }
+                catch (Exception ex)
+                {
+                    this._logger?.LogError(
+                        "Consumer '{clientId}' handler for '{topic}' with correlationId '{correlationId}' failed: {message}",
+                        this.ClientId,
+                        consumeResult.Topic,
+                        consumeResult.Message.Value.CorrelationId,
+                        ex.Message
+                    );
+                    throw;
+                }
+                
             }, cancellationToken);
 
             // Having the handler in a separate thread means we can handle the exceptions inside
@@ -202,6 +211,8 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         /// <exception cref="InvalidOperationException">Thrown if one or more inner tasks are faulted.</exception>
         public void ThrowIfConsumeInnerTaskFailed()
         {
+            var concurrencyBagHasFaultedTasks = false;
+
             if (this._concurrencyBag == null)
             {
                 return;
@@ -214,9 +225,14 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
             {
                 if (item.Key.IsFaulted)
                 {
+                    concurrencyBagHasFaultedTasks = true;
                     this._concurrencyBag.TryRemove(item);
-                    throw new InvalidOperationException($"Consumer '{this.GroupId}' has failed inner tasks.");
                 }
+            }
+
+            if (concurrencyBagHasFaultedTasks)
+            {
+                throw new InvalidOperationException($"Consumer '{this.ClientId}' has failed inner tasks.");
             }
         }
 
@@ -230,7 +246,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         {
             if (!this._consumer.Subscription.Contains(topic))
             {
-                throw new ArgumentException($"Consumer '{this.GroupId}' does not have topic '{topic}' registered.");
+                throw new ArgumentException($"Consumer '{this.ClientId}' does not have topic '{topic}' registered.");
             }
 
             this._topicHandlers[topic] = handler;

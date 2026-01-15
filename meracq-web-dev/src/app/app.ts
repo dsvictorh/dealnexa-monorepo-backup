@@ -1,32 +1,53 @@
-import { ChangeDetectionStrategy, Component, effect, inject, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, Renderer2 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 
 import { State } from './app.state';
+import { LocalStorage } from './common/constants';
+import { Session } from './models';
 
-import '@meracq/common/extensions';
+import './common/extensions';
 
 @Component({
    selector: 'meracq-root',
    templateUrl: './app.html',
    standalone: false,
    styleUrl: './app.less',
-   changeDetection: ChangeDetectionStrategy.OnPush,
+   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class App {
-   private readonly siteTitle: Signal<string>;
+   private readonly renderer = inject(Renderer2);
 
-   private readonly state = inject(State);
-   private readonly title = inject(Title);
+   private readonly _keepFocusElements: Record<string, (element?: HTMLElement) => boolean> = {
+      INPUT: (element) => !['checkbox'].includes((element as HTMLInputElement).type),
+      TEXTAREA: () => true,
+      SELECT: () => true
+   };
 
-   constructor() {
-      this.siteTitle = this.state.siteTile.signal();
+   public constructor() {
+      const state = inject(State);
+      const titleService = inject(Title);
+
+      const user = localStorage.getItem(LocalStorage.USER);
+      if (user != null) {
+         state.session.value = new Session(JSON.parse(user));
+      }
+
+      const siteTitle = state.siteTitle.signal();
       effect(() => {
-         const title = this.siteTitle();
-         this.title.setTitle(`${title ? title + ' | ' : ''}DealNexa`);
+         const title = siteTitle();
+         titleService.setTitle(`${title ? title + ' | ' : ''}DealNexa`);
       });
 
-      setTimeout(() => {
-         this.state.siteTile.value = 'Test';
-      }, 5000);
+      this.renderer.listen('document', 'click', this.blurOnClick.bind(this), {
+         capture: true
+      });
+   }
+
+   private blurOnClick(): void {
+      const active = document.activeElement as HTMLElement | null;
+
+      if (!this._keepFocusElements[active?.tagName ?? '']?.(active)) {
+         active.blur();
+      }
    }
 }

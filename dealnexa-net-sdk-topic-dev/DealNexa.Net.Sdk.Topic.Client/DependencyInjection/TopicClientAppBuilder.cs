@@ -21,12 +21,12 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
         /// <summary>
         /// Builds a <see cref="TopicClientAppDependencyInjection"/> instance using the provided schema configurations.
         /// </summary>
-        /// <param name="consumerSchemas">Optional dictionary mapping schema types to topics for consumers.</param>
-        /// <param name="producerSchemas">Optional enumerable of schema types for producers.</param>
+        /// <param name="consumerTopics">Optional array of topics to be used by consumers. Default: empty.</param>
+        /// <param name="producerTopics">Optional array of topics to be used by producers. Default: empty.</param>
         /// <returns>A configured <see cref="TopicClientAppDependencyInjection"/> instance.</returns>
-        public TopicClientAppDependencyInjection Build(Dictionary<Type, string[]>? consumerSchemas = null, IEnumerable<Type>? producerSchemas = null)
+        public TopicClientAppDependencyInjection Build(string[]? consumerTopics = null, string[]? producerTopics = null)
         {
-            var app = TopicClientAppDependencyInjection.Build(consumerSchemas, producerSchemas, this.Services);
+            var app = TopicClientAppDependencyInjection.Build(consumerTopics, producerTopics, this.Services);
             return app;
         }
     }

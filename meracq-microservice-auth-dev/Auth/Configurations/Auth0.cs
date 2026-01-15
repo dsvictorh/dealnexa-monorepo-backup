@@ -1,0 +1,12 @@
+﻿namespace Auth.Configurations
+{
+    public class Auth0
+    {
+        public required string Domain { get; init; }
+        public required string Realm { get; init; }
+        public required string Scope { get; init; }
+        public required string Audience { get; init; }
+        public required string ClientId { get; init; }
+        public required string ClientSecret { get; init; }
+    }
+}
