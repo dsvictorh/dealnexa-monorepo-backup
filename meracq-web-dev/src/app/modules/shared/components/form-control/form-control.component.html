@@ -22,8 +22,8 @@
 @if (messages?.length > 0) {
    <ul class="meracq-form-control-messages">
       @for (message of messages; track $index) {
-         <li [class]="messageTypeField[message.type]">
-            @let icon = messageTypeIcon[message.type];
+         <li [class]="messageTypeColors[message.type]">
+            @let icon = messageTypeIcons[message.type];
             @if (icon != null) {
                <meracq-icon [icon]="icon" />
             }

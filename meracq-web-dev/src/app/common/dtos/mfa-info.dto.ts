@@ -1,4 +1,4 @@
-import { Message } from '../interfaces';
+import { IMessage } from '../interfaces';
 import { Validator } from '../utils';
 
 export type MfaInfoDto = {
@@ -7,8 +7,8 @@ export type MfaInfoDto = {
 };
 
 export class MfaInfoDtoValidator {
-   public static validate(dto: MfaInfoDto): Record<string, Message[]> {
-      const messages: Record<string, Message[]> = {};
+   public static validate(dto: MfaInfoDto): Record<string, IMessage[]> {
+      const messages: Record<string, IMessage[]> = {};
 
       //oob
       messages.oob = [];

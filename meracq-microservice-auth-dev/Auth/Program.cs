@@ -17,20 +17,14 @@ using Auth0Config = Auth.Configurations.Auth0;
 var builder = TopicClientApp.CreateBuilder();
 
 //GENERAL
-AppInfo.Instance
-    .SetApplicationSettingsFileName("appsettings")
-    .SetSharedSettingsFileName("none")
-    .SetCredentialSettingsFileName("none")
-    .SetEnableOverrideAllSettingsFile(true);
+AppInfo.Instance.SetApplicationSettingsFileName("appsettings");
 
-var configuration = new AppSettingsLoader()
-                        .LoadAndBuildConfiguration();
-
+var configuration = new AppSettingsLoader().LoadAndBuildConfiguration();
 builder.Services.BindLoggingServices<App>(configuration);
 builder.Services.Configure<Auth0Config>(configuration.GetSection("Auth0"));
 builder.Services.Configure<Kafka>(configuration.GetSection("Kafka"));
 
-builder.Services.AddMapster();
+TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 builder.Services.AddTopicClientHandlers();
 builder.Services.AddHttpClient(HttpClients.AUTHENTICATION_API_CLIENT, client =>
 {
@@ -44,7 +38,7 @@ builder.Services.AddSingleton<IManagementApiClientAgent, ManagementApiClientAgen
 
 //SERVICES
 builder.Services.AddScoped<IAuthenticationApiService, AuthenticationApiService>();
-builder.Services.AddScoped<IManagementApiService, ManagamentApiService>();
+builder.Services.AddScoped<IManagementApiService, ManagementApiService>();
 
 var consumerTopics = configuration.GetSection("Kafka:ConsumerTopics").Get<string[]>()!;
 var producerTopics = configuration.GetSection("Kafka:ProducerTopics").Get<string[]>()!;

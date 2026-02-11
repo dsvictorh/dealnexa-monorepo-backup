@@ -1,5 +1,4 @@
 ﻿using Auth.Constants;
-using Auth.Extensions;
 using Auth.Models;
 using Auth.Schemas;
 using Auth0.AuthenticationApi;
@@ -7,7 +6,6 @@ using Auth0.AuthenticationApi.Models;
 using Auth0.AuthenticationApi.Models.Mfa;
 using Auth0.Core.Exceptions;
 using Mapster;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System.Text;
@@ -20,19 +18,16 @@ namespace Auth.Services
     {
         private readonly AuthenticationApiClient _authenticationApiClient;
         private readonly HttpClient _httpClient;
-        private readonly ILogger<AuthenticationApiService> _logger;
         private readonly Auth0Config _auth0;
 
         public AuthenticationApiService(
             AuthenticationApiClient authenticationApiClient,
             IHttpClientFactory httpClientFactory,
-            ILogger<AuthenticationApiService> logger,
             IOptions<Auth0Config> auth0
         )
         {
             this._authenticationApiClient = authenticationApiClient;
             this._httpClient = httpClientFactory.CreateClient(HttpClients.AUTHENTICATION_API_CLIENT);
-            this._logger = logger;
             this._auth0 = auth0.Value;
         }
 
@@ -57,7 +52,6 @@ namespace Auth.Services
             }
             catch (ErrorApiException eaex)
             {
-                this._logger.LogApiError(eaex);
                 response.Exception = eaex;
             }
 
@@ -86,7 +80,6 @@ namespace Auth.Services
             }
             catch (ErrorApiException eaex)
             {
-                this._logger.LogApiError(eaex);
                 response.Exception = eaex;
             }
 
@@ -115,7 +108,6 @@ namespace Auth.Services
             {
                 var apiError = await ApiError.Parse(auth0Response);
                 var exception = new ErrorApiException(auth0Response.StatusCode, apiError);
-                this._logger.LogApiError(exception);
                 response.Exception = exception;
                 return response;
             }
@@ -127,27 +119,25 @@ namespace Auth.Services
             return response;
         }
 
-        public async Task SendResetPasswordEmail(UserIdentifier data, CancellationToken cancellationToken)
+        public async Task<Auth0ServiceResponse> SendResetPasswordEmail(UserIdentifier data, CancellationToken cancellationToken)
         {
+            var response = new Auth0ServiceResponse();
+
             try
             {
-                if (string.IsNullOrEmpty(data.Email))
-                {
-                    this._logger.LogError("Malformed request: {userEmail} is required", nameof(data.Email));
-                    return;
-                }
-
                 await this._authenticationApiClient.ChangePasswordAsync(new ChangePasswordRequest
                 {
                     ClientId = this._auth0.ClientId,
-                    Email = data.Email,
+                    Email = data.Email!,
                     Connection = this._auth0.Realm
                 }, cancellationToken);
             }
             catch (ErrorApiException eaex)
             {
-                this._logger.LogApiError(eaex);
+                response.Exception = eaex;
             }
+
+            return response;
         }
 
         public async Task<Auth0ServiceResponse<TokenDataDto>> RefreshSession(UserTokens data, CancellationToken cancellationToken)
@@ -168,7 +158,6 @@ namespace Auth.Services
             }
             catch (ErrorApiException eaex)
             {
-                this._logger.LogApiError(eaex);
                 response.Exception = eaex;
             }
 

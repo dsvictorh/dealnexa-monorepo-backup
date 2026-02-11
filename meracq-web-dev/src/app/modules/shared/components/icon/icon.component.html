@@ -1,13 +1,1 @@
-<i [class.align-top]="alignTop()">
-   @if (textBefore()) {
-      <span class="text">
-         <ng-content />
-      </span>
-      <span class="material-symbols-rounded">{{ icon() }}</span>
-   } @else {
-      <span class="material-symbols-rounded">{{ icon() }}</span>
-      <span class="text">
-         <ng-content />
-      </span>
-   }
-</i>
+<i class="material-symbols-rounded">{{ icon() }}</i>

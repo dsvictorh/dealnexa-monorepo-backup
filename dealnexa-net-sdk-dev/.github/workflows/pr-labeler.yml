@@ -15,14 +15,14 @@ jobs:
     steps:
       - name: Auto label PR
         id: label
-        uses: deal-nexa/dealnexa-actions/auto-label-pr@v1
+        uses: deal-nexa/dealnexa-actions/auto-label-pr@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           pr-number: ${{ github.event.pull_request.number }}
 
       - name: Log Summary
         if: steps.label.outputs.labels-count > 0
-        uses: deal-nexa/dealnexa-actions/log-message@v1
+        uses: deal-nexa/dealnexa-actions/log-message@v2
         with:
           title: Labels Applied
           message: Added ${{ steps.label.outputs.labels-count }} label(s) → ${{ steps.label.outputs.labels }}

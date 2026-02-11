@@ -1,0 +1,29 @@
+<ul [class.slim]="slim()">
+   @for (item of displayMessages(); track item.id) {
+      <li
+         [attr.class]="messageTypeColors[item.message.type]"
+         [class.close]="item.closing">
+         <meracq-icon
+            class="icon"
+            [icon]="messageTypeIcons[item.message.type]" />
+         <span>{{ item.message.text }}</span>
+         @if (item.message.action) {
+            <meracq-button
+               size="medium"
+               variation="flat"
+               (clicked)="do(item.id, item.message.action.do)">
+               {{ item.message.action.text }}
+            </meracq-button>
+         }
+         @if (closeable()) {
+            <meracq-icon
+               class="close"
+               icon="close"
+               role="button"
+               tabindex="0"
+               [accessibleClick]="true"
+               (accessibleClick)="close(item.id)" />
+         }
+      </li>
+   }
+</ul>

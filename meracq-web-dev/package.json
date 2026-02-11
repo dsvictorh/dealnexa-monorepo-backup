@@ -5,7 +5,7 @@
    "packageManager": "npm@11.6.2",
    "scripts": {
       "ng": "ng",
-      "start": "ng serve",
+      "start": "ng serve --open",
       "start:dev": "ng serve --configuration development",
       "start:staging": "ng serve --configuration staging",
       "start:prod": "ng serve --configuration production",
@@ -18,17 +18,23 @@
       "lint:check": "ng lint",
       "format": "prettier --write .",
       "format:check": "prettier --check .",
+      "gen:api": "cd src/app/apis && ng generate service --type api --skip-tests",
+      "gen:guard": "cd src/app/guards && ng generate guard --flat false",
+      "gen:interceptor": "cd src/app/interceptors && ng generate interceptor --flat false",
+      "gen:resolver": "cd src/app/resolvers && ng generate resolver --flat false",
+      "gen:service": "cd src/app/services && ng generate service --type service --flat false",
       "gen:module": "cd src/app/modules && ng generate module --routing",
       "gen:component": "ng generate component --type component",
       "gen:page": "ng generate component --type page --skip-tests",
-      "gen:guard": "cd src/app/guards && ng generate guard --flat false",
-      "gen:service": "cd src/app/services && ng generate service --type service --flat false",
-      "gen:api": "cd src/app/apis && ng generate service --type api --skip-tests",
+      "gen:pipe": "ng generate pipe",
+      "gen:directive": "ng generate directive --type directive --flat false",
       "gen:shared:component": "cd src/app/modules/shared/components && ng generate component --type component",
       "gen:shared:layout": "cd src/app/modules/shared/layouts && ng generate component --type layout --skip-tests",
-      "gen:shared:pipe": "cd src/app/modules/shared/pipes && ng generate pipe"
+      "gen:shared:pipe": "cd src/app/modules/shared/pipes && ng generate pipe --type pipe --flat false",
+      "gen:shared:directive": "cd src/app/modules/shared/directives && ng generate directive --type directive --flat false"
    },
    "dependencies": {
+      "@angular/cdk": "^21.1.2",
       "@angular/common": "^21.0.0",
       "@angular/compiler": "^21.0.0",
       "@angular/core": "^21.0.0",
@@ -38,7 +44,8 @@
       "date-fns": "^4.1.0",
       "jwt-decode": "^4.0.0",
       "rxjs": "~7.8.0",
-      "tslib": "^2.3.0"
+      "tslib": "^2.3.0",
+      "uuid": "^13.0.0"
    },
    "devDependencies": {
       "@angular/build": "^21.0.0",
@@ -46,6 +53,7 @@
       "@angular/compiler-cli": "^21.0.0",
       "@types/node": "^25.0.3",
       "angular-eslint": "20.6.0",
+      "baseline-browser-mapping": "^2.9.19",
       "eslint": "^9.39.0",
       "eslint-config-prettier": "^10.1.8",
       "eslint-plugin-perfectionist": "^4.15.1",

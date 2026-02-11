@@ -1,0 +1,84 @@
+@import '@meracq/functions';
+
+:host {
+   display: flex;
+   justify-content: center;
+}
+
+ul {
+   width: 100%;
+   color: var(--color-white);
+
+   &.slim li {
+      padding: 0.8rem 1.5rem;
+   }
+}
+
+li {
+   display: flex;
+   gap: 3rem;
+   animation: scale-in 0.3s ease-out forwards;
+   border-radius: 1rem;
+   padding: 2rem 2.5rem;
+   box-shadow: var(--shadow-3);
+
+   .mobile({
+      gap: 1rem;
+      padding: 1.5rem 2rem;
+   });
+
+   &:not(:last-child) {
+      margin-bottom: 1rem;
+   }
+
+   &.close {
+      animation: scale-out 0.25s ease-in forwards;
+   }
+
+   .icon {
+      font-size: 2rem;
+      font-weight: 300;
+   }
+
+   span {
+      margin-top: 0.5rem;
+      flex-grow: 1;
+      word-break: break-word;
+   }
+
+   meracq-button {
+      margin-top: 0.2rem;
+      display: block;
+      flex-shrink: 0;
+      max-width: 25%;
+   }
+
+   .close {
+      margin-top: 0.3rem;
+      cursor: pointer;
+
+      &:hover {
+         color: var(--color-gray-4);
+      }
+   }
+}
+
+.neutral {
+   background: var(--color-gray-1);
+}
+
+.info {
+   background: var(--color-blue-1);
+}
+
+.success {
+   background: var(--color-green-3);
+}
+
+.warning {
+   background: var(--color-yellow-3);
+}
+
+.danger {
+   background: var(--color-red-3);
+}

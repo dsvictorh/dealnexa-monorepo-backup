@@ -1,0 +1,9 @@
+﻿{
+  "solution": {
+    "path": "Path/To/Solution.slnx",
+    "projects": [
+      "Path/To/SomeProjectToPublish/SomeProjectToPublish.csproj",
+      "Path/To/SomeOtherProjectToPublish/SomeOtherProjectToPublish.csproj"
+    ]
+  }
+}

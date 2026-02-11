@@ -1,23 +1,43 @@
-﻿using DataLayer.Entity;
-using DataLayer.Entity.Models;
+﻿using DataLayer.Database;
+using DataLayer.Database.Entities;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace DataLayer.Repositories
 {
     internal class RepositoryContext : IRepositoryContext
     {
-        private readonly MeracqMonolithDB _database;
+        private readonly MeracqMonolithDb _database;
 
-        public IRepository<User> UserRepository { get; }
+        public IRepository<Company> Company { get; }
+        public IRepository<CompanyMember> CompanyMember { get; }
+        public IRepository<CompanyTeam> CompanyTeam { get; }
+        public IRepository<Deal> Deal { get; }
+        public IRepository<DealUser> DealUser { get; }
+        public IRepository<Organization> Organization { get; }
+        public IRepository<OrganizationMember> OrganizationMember { get; }
+        public IRepository<OrganizationTeamMember> OrganizationTeamMember { get; }
 
-        public RepositoryContext(MeracqMonolithDB database)
+        public RepositoryContext(MeracqMonolithDb database)
         {
             this._database = database;
-            this.UserRepository = new UserRepository(database);
+            this.Company = new CompanyRepository(database);
+            this.CompanyMember = new CompanyMemberRepository(database);
+            this.CompanyTeam = new CompanyTeamRepository(database);
+            this.Deal = new DealRepository(database);
+            this.DealUser = new DealUserRepository(database);
+            this.Organization = new OrganizationRepository(database);
+            this.OrganizationMember = new OrganizationMemberRepository(database);
+            this.OrganizationTeamMember = new OrganizationTeamMemberRepository(database);
         }
 
         public Task<int> SaveChangesAsync()
         {
             return this._database.SaveChangesAsync();
+        }
+
+        public Task<IDbContextTransaction> BeginTransactionAsync() 
+        {
+            return this._database.Database.BeginTransactionAsync();
         }
     }
 }

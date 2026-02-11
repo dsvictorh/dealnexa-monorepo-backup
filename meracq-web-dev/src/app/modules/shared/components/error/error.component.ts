@@ -14,7 +14,6 @@ export class ErrorComponent {
    public description?: string;
 
    private readonly route = inject(ActivatedRoute);
-
    public constructor() {
       this.route.data.subscribe((data) => {
          this.code = data.code;

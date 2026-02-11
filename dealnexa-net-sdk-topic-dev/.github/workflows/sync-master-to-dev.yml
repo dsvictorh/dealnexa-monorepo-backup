@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   sync-to-dev:
-    uses: deal-nexa/dealnexa-actions/.github/workflows/sync-branches.yml@v1
+    uses: deal-nexa/dealnexa-actions/.github/workflows/sync-branches.yml@v2
     with:
       source_branch: 'master'
       target_branch: 'dev'

@@ -5,8 +5,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { UserApi } from '@meracq/apis';
 import { TokenDataDto, UserRegistrationDtoValidator } from '@meracq/common/dtos';
-import { MessageType } from '@meracq/common/enums';
-import { Message } from '@meracq/common/interfaces';
+import { MessageTypes } from '@meracq/common/enums';
+import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
 import { SessionService } from '@meracq/services';
 
@@ -24,9 +24,9 @@ export class SignupPage {
    public readonly confirmPassword = signal('');
    public readonly agree = signal(false);
    public readonly loading = signal(false);
-   public readonly validations = signal<Record<string, Message[]>>({});
+   public readonly validations = signal<Record<string, IMessage[]>>({});
 
-   public readonly passwordStrengthMessage: Message[];
+   public readonly passwordStrengthMessage: IMessage[];
 
    private readonly userApi = inject(UserApi);
    private readonly router = inject(Router);
@@ -35,13 +35,13 @@ export class SignupPage {
       this.passwordStrengthMessage = [
          {
             text: 'Use 8 to 72 characters with a mix of letters, numbers & symbols',
-            type: MessageType.Neutral
+            type: MessageTypes.Neutral
          }
       ];
    }
 
    public cleanValidation(key: string): void {
-      this.validations.update((current) => Validator.clean(key, current));
+      Validator.cleanSignal(key, this.validations);
    }
 
    public async handleSubmit(): Promise<void> {
@@ -58,7 +58,7 @@ export class SignupPage {
             password: this.password()
          };
 
-         const validations: Record<string, Message[]> = {
+         const validations: Record<string, IMessage[]> = {
             ...UserRegistrationDtoValidator.validate(data),
             confirmPassword: [],
             agree: []

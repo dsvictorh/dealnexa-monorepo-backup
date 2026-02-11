@@ -1,6 +1,6 @@
 import { InputSignal } from '@angular/core';
 
-import { Message } from './message.interface';
+import { IMessage } from './message.interface';
 
 export type IUnlabeledFormControl<T> = {
    //IDENTIFIER
@@ -19,7 +19,7 @@ export type IUnlabeledFormControl<T> = {
 
    //VALUES
    value: InputSignal<T>;
-   messages: InputSignal<Message[]>;
+   messages: InputSignal<IMessage[]>;
 };
 
 export type IFormControl<T> = IUnlabeledFormControl<T> & {

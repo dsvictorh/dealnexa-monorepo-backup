@@ -1,11 +1,12 @@
-﻿using APIGateway.Attributes;
-using APIGateway.DataTransferObjects;
-using APIGateway.Handlers;
-using APIGateway.Utils;
-using APIGateway.Validators;
+﻿using ApiGateway.Constants;
+using ApiGateway.DataTransferObjects;
+using ApiGateway.Handlers;
+using ApiGateway.Validators;
+using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
-namespace APIGateway.Controllers
+namespace ApiGateway.Controllers
 {
     [Route("users")]
     [ApiController]
@@ -46,20 +47,20 @@ namespace APIGateway.Controllers
                 return response;
             }
 
-            var claims = (Claims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
-            return await this._handler.HandleUpdateUser(response, claims.UserId, data, cancellationToken);
+            return await this._handler.HandleUpdateUser(response, claims, data, cancellationToken);
         }
 
         [HttpPost]
         [Route("verify")]
-        [Authorize]
+        [Authorize(true)]
         public async Task<ActionResult<ApiResponse>> VerifyUser(CancellationToken cancellationToken)
         {
             var response = new ApiResponse();
-            var claims = (Claims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
-            return await this._handler.HandleVerifyUser(response, claims.UserId, cancellationToken);
+            return await this._handler.HandleVerifyUser(response, claims, cancellationToken);
         }
 
         [HttpPost]

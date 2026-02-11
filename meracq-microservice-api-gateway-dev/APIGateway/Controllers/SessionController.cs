@@ -1,11 +1,10 @@
-﻿using APIGateway.Attributes;
-using APIGateway.DataTransferObjects;
-using APIGateway.Handlers;
-using APIGateway.Utils;
-using APIGateway.Validators;
+﻿using ApiGateway.Constants;
+using ApiGateway.DataTransferObjects;
+using ApiGateway.Handlers;
+using ApiGateway.Validators;
 using Microsoft.AspNetCore.Mvc;
 
-namespace APIGateway.Controllers
+namespace ApiGateway.Controllers
 {
     [Route("sessions")]
     [ApiController]

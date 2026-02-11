@@ -1,5 +1,6 @@
 export const environment = {
-   apiGateway: 'https://api.deal-nexa.com',
+   api: 'https://api.deal-nexa.com',
+   apiGateway: 'https://api-gateway.deal-nexa.com',
 
    takingTooLongSeconds: 5
 };

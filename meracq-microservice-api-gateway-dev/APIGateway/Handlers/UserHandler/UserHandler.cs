@@ -1,13 +1,14 @@
-﻿using APIGateway.Constants;
-using APIGateway.DataTransferObjects;
-using APIGateway.ResponseManager;
-using APIGateway.Schemas;
+﻿using ApiGateway.Constants;
+using ApiGateway.DataTransferObjects;
+using ApiGateway.ResponseManager;
+using ApiGateway.Schemas;
 using DealNexa.Net.Sdk.Topic.Client.ClientProducer;
 using DealNexa.Net.Sdk.Topic.Core;
 using Mapster;
+using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 
-namespace APIGateway.Handlers
+namespace ApiGateway.Handlers
 {
     public class UserHandler : IUserHandler
     {
@@ -32,8 +33,8 @@ namespace APIGateway.Handlers
         public async Task<ActionResult<ApiResponse>> HandleRegisterUser(ApiResponse response, UserRegistrationDto data, CancellationToken cancellationToken)
         {
             var payload = data.Adapt<UserRegistration>();
-            var e = Event.StartCorrelation(payload, respondToGateway: true);
 
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
                 e.CorrelationId,
                 TimeSpan.FromSeconds(10),
@@ -48,13 +49,12 @@ namespace APIGateway.Handlers
             return HttpResponses.Response(response);
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleUpdateUser(ApiResponse response, string userId, UserUpdateDto data, CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse>> HandleUpdateUser(ApiResponse response, UserAuthorizationClaims claims, UserUpdateDto data, CancellationToken cancellationToken)
         {
-            var payload = data.Adapt<UserAccount>();
-            payload.UserId = userId;
+            var payload = claims.Adapt<UserAccount>();
+            data.Adapt(payload);
 
             var e = Event.StartCorrelation(payload, respondToGateway: true);
-
             this._responseManager.WaitForResponse(
                 e.CorrelationId,
                 TimeSpan.FromSeconds(10),
@@ -69,12 +69,21 @@ namespace APIGateway.Handlers
             return HttpResponses.Response(response);
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleVerifyUser(ApiResponse response, string userId, CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse>> HandleVerifyUser(ApiResponse response, UserAuthorizationClaims claims, CancellationToken cancellationToken)
         {
-            var payload = new UserIdentifier { UserId = userId };
-            var e = Event.StartCorrelation(payload, respondToGateway: false);
+            var payload = claims.Adapt<UserIdentifier>();
+
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
+            this._responseManager.WaitForResponse(
+                 e.CorrelationId,
+                 TimeSpan.FromSeconds(10),
+                 cancellationToken
+             );
 
             await this._userIdentifierProducer.PostEventAsync(UserTopics.USER_VERIFY, e, cancellationToken: cancellationToken);
+
+            var gatewayResponse = await this._responseManager.GetResponse(e.CorrelationId, nameof(this.HandleVerifyUser));
+            gatewayResponse.Adapt(response);
 
             return HttpResponses.Response(response);
         }
@@ -82,9 +91,18 @@ namespace APIGateway.Handlers
         public async Task<ActionResult<ApiResponse>> HandleResetUserPassword(ApiResponse response, UserIdentifierDto data, CancellationToken cancellationToken)
         {
             var payload = data.Adapt<UserIdentifier>();
-            var e = Event.StartCorrelation(payload, respondToGateway: false);
+
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
+            this._responseManager.WaitForResponse(
+                 e.CorrelationId,
+                 TimeSpan.FromSeconds(10),
+                 cancellationToken
+             );
 
             await this._userIdentifierProducer.PostEventAsync(UserTopics.USER_RESET_PASSWORD, e, cancellationToken: cancellationToken);
+
+            var gatewayResponse = await this._responseManager.GetResponse(e.CorrelationId, nameof(this.HandleResetUserPassword));
+            gatewayResponse.Adapt(response);
 
             return HttpResponses.Response(response);
         }

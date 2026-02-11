@@ -1,8 +1,8 @@
-﻿namespace APIGateway.Constants
+﻿namespace ApiGateway.Constants
 {
     public static class TopicClient
     {
-        public const string APP_KEY = "APIGateway";
+        public const string APP_KEY = "ApiGateway";
 
     }
 

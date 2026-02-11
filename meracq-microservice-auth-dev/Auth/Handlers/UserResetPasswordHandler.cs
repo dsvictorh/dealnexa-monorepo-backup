@@ -1,7 +1,6 @@
 ﻿using Auth.Schemas;
 using Auth.Services;
 using Auth.Utils;
-using Auth0.AuthenticationApi;
 using Confluent.Kafka;
 using DealNexa.Net.Sdk.Topic.Client;
 using DealNexa.Net.Sdk.Topic.Client.Attributes;
@@ -12,17 +11,33 @@ namespace Auth.Handlers
     [Topic(ConsumerTopics.USER_RESET_PASSWORD)]
     public class UserResetPasswordHandler : TopicHandlerBase<UserIdentifier>
     {
-        private readonly IAuthenticationApiService authenticationApiService;
+        private readonly IAuthenticationApiService _authenticationApiService;
+        private readonly ITopicClientApp _topicClientApp;
+
         public UserResetPasswordHandler(
-            IAuthenticationApiService authenticationApiService)
+            IAuthenticationApiService authenticationApiService,
+            ITopicClientApp topicClientApp)
         {
-            this.authenticationApiService = authenticationApiService;
+            this._authenticationApiService = authenticationApiService;
+            this._topicClientApp = topicClientApp;
         }
 
         public override async Task Handle(ConsumeResult<string, Event<UserIdentifier>> result, CancellationToken cancellationToken)
         {
+            var correlationId = result.Message.Value.CorrelationId;
+            var respondToGateway = result.Message.Value.RespondToGateway;
             var data = result.Message.Value.Payload;
-            await this.authenticationApiService.SendResetPasswordEmail(data, cancellationToken);
+
+            var serviceResponse = await this._authenticationApiService.SendResetPasswordEmail(data, cancellationToken);
+            var gatewayResponse = await serviceResponse.ToGatewayResponse(
+                correlationId,
+                respondToGateway);
+
+            if (gatewayResponse != null)
+            {
+                var e = Event.ChainCorrelation(correlationId, gatewayResponse);
+                await this._topicClientApp.PostEventAsync(ProducerTopics.GATEWAY_RESPOND, e);
+            }
         }
     }
 }

@@ -2,11 +2,15 @@
 
 :host {
    padding: 4.5rem 6.7rem;
-   border-radius: 2rem;
+   border-radius: 1.5rem;
    width: 100%;
    max-width: 75rem;
    background: var(--color-white);
    display: block;
+
+   .tablet({
+      padding: 4.5rem 5rem;
+   });
 
    .mobile({
       padding: 2.5rem 3rem;
@@ -14,6 +18,6 @@
 }
 
 .logo {
-   .svg('dealnexa-logo', 13rem, @ratio: 0.6);
-   margin-bottom: 2rem;
+   .svg('dealnexa-logo-full', 19rem, @ratio: 0.3333, @color: var(--color-primary));
+   margin-bottom: 3.5rem;
 }

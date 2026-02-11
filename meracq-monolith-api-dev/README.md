@@ -10,5 +10,6 @@ This repository stores the source code for the Merge & Acquisitions platform Mon
 2. Build solution projects.
 3. Set 'WebAPI' project as startup project.
 
+
 ## Update Entities
-Run ```.\DataLayer\GenerateDB.ps1``` in the terminal of your choice.
+Run ```.\DataLayer\Scripts\GenerateDB.ps1``` in the terminal of your choice.

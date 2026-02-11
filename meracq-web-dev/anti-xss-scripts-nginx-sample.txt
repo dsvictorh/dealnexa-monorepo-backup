@@ -10,20 +10,23 @@ server {
 
         # Script-only CSP
         add_header Content-Security-Policy "
-            script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com 'nonce-<RANDOM_NONCE>' 'strict-dynamic';
+            script-src 'self' https://example.validsource.net https://another.source.com 'nonce-<RANDOM_NONCE>' 'strict-dynamic';
+            connect-src 'self' https://api.yourapp.com https://example.validsource.net https://another.source.com;
+            frame-src 'none';
             object-src 'none';
         " always;
     }
 }
 
-
 
 🔍 Explanation
 - script-src 'self' … →
-- 'self' allows your Angular bundles from your domain.
-- Whitelisted CDNs (cdn.jsdelivr.net, cdnjs.cloudflare.com, unpkg.com) are explicitly allowed.
+- 'self' allows your Angular bundles from your domain (fallback for older browsers).
+- Whitelisted sources are explicitly allowed (fallback when strict-dynamic is not supported).
 - 'nonce-<RANDOM_NONCE>' lets you run inline bootstrap scripts if they carry the correct nonce.
-- 'strict-dynamic' ensures only scripts loaded by trusted scripts can execute.
+- 'strict-dynamic' ensures only scripts loaded by trusted (nonced) scripts can execute.
+- connect-src → Restricts XHR, fetch, WebSocket, and EventSource traffic to approved endpoints, preventing data exfiltration.
+- frame-src → Blocks iframe and frame embedding to prevent clickjacking and third-party UI injection.
 - object-src 'none' → Blocks legacy plugin objects (Flash/ActiveX).
 - No other directives → HTML, CSS, images, fonts, and other resources are unrestricted.
 

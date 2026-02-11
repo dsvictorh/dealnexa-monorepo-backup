@@ -8,7 +8,7 @@ type StoreSignalOptions<T> = NoInfer<Omit<ToSignalOptions<T | null>, 'requireSyn
 };
 
 export class Store<T> {
-   private _state: BehaviorSubject<T | null>;
+   protected _state: BehaviorSubject<T | null>;
 
    public signal(options?: StoreSignalOptions<T | null>): Signal<T | null> {
       return toSignal(this._state, { ...options, requireSync: true });
@@ -24,5 +24,25 @@ export class Store<T> {
 
    public constructor(initial: T = null) {
       this._state = new BehaviorSubject(initial);
+   }
+}
+
+export class QueuedStore<T> extends Store<T> {
+   private _queue: number;
+
+   public constructor(initial: T = null) {
+      super(initial);
+      this._queue = 1;
+   }
+
+   public override set value(value: T | null) {
+      setTimeout(
+         () => {
+            this._state.next(value);
+            this._queue--;
+         },
+         100 * (this._queue * 2)
+      );
+      this._queue++;
    }
 }

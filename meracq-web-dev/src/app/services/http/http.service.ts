@@ -1,10 +1,10 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
-import { catchError, finalize, Observable, of, timeout, TimeoutError } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { catchError, Observable, of, TimeoutError } from 'rxjs';
 
-import { LocalStorage, RequestHeaders } from '@meracq/common/constants';
+import { Interceptor, LocalStorage, RequestHeaders } from '@meracq/common/constants';
+import { MessageTypes } from '@meracq/common/enums';
 import { IApiResponse, IHttpOptions } from '@meracq/common/interfaces';
 import { State } from '@meracq/state';
 
@@ -15,122 +15,131 @@ export class HttpService {
    private readonly httpClient = inject(HttpClient);
    private readonly state = inject(State);
 
-   private readonly _takingTooLongSeconds: number;
-
-   public constructor() {
-      this._takingTooLongSeconds = environment.takingTooLongSeconds;
-   }
-
    public get(url: string, options?: IHttpOptions): Observable<IApiResponse> {
-      const tooLong = this.setTakingLongTimeout();
       const query = this.getQuery(options?.params);
 
       return this.httpClient
          .get<IApiResponse>(`${url}${query ? '?' + query : ''}`, {
             headers: this.getHeaders(options)
          })
-         .pipe(
-            timeout(this._takingTooLongSeconds * 3 * 1000),
-            catchError((error) => this.handleError(error)),
-            finalize(() => clearTimeout(tooLong))
-         );
+         .pipe(catchError((error) => this.handleError(error, url, options)));
    }
 
    public post(url: string, data?: unknown, options?: IHttpOptions): Observable<IApiResponse> {
-      const tooLong = this.setTakingLongTimeout();
       const query = this.getQuery(options?.params);
 
       return this.httpClient
          .post<IApiResponse>(`${url}${query ? '?' + query : ''}`, data, {
             headers: this.getHeaders(options)
          })
-         .pipe(
-            timeout(this._takingTooLongSeconds * 3 * 1000),
-            catchError((error) => this.handleError(error)),
-            finalize(() => clearTimeout(tooLong))
-         );
+         .pipe(catchError((error) => this.handleError(error, url, options)));
    }
 
    public put(url: string, data?: unknown, options?: IHttpOptions): Observable<IApiResponse> {
-      const tooLong = this.setTakingLongTimeout();
       const query = this.getQuery(options?.params);
 
       return this.httpClient
          .put<IApiResponse>(`${url}${query ? '?' + query : ''}`, data, {
             headers: this.getHeaders(options)
          })
-         .pipe(
-            timeout(this._takingTooLongSeconds * 3 * 1000),
-            catchError((error) => this.handleError(error)),
-            finalize(() => clearTimeout(tooLong))
-         );
+         .pipe(catchError((error) => this.handleError(error, url, options)));
    }
 
    public patch(url: string, data?: unknown, options?: IHttpOptions): Observable<IApiResponse> {
-      const tooLong = this.setTakingLongTimeout();
       const query = this.getQuery(options?.params);
 
       return this.httpClient
          .patch<IApiResponse>(`${url}${query ? '?' + query : ''}`, data, {
             headers: this.getHeaders(options)
          })
-         .pipe(
-            timeout(this._takingTooLongSeconds * 3 * 1000),
-            catchError((error) => this.handleError(error)),
-            finalize(() => clearTimeout(tooLong))
-         );
+         .pipe(catchError((error) => this.handleError(error, url, options)));
    }
 
    public delete(url: string, options?: IHttpOptions): Observable<IApiResponse> {
-      const tooLong = this.setTakingLongTimeout();
       const query = this.getQuery(options?.params);
 
       return this.httpClient
          .delete<IApiResponse>(`${url}${query ? '?' + query : ''}`, {
             headers: this.getHeaders(options)
          })
-         .pipe(
-            timeout(this._takingTooLongSeconds * 3 * 1000),
-            catchError((error) => this.handleError(error)),
-            finalize(() => clearTimeout(tooLong))
-         );
+         .pipe(catchError((error) => this.handleError(error, url, options)));
    }
 
-   private setTakingLongTimeout(): NodeJS.Timeout {
-      return setTimeout(() => {
-         //TODO CHANGE CONSOLE LOG WITH GLOBAL MESSAGE
-         console.log('Action taking too long');
-      }, this._takingTooLongSeconds * 1000);
-   }
-
-   private handleError(response: Error): Observable<IApiResponse> {
+   private handleError(response: Error, url: string, options?: IHttpOptions): Observable<IApiResponse> {
       if (response instanceof HttpErrorResponse) {
          if (response.status == 0) {
-            //TODO CHANGE CONSOLE LOG WITH GLOBAL MESSAGE
-            console.log('Failed to connect to server');
-         } else if (response.status == 500) {
-            console.warn(`HttpService ${response.status}: ${JSON.stringify(response.error.data, null, 3)}`);
-            //TODO CHANGE CONSOLE LOG WITH GLOBAL MESSAGE
-            console.log(response.error.messages['global']?.[0] ?? 'An unexpected error has occurred');
-         }
+            if (!options?.silentError) {
+               this.state.siteMessage.value = {
+                  text: 'Failed to connect to server',
+                  type: MessageTypes.Danger
+               };
+            }
+         } else {
+            if (response.error.data != null) {
+               console.warn(`HttpService ${response.status}: ${JSON.stringify(response.error.data, null, 3)}`);
+            }
 
-         return of(response.error);
-      } else if (response instanceof TimeoutError) {
-         //TODO CHANGE CONSOLE LOG WITH GLOBAL MESSAGE
-         console.log('Failed to connect to server');
+            const message = response.error.messages['global']?.[0];
+            switch (response.status) {
+               case 401:
+                  if (Interceptor.API_ORIGINS.has(url) && (options?.accessToken || options?.refreshToken)) {
+                     if (!options?.silentError) {
+                        this.state.siteMessage.value = {
+                           text: message ?? 'Your session has expired. Please log in again',
+                           type: MessageTypes.Warning
+                        };
+                     }
+
+                     this.state.logout();
+                  } else if (message != null && !options?.silentError) {
+                     this.state.siteMessage.value = {
+                        text: message,
+                        type: MessageTypes.Danger
+                     };
+                  }
+                  break;
+               default:
+                  if (message != null && !options?.silentError) {
+                     this.state.siteMessage.value = {
+                        text: message,
+                        type: MessageTypes.Danger
+                     };
+                  } else if (!options?.silentError) {
+                     this.state.siteMessage.value = {
+                        text: 'An unexpected error occurred in the server',
+                        type: MessageTypes.Danger
+                     };
+                  }
+                  break;
+            }
+
+            return of(response.error);
+         }
+      } else if (response instanceof TimeoutError && !options?.silentError) {
+         this.state.siteMessage.value = {
+            text: 'Failed to connect to server',
+            type: MessageTypes.Danger
+         };
+      } else if (!options?.silentError) {
+         this.state.siteMessage.value = {
+            text: 'An unexpected error occurred',
+            type: MessageTypes.Danger
+         };
       }
 
-      console.warn(`HttpService: ${JSON.stringify(response.message, null, 3)}`);
-      //TODO CHANGE CONSOLE LOG WITH GLOBAL MESSAGE
-      console.log('An unexpected error has occurred');
+      console.error(`HttpService: ${JSON.stringify(response.message, null, 3)}`);
       return of({ httpStatusCode: null, success: false, messages: {}, data: null });
    }
 
    private getHeaders(options?: IHttpOptions): Record<string, string | string[]> {
+      const accessToken = this.state.userSession.value?.accessToken;
+      const refreshToken = localStorage.getItem(LocalStorage.REFRESH_TOKEN);
+
       return {
          [RequestHeaders.CONTENT_TYPE]: 'application/json',
-         ...(options?.accessToken && { [RequestHeaders.AUTHORIZATION]: `Bearer ${this.state.session.value}` }),
-         ...(options?.refreshToken && { [RequestHeaders.REFRESH]: localStorage.getItem(LocalStorage.REFRESH_TOKEN) })
+         ...(options?.accessToken &&
+            accessToken != null && { [RequestHeaders.AUTHORIZATION]: `Bearer ${accessToken}` }),
+         ...(options?.refreshToken && refreshToken != null && { [RequestHeaders.REFRESH]: refreshToken })
       };
    }
 

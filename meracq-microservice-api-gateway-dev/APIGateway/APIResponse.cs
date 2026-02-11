@@ -1,6 +1,6 @@
 ﻿using System.Net;
 
-namespace APIGateway
+namespace ApiGateway
 {
     public class ApiResponse
     {

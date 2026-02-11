@@ -22,26 +22,21 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
   packages: write
+  pull-requests: write
 
 jobs:
   publish-release:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/release-packages-dotnet.yml@v2
     # Only run if PR was merged OR manually triggered
     if: |
       (github.event_name == 'pull_request' && github.event.pull_request.merged == true) ||
       github.event_name == 'workflow_dispatch'
-    uses: deal-nexa/dealnexa-actions/.github/workflows/release-packages-dotnet.yml@v1
     with:
-      # Pass through workflow_dispatch inputs if provided
-      release_version: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version || '' }}
+      release_version: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version || 'auto' }}
       skip_build: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_build || false }}
       dotnet_version: '10.0.x'
       projects_path: './'
-      version_source_file: './Directory.Build.props'
-      build_filter_file: 'build-filter.slnf'
-      integration_branch: 'dev'
-      production_branch: 'master'
     secrets:
       app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
       app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}

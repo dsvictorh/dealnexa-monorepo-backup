@@ -12,9 +12,11 @@ import {
    TokenDataDto,
    UserCredentialsDtoValidator
 } from '@meracq/common/dtos';
-import { Message } from '@meracq/common/interfaces';
+import { MessageTypes } from '@meracq/common/enums';
+import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
 import { SessionService } from '@meracq/services';
+import { State } from '@meracq/state';
 
 @Component({
    selector: 'meracq-login',
@@ -27,20 +29,24 @@ export class LoginPage {
    public readonly email = signal('');
    public readonly password = signal('');
    public readonly loading = signal(false);
-   public readonly validations = signal<Record<string, Message[]>>({});
+   public readonly validations = signal<Record<string, IMessage[]>>({});
    public readonly mfaInfo = signal<MfaInfoDto>(null);
+   public readonly timeoutCooldown = signal(0);
+   private readonly state = inject(State);
+
+   private _timeoutInterval?: NodeJS.Timeout;
+   private _mfaToken?: string;
 
    private readonly sessionApi = inject(SessionApi);
    private readonly router = inject(Router);
    private readonly sessionService = inject(SessionService);
-
-   private _mfaToken?: string;
    public constructor() {
+      this._timeoutInterval = null;
       this._mfaToken = null;
    }
 
    public cleanValidation(key: string): void {
-      this.validations.update((current) => Validator.clean(key, current));
+      Validator.cleanSignal(key, this.validations);
    }
 
    public async handleSubmit(): Promise<void> {
@@ -56,8 +62,7 @@ export class LoginPage {
             password: this.password()
          };
 
-         const validations: Record<string, Message[]> = UserCredentialsDtoValidator.validate(data);
-
+         const validations = UserCredentialsDtoValidator.validate(data);
          if (!Validator.isValid(validations)) {
             this.validations.set(validations);
             return;
@@ -68,7 +73,7 @@ export class LoginPage {
             const followup = response.data as FollowupDto;
             switch (followup?.code) {
                case FollowupCodes.MFA_REQUIRED:
-                  this.startMfa(followup.metadata['mfa_token']);
+                  await this.startMfa(followup.metadata['mfa_token']);
                   return;
             }
 
@@ -93,8 +98,7 @@ export class LoginPage {
          this.loading.set(true);
 
          const data = this.mfaInfo();
-
-         const validations: Record<string, Message[]> = MfaInfoDtoValidator.validate(data);
+         const validations: Record<string, IMessage[]> = MfaInfoDtoValidator.validate(data);
 
          if (!Validator.isValid(validations)) {
             this.validations.set(validations);
@@ -133,5 +137,53 @@ export class LoginPage {
    public backToLogIn(): void {
       this.password.set('');
       this.mfaInfo.set(null);
+      this.clearResendTimer();
+   }
+
+   private clearResendTimer(): void {
+      clearInterval(this._timeoutInterval);
+      this._timeoutInterval = null;
+   }
+
+   private startResendCooldown(seconds: number = 60): void {
+      this.timeoutCooldown.set(seconds);
+
+      this._timeoutInterval = setInterval(() => {
+         this.timeoutCooldown.update((current) => current - 1);
+         if (this.timeoutCooldown() <= 0) {
+            this.clearResendTimer();
+         }
+      }, 1000);
+   }
+
+   public async resendMfaCode(): Promise<void> {
+      if (this.loading() || this.timeoutCooldown() > 0) {
+         return;
+      }
+
+      try {
+         this.loading.set(true);
+
+         const data = {
+            email: this.email(),
+            password: this.password()
+         };
+
+         const response = await firstValueFrom(this.sessionApi.logIn(data));
+         const followup = response.data as FollowupDto;
+         if (!response.success && followup?.code == FollowupCodes.MFA_REQUIRED) {
+            await this.startMfa(followup.metadata['mfa_token']);
+            this.startResendCooldown(60);
+            return;
+         }
+
+         this.backToLogIn();
+         this.state.siteMessage.value = {
+            text: 'Something went wrong. Please log in again.',
+            type: MessageTypes.Danger
+         };
+      } finally {
+         this.loading.set(false);
+      }
    }
 }

@@ -1,4 +1,4 @@
-﻿namespace WebAPI.Validators
+﻿namespace WebApi.Validators
 {
     public abstract class Validator
     {

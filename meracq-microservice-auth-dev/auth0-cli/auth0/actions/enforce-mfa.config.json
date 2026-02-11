@@ -1,0 +1,7 @@
+{
+   "name": "Enforce MFA",
+   "trigger": "post-login",
+   "runtime": "ENV:AUTH0_ACTION_RUNTIME",
+   "secrets": [],
+   "dependencies": []
+}

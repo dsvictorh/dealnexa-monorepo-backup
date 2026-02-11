@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { AccessibleClickEvent } from '@meracq/common/interfaces';
 
 @Component({
    selector: 'meracq-button',
@@ -10,19 +13,25 @@ import { ChangeDetectionStrategy, Component, EventEmitter, input, Output } from 
 export class ButtonComponent {
    public readonly type = input<'button' | 'submit'>('button');
    public readonly link = input<string>(null);
+   public readonly size = input<'medium' | 'large' | 'small'>('medium');
    public readonly variation = input<'flat' | 'primary' | 'secondary' | 'tertiary' | 'inverted'>('flat');
+   public readonly iconLeft = input<string>('');
    public readonly fullWidth = input<boolean>(false);
    public readonly loading = input<boolean>(false);
    public readonly disabled = input<boolean>(false);
+   public readonly clicked = output<AccessibleClickEvent>();
 
-   @Output()
-   public readonly clicked: EventEmitter<MouseEvent>;
+   public readonly classes = computed(() => [this.size(), this.variation()]);
 
-   public constructor() {
-      this.clicked = new EventEmitter();
+   private readonly router = inject(Router);
+
+   public handleClick(e: AccessibleClickEvent): void {
+      this.clicked.emit(e);
    }
 
-   public handleClicked(e: MouseEvent): void {
-      this.clicked.emit(e);
+   public handleSpacebar(): void {
+      if (this.link() != null) {
+         this.router.navigate([this.link()]);
+      }
    }
 }

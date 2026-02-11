@@ -22,15 +22,7 @@
       "userId": "string",
       "email": "string",
       "fullName": "string",
-      "emailVerified": "bool",
-      "blocked": "bool",
-      "userMetadata": {
-         "country?": "string",
-         "stateProvince?": "string",
-         "zip?": "string",
-         "address1?": "string",
-         "address2?": "string"
-      }
+      "emailVerified": "bool"
    },
    "userCredentials": {
       "email": "string",

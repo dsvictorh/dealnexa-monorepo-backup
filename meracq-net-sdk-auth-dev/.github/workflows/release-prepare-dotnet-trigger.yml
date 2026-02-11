@@ -1,0 +1,37 @@
+name: Release - Prepare Branch (.NET)
+
+on:
+  # Allow manual triggering for ad-hoc releases
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: |
+          Version for the new release (e.g., 0.0.2):
+          (use "auto" to auto-increment from last release)
+            ⚠️ Trigger from the "dev" branch ⚠️
+        required: true
+        default: 'auto'
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: read
+
+jobs:
+  prepare-release-branch:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/release-prepare-dotnet.yml@v2
+    with:
+      release_version: ${{ github.event.inputs.release_version }}
+      dotnet_version: '10.0.x'
+      run_tests: true
+      validate_package: true
+      comment_on_pr: true
+      projects_path: './'
+      # > Uncomment and configure these if needed:
+      # integration_branch: 'dev'
+      # production_branch: 'master'
+      # build_filter_file: 'build-filter.slnf'
+      # build_configuration: 'Release'
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}

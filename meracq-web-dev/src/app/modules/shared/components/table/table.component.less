@@ -1,0 +1,82 @@
+@import '@meracq/functions';
+
+table {
+   width: 100%;
+   table-layout: fixed;
+
+   ::ng-deep th,
+   td:not(.no-results) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+   }
+}
+
+thead {
+   .mobile({
+      display: none;
+   });
+}
+
+tbody {
+   tr {
+      .mobile({
+         display: block;
+         padding: 2rem 0;
+      });
+
+      &:not(:last-child) {
+         border-bottom: 0.1rem solid var(--color-black);
+      }
+
+      &:first-child {
+         .mobile({
+            padding-top: 0.5rem;
+         });
+      }
+
+      &:last-child {
+         .mobile({
+            padding-bottom: 0.5rem;
+         });
+
+         td {
+            padding-bottom: 0;
+
+            .mobile({
+               display: block;
+               padding-bottom: 0.6rem;
+            });
+         }
+      }
+   }
+
+   td {
+      padding: 2rem 0;
+
+      .mobile({
+         display: block;
+         padding: 0 0 0.6rem;
+      });
+
+      &:last-child {
+         .mobile({
+            padding-bottom: 0;
+         });
+      }
+   }
+
+   .mobile-header {
+      font-weight: 700;
+      margin-right: 0.3rem;
+      display: none;
+
+      .mobile({
+         display: inline-block;
+      });
+   }
+
+   .no-results {
+      text-align: center;
+   }
+}

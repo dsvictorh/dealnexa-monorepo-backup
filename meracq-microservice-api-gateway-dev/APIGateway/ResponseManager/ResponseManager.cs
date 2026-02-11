@@ -1,9 +1,9 @@
-﻿using APIGateway.Utils;
+﻿using ApiGateway.Constants;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json;
 
-namespace APIGateway.ResponseManager
+namespace ApiGateway.ResponseManager
 {
     public sealed class ResponseManager : IResponseManager
     {

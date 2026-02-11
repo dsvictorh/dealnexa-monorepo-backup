@@ -1,0 +1,7 @@
+{
+   "name": "Add App Metadata to Token",
+   "trigger": "post-login",
+   "runtime": "ENV:AUTH0_ACTION_RUNTIME",
+   "secrets": [],
+   "dependencies": []
+}

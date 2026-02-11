@@ -1,4 +1,4 @@
-namespace APIGateway.DataTransferObjects
+namespace ApiGateway.DataTransferObjects
 {
     public class UserIdentifierDto
     {

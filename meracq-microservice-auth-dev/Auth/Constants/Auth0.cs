@@ -10,21 +10,21 @@ namespace Auth.Constants
     {
         public const string AUTHENTICATION_API_CLIENT = "AuthenticationApiClient";
     }
-    public static class ErrorClientSources
-    {
-        public const string ERROR_CLIENT_SOURCE_KEY = "clientSource";
-        public const string MANAGEMENT_API_SOURCE = "management_api";
-        public const string AUTHENTICATION_API_SOURCE = "authentication_api";
-    }
 
     public static class ChallengeTypes
     {
         public const string OOB = "oob";
     }
 
+    public class MessageCodes : Dictionary<HttpStatusCode, Dictionary<string, (string key, List<string>? messages)>>
+    { }
+
+    public class Followups : HashSet<string>
+    { }
+
     public static class UserRegisterResponses
     {
-        public static readonly Dictionary<HttpStatusCode, Dictionary<string, (string key, List<string> messages)>> Codes = new()
+        public static readonly MessageCodes MessageCodes = new()
         {
             [HttpStatusCode.BadRequest] = new()
             {
@@ -49,7 +49,7 @@ namespace Auth.Constants
 
     public static class UserUpdateResponses
     {
-        public static readonly Dictionary<HttpStatusCode, Dictionary<string, (string key, List<string> messages)>> Codes = new()
+        public static readonly MessageCodes MessageCodes = new()
         {
             [HttpStatusCode.Conflict] = new()
             {
@@ -62,10 +62,26 @@ namespace Auth.Constants
             }
         };
     }
+    public static class UserUpdatePasswordResponses
+    {
+        public static readonly MessageCodes MessageCodes = new()
+        {
+            [HttpStatusCode.BadRequest] = new()
+            {
+                ["invalid_password"] = (
+                    nameof(UserRegistration.Password).ToCamelCase(),
+                    [
+                        $"{nameof(UserRegistration.Password).SplitPascalCase()} does not meet the strength requirements"
+                    ]
+                )
+            }
+        };
+    }
+
 
     public static class SessionLoginResponses
     {
-        public static readonly Dictionary<HttpStatusCode, Dictionary<string, (string key, List<string>? messages)>> Codes = new()
+        public static readonly MessageCodes MessageCodes = new()
         {
             [HttpStatusCode.Forbidden] = new()
             {
@@ -88,7 +104,7 @@ namespace Auth.Constants
             }
         };
 
-        public static readonly HashSet<string> Followups =
+        public static readonly Followups Followups =
         [
             "mfa_required"
         ];
@@ -96,7 +112,7 @@ namespace Auth.Constants
 
     public static class MfaCompleteResponses
     {
-        public static readonly Dictionary<HttpStatusCode, Dictionary<string, (string key, List<string>? messages)>> Codes = new()
+        public static readonly MessageCodes MessageCodes = new()
         {
             [HttpStatusCode.Forbidden] = new()
             {

@@ -25,9 +25,11 @@ export class CheckboxComponent extends FormUnlabeledControlBase<boolean> {
       return value;
    }
 
-   public triggerChange(e: Event): void {
-      const target = e.target as HTMLInputElement;
-      target.checked = !target.checked;
-      this.handleChange(e);
+   public triggerClick(e: Event): void {
+      const checkbox = e.target as HTMLInputElement;
+      checkbox.click();
+      setTimeout(() => {
+         checkbox.focus();
+      }, 0);
    }
 }

@@ -18,11 +18,15 @@
          [passwordMessages]="messages['password']"
          [(password)]="password"
          (passwordInput)="cleanValidation('password')" />
-      <p>
+      <p class="forgot">
+         <a routerLink="/forgot-password">Forgot password?</a>
+      </p>
+      <p class="terms">
          By continuing, you agree to our
          <a routerLink="/login">Terms & Conditions</a>
       </p>
       <meracq-button
+         size="large"
          type="submit"
          variation="primary"
          [fullWidth]="true"
@@ -34,6 +38,8 @@
       </p>
    </meracq-content>
 } @else {
+   @let cooldownActive = timeoutCooldown() > 0;
+
    <meracq-content [withLogo]="true" (formSubmit)="handleMfa()">
       <h1>2-Step Verification</h1>
       <p>
@@ -52,7 +58,18 @@
          [value]="mfaInfo().code"
          (input)="cleanValidation('code')"
          (valueChange)="handleMfaValueChange($event)" />
+      <p class="resend">
+         <span>Haven't received an email? </span>
+         <meracq-button
+            type="button"
+            variation="flat"
+            [disabled]="cooldownActive"
+            (clicked)="resendMfaCode()">
+            Send again{{ cooldownActive ? ` in ${timeoutCooldown()}s` : '' }}
+         </meracq-button>
+      </p>
       <meracq-button
+         size="large"
          type="submit"
          variation="primary"
          [fullWidth]="true"

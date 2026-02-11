@@ -1,4 +1,4 @@
-﻿using DataLayer.Entity;
+﻿using DataLayer.Database;
 using DataLayer.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,7 +8,7 @@ namespace DataLayer
     {
         public static IServiceCollection AddDataLayer(this IServiceCollection services)
         {
-            services.AddDbContext<MeracqMonolithDB>();
+            services.AddDbContext<MeracqMonolithDb>();
             services.AddScoped<IRepositoryContext, RepositoryContext>();
             return services;
         }

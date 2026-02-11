@@ -1,4 +1,4 @@
-﻿namespace APIGateway.Validators
+﻿namespace ApiGateway.Validators
 {
     public abstract class Validator
     {

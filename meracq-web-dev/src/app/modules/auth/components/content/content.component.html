@@ -1,6 +1,6 @@
 @if (withLogo()) {
    <figure class="logo"></figure>
 }
-<form novalidate (submit)="handleSubmit()">
+<meracq-form (formSubmit)="emitSubmit()">
    <ng-content />
-</form>
+</meracq-form>

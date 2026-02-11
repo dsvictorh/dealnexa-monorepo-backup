@@ -60,7 +60,6 @@ namespace DealNexa.Net.Sdk.Topic.Client.DependencyInjection
         /// </summary>
         /// <param name="cancellationToken">Token to cancel the operation.</param>
         /// <returns>A task representing the asynchronous run operation.</returns>
-        /// <exception cref="InvalidOperationException">Thrown if the application has not been built before running.</exception>
         public async Task RunAsync(CancellationToken cancellationToken)
         {
             try

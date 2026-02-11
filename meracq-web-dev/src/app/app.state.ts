@@ -1,29 +1,59 @@
-import { inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { Store } from '@meracq/common/utils/store.util';
-import { Session } from '@meracq/models';
+import { Subject } from 'rxjs';
+
+import { QueuedStore, Store } from '@meracq/common/utils/store.util';
+import { Organization, Session } from '@meracq/models';
+
+import { LocalStorage } from './common/constants';
+import { IMessage } from './common/interfaces';
 
 @Injectable({
    providedIn: 'root'
 })
 export class State {
-   //Site Title
+   //State
+   public readonly siteMessage: QueuedStore<IMessage>;
    public readonly siteTitle: Store<string>;
+   public readonly userSession: Store<Session>;
+   public readonly userOrganizations: Store<Organization[]>;
+   public readonly activeOrganization: Store<Organization>;
 
-   //Session
-   public readonly session: Store<Session>;
+   //Events
+   public readonly globalClickAttribute: Subject<string>;
+   public readonly createOrganization: Subject<void>;
 
    private readonly router = inject(Router);
-
    public constructor() {
-      this.siteTitle = new Store();
-      this.session = new Store();
+      this.siteTitle = new Store('');
+      this.siteMessage = new QueuedStore();
+      this.userSession = new Store();
+      this.userOrganizations = new Store([]);
+      this.activeOrganization = new Store();
+      this.globalClickAttribute = new Subject();
+      this.createOrganization = new Subject();
+
+      this.registerStateEffects();
    }
 
-   public closeSession(): void {
+   public logout(): void {
       localStorage.clear();
-      this.session.value = null;
+      this.activeOrganization.value = null;
+      this.userOrganizations.value = [];
+      this.userSession.value = null;
       this.router.navigate(['login']);
+   }
+
+   private registerStateEffects(): void {
+      const activeOrganization = this.activeOrganization.signal();
+      effect(() => {
+         if (activeOrganization() == null) {
+            localStorage.removeItem(LocalStorage.ORGANIZATION);
+            return;
+         }
+
+         localStorage.setItem(LocalStorage.ORGANIZATION, JSON.stringify(activeOrganization()));
+      });
    }
 }

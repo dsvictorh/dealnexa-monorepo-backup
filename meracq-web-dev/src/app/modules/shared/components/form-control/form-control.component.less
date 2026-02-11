@@ -2,7 +2,7 @@
 
 meracq-form-control {
    display: block;
-   margin-bottom: 1.5rem;
+   margin-bottom: 2rem;
 
    .meracq-form-control-label {
       display: inline-block;
@@ -50,7 +50,7 @@ meracq-form-control {
          vertical-align: top;
          border-radius: 1rem;
          border: solid 0.1rem var(--color-gray-2);
-         padding: 1.5rem;
+         padding: 1.75rem 2rem;
          display: inline-block;
          width: 100%;
          .transition(~'background-color 0.1s linear, border-color 0.15s linear');
@@ -81,20 +81,20 @@ meracq-form-control {
       font-size: 1.2rem;
       margin-top: 0.7rem;
 
-      li {
-         display: flex;
-         align-items: flex-start;
-         gap: 0.8rem;
+      meracq-icon {
+         margin-right: 0.8rem;
       }
 
-      meracq-icon {
-         font-size: 1.6rem;
-         line-height: 0.6;
-         font-weight: 300;
+      span {
+         vertical-align: bottom;
       }
 
       .neutral {
-         color: var(--color-gray-2);
+         color: var(--color-gray-1);
+      }
+
+      .info {
+         color: var(--color-blue-1);
       }
 
       .success {
@@ -102,7 +102,7 @@ meracq-form-control {
       }
 
       .warning {
-         color: var(--color-yellow-1);
+         color: var(--color-yellow-3);
       }
 
       .danger {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
 
-import { MessageType, messageTypeField } from '@meracq/common/enums';
+import { messageTypeColors, messageTypeIcons } from '@meracq/common/enums';
 import { IFormControl, IUnlabeledFormControl } from '@meracq/common/interfaces';
 
 @Component({
@@ -14,9 +14,8 @@ import { IFormControl, IUnlabeledFormControl } from '@meracq/common/interfaces';
 export class FormControlComponent<T> {
    public readonly config = input.required<IFormControl<T> | IUnlabeledFormControl<T>>();
 
-   public readonly messageTypeField = messageTypeField;
-
-   public readonly messageTypeIcon: Record<MessageType, string | null>;
+   public readonly messageTypeColors = messageTypeColors;
+   public readonly messageTypeIcons = messageTypeIcons;
 
    public readonly configLabel = computed(() => {
       const label = (this.config() as IFormControl<T>).label;
@@ -26,13 +25,4 @@ export class FormControlComponent<T> {
 
       return label();
    });
-
-   public constructor() {
-      this.messageTypeIcon = {
-         [MessageType.Neutral]: null,
-         [MessageType.Success]: 'check',
-         [MessageType.Warning]: 'warning',
-         [MessageType.Danger]: 'close'
-      };
-   }
 }

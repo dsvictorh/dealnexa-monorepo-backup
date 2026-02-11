@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using WebAPI.Constants;
+using WebApi.Constants;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace WebAPI
+namespace WebApi
 {
     public static class HttpErrors
     {
@@ -35,7 +35,7 @@ namespace WebAPI
             };
         }
 
-        private static APIResponse GetErrorAPIResponse(HttpStatusCode statusCode, string? message, object? data)
+        private static ApiResponse GetErrorAPIResponse(HttpStatusCode statusCode, string? message, object? data)
         {
             Dictionary<string, List<string>>? messages = null;
 
@@ -43,16 +43,16 @@ namespace WebAPI
             {
                 messages = new Dictionary<string, List<string>>
                 {
-                    [Errors.GLOBAL_ERROR_KEY] = [message]
+                    [Messages.GLOBAL_ERROR_KEY] = [message]
                 };
             }
 
             return GetErrorAPIResponse(statusCode, messages, data);
         }
 
-        private static APIResponse GetErrorAPIResponse(HttpStatusCode statusCode, Dictionary<string, List<string>>? messages, object? data)
+        private static ApiResponse GetErrorAPIResponse(HttpStatusCode statusCode, Dictionary<string, List<string>>? messages, object? data)
         {
-            var response = new APIResponse()
+            var response = new ApiResponse()
             {
                 StatusCode = statusCode,
                 Success = false,

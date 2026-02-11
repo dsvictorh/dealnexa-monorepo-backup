@@ -40,9 +40,29 @@ public abstract class AppInfoBase
     public string AppAssemblyName => _appAssemblyName.Value;
 
     /// <summary>
-    ///     Gets the base path of the application's executable assembly.
+    ///     Gets the base path of the application.
+    ///     Returns the current working directory in most cases (development, debug, design-time tools).
+    ///     Only returns the assembly location when it matches the current directory (production/deployed mode).
     /// </summary>
-    public string AppBasePath => Path.GetDirectoryName(AppAssembly.Location) ?? string.Empty;
+    public string AppBasePath
+    {
+        get
+        {
+            var assemblyLocation = Path.GetDirectoryName(AppAssembly.Location) ?? string.Empty;
+            var currentDirectory = Directory.GetCurrentDirectory();
+
+            // In production, assembly location and current directory are typically the same
+            // Return assembly location to ensure we're explicitly using the executable's directory
+            if (!string.IsNullOrEmpty(assemblyLocation) &&
+                assemblyLocation.Equals(currentDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                return assemblyLocation;
+            }
+
+            // For all other scenarios (development, debug, design-time tools), use current directory
+            return currentDirectory;
+        }
+    }
 
     /// <summary>
     ///     Gets the name of the current application process.

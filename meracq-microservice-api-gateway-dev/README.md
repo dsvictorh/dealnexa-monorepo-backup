@@ -7,12 +7,22 @@ This repository stores the source code for the Merge & Acquisitions platform Mic
 - .NET 10.0 SDK
 
 ## Development Setup
-1. Restore solution projects.
-2. Build solution projects.
-3. Create folder to simulate remote repository of registry files.
-4. Copy all ```.registry.json``` files to this folder.
-5. Modify registry values as required for your development configurations.
-6. Copy .env.example variables to local .env file and set ```GLOBAL_REGISTRY_ROOT``` to simulation folder.
-7. Run ```dotnet dev-certs https --trust``` to allow development certifications for https.
-8. Run ```docker compose -f docker-compose.utility.yml up -d``` to start the kafka nodes and create the network first.
-9. Run ```docker compose up -d --build``` to run the rest of the necessary project containers.
+1. Set `GITHUB_DN_USERNAME` and `GITHUB_DN_TOKEN` in your OS's enviroment variables with the [appropriate values by setting your PAT](https://deal-nexa.atlassian.net/wiki/spaces/OPS/pages/29753347/Private+Packages+Guidelines#GitHub-Personal-Access-Token-(PAT)). 
+2. If you haven't already logged in to DealNexa's docker artifactory execute the following command: `echo GITHUB_PAT_HERE | docker login ghcr.io -u GITHUB_USER_HERE --password-stdin`
+3. Restore solution projects.
+4. Build solution projects.
+5. Copy `.env.example` variables to local `.env` file, set all the appropriate and set `GLOBAL_REGISTRY_ROOT` to the root folder of this project.
+6. Run composers to create containers.
+
+## Composers
+- **docker-compose.utility.yml**: This utility composer shows an example setup of the the Topic Manager tool and kafka nodes for a cluster in deployed enviroments. Run as is for local development.
+- **docker-compose.yml**: This composer sets up the api-gateway microservice to run in a kafka event broker ecosystem. Run  as is for local development and deployments.
+
+### Local development compose commands
+```sh
+# Run to create the container network, the kafka nodes and the topic manager first
+docker compose -f docker-compose.utility.yml up -d --build
+
+# Run to create the api-gateway microservice
+docker compose up -d --build 
+```

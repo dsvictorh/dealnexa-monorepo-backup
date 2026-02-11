@@ -1,0 +1,39 @@
+name: CI - Build & Test (.NET)
+
+on:
+  # Run CI on pull requests
+  pull_request:
+    branches:
+      - master
+      - dev
+
+  # Run CI on pushes to main branches
+  push:
+    branches:
+      - dev
+
+  # Allow manual triggering
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  packages: read
+
+jobs:
+  ci-dotnet:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/ci-dotnet.yml@v2
+    with:
+      dotnet_version: '10.0.x'
+      run_tests: true
+      validate_package: true
+      comment_on_pr: true
+      projects_path: './'
+      # > Uncomment and configure these if needed:
+      # build_filter_file: 'build-filter.slnf'
+      # build_configuration: 'Release'
+      # package_output_path: './packages'
+      # test_verbosity: 'normal'
+      # ref: 'main'  # Override branch to build
+    secrets:
+      package_token: ${{ github.token }}

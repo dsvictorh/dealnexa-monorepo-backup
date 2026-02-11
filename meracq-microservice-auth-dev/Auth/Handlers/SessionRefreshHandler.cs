@@ -1,6 +1,4 @@
-﻿using Auth.Constants;
-using Auth.Models;
-using Auth.Schemas;
+﻿using Auth.Schemas;
 using Auth.Services;
 using Auth.Utils;
 using Confluent.Kafka;
@@ -31,31 +29,14 @@ namespace Auth.Handlers
             var data = result.Message.Value.Payload;
 
             var serviceResponse = await this._authenticationApiService.RefreshSession(data, cancellationToken);
-            if (serviceResponse.Exception != null && respondToGateway)
+            var gatewayResponse = await serviceResponse.ToGatewayResponse(
+                correlationId,
+                respondToGateway,
+                defaultErrorStatus: HttpStatusCode.Unauthorized);
+
+            if (gatewayResponse != null)
             {
-                var exception = serviceResponse.Exception;
-                var code = exception.ApiError?.Error;
-                var payload = new GatewayResponse
-                {
-                    Success = false,
-                    Data = code
-                };
-
-                payload.Messages.Add(ErrorClientSources.ERROR_CLIENT_SOURCE_KEY, [ErrorClientSources.AUTHENTICATION_API_SOURCE]);
-
-                var e = Event.ChainCorrelation(correlationId, payload);
-                await this._topicClientApp.PostEventAsync(ProducerTopics.GATEWAY_RESPOND, e);
-                return;
-            }
-
-            if (respondToGateway)
-            {
-                var payload = new GatewayResponse
-                {
-                    Data = serviceResponse.Data
-                };
-
-                var e = Event.ChainCorrelation(correlationId, payload);
+                var e = Event.ChainCorrelation(correlationId, gatewayResponse);
                 await this._topicClientApp.PostEventAsync(ProducerTopics.GATEWAY_RESPOND, e);
             }
         }

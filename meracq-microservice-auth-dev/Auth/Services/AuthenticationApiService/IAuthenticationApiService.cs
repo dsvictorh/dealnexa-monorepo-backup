@@ -11,7 +11,7 @@ namespace Auth.Services
 
         public Task<Auth0ServiceResponse<TokenDataDto>> CompleteMfa(MfaInfo data, CancellationToken cancellationToken);
 
-        public Task SendResetPasswordEmail(UserIdentifier data, CancellationToken cancellationToken);
+        public Task<Auth0ServiceResponse> SendResetPasswordEmail(UserIdentifier data, CancellationToken cancellationToken);
 
         public Task<Auth0ServiceResponse<TokenDataDto>> RefreshSession(UserTokens data, CancellationToken cancellationToken);
     }

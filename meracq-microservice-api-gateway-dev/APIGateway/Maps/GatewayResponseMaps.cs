@@ -1,7 +1,7 @@
 ﻿using Mapster;
 using System.Net;
 
-namespace APIGateway.Maps
+namespace ApiGateway.Maps
 {
     public class GatewayResponseMaps : IRegister
     {

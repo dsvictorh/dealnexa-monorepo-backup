@@ -7,11 +7,8 @@ ENV GITHUB_DN_TOKEN=$GITHUB_DN_TOKEN
 
 WORKDIR /src
 
-RUN dotnet nuget add source "https://nuget.pkg.github.com/deal-nexa/index.json" \
-    --name github-dealnexa \
-    --username $GITHUB_DN_USERNAME \
-    --password $GITHUB_DN_TOKEN \
-    --store-password-in-clear-text
+# Copy nuget.config first
+COPY nuget.config ./
 
 COPY TopicManager/TopicManager.csproj TopicManager/
 RUN dotnet restore "TopicManager/TopicManager.csproj"

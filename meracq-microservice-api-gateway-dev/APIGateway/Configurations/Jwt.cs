@@ -1,4 +1,4 @@
-﻿namespace APIGateway.Configurations
+﻿namespace ApiGateway.Configurations
 {
     public class Jwt
     {

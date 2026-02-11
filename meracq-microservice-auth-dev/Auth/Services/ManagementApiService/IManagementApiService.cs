@@ -7,6 +7,7 @@ namespace Auth.Services
     {
         public Task<Auth0ServiceResponse> RegisterUser(UserRegistration data, CancellationToken cancellationToken);
         public Task<Auth0ServiceResponse<UserAccountDto>> UpdateUser(UserAccount data, CancellationToken cancellationToken);
-        public Task SendVerifyEmail(UserIdentifier data, CancellationToken cancellationToken);
+        public Task<Auth0ServiceResponse> UpdateUserPassword(UserPassword data, CancellationToken cancellationToken);
+        public Task<Auth0ServiceResponse> SendVerifyEmail(UserIdentifier data, CancellationToken cancellationToken);
     }
 }

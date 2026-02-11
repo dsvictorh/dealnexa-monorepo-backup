@@ -1,7 +1,7 @@
-﻿using APIGateway.DataTransferObjects;
+﻿using ApiGateway.DataTransferObjects;
 using Microsoft.AspNetCore.Mvc;
 
-namespace APIGateway.Handlers
+namespace ApiGateway.Handlers
 {
     public interface ISessionHandler
     {

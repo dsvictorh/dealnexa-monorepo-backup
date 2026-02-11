@@ -1,0 +1,42 @@
+@let userVerified = userSession()?.emailVerified;
+
+<meracq-panel type="slim">
+   <meracq-panel-controls>
+      <meracq-button
+         iconLeft="add"
+         size="large"
+         variation="primary"
+         [disabled]="!userVerified"
+         [tooltip]="USER_NOT_VERIFIED"
+         [tooltipDisabled]="userVerified"
+         (clicked)="createOrganization()">
+         Add Organization
+      </meracq-button>
+   </meracq-panel-controls>
+   <meracq-table [data]="organizations()">
+      <meracq-table-column
+         header="Organization Name"
+         key="name"
+         mobileHeader="Organization" />
+      <meracq-table-column [proportion]="0.1">
+         <meracq-button
+            *cellTemplate="let row = row"
+            (clicked)="goToOrganization(row)"
+            >Select</meracq-button
+         >
+      </meracq-table-column>
+      <meracq-table-no-results>
+         <span>
+            You have no organizations.
+            <meracq-button
+               [disabled]="!userVerified"
+               [tooltip]="USER_NOT_VERIFIED"
+               [tooltipDisabled]="userVerified"
+               (clicked)="createOrganization()">
+               Create an organization
+            </meracq-button>
+            to start.
+         </span>
+      </meracq-table-no-results>
+   </meracq-table>
+</meracq-panel>

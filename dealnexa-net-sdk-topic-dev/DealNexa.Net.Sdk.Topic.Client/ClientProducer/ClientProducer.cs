@@ -1,7 +1,6 @@
 ﻿using Confluent.Kafka;
 using DealNexa.Net.Sdk.Topic.Core;
 using Microsoft.Extensions.Logging;
-using System.Text.Json;
 
 namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
 {
@@ -60,9 +59,9 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
         /// <param name="cancellationToken">Token to cancel the operation.</param>
         /// <returns>A task representing the asynchronous produce operation.</returns>
         /// <exception cref="ArgumentException">Thrown if the topic is not registered in the <see cref="TopicClientConfig.TopicRegistry"/>.</exception>
-        /// <exception cref="Exception">Thrown if the topic schema does not match the producer schema type.</exception>
         /// <exception cref="TaskCanceledException">Thrown if the operation times out before completion.</exception>
         /// <exception cref="ProduceException{TKey,TValue}">Thrown if Kafka fails to deliver the message.</exception>
+        /// <exception cref="Exception">Thrown if the topic schema does not match the producer schema type.</exception>
         public async Task PostEventAsync(string topic, T e, string? partitionKey = null, CancellationToken cancellationToken = default)
         {
             var message = new Message<string, T>
@@ -84,7 +83,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
             var schemaType = TopicClientConfig.SchemaRegistry.GetSchemaType(schema);
             if (schemaType != this._schemaType)
             {
-                throw new Exception($"Topic '{topic}' cannot post to consumer '{this.ClientId}'. Expected topic to have schema configuration for '{this._schemaType.FullName}' but found '{schemaType?.FullName ?? "[NO SCHEMA]"}'.");
+                throw new InvalidOperationException($"Topic '{topic}' cannot post to consumer '{this.ClientId}'. Expected topic to have schema configuration for '{this._schemaType.FullName}' but found '{schemaType?.FullName ?? "[NO SCHEMA]"}'.");
             }
 
             var timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -122,7 +121,6 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
         /// Flushes and disposes the producer.
         /// Ensures all pending messages are delivered before disposal.
         /// </summary>
-        /// <exception cref="Exception">Thrown if flushing the producer fails.</exception>
         public void Dispose()
         {
             try

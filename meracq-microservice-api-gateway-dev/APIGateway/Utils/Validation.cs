@@ -1,6 +1,6 @@
-﻿using APIGateway.Extensions;
+﻿using ApiGateway.Extensions;
 
-namespace APIGateway.Utils
+namespace ApiGateway.Utils
 {
     public static class Validation
     {

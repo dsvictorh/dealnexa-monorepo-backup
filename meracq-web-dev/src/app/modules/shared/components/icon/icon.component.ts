@@ -9,6 +9,4 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class IconComponent {
    public readonly icon = input.required<string>();
-   public readonly alignTop = input<boolean>(false);
-   public readonly textBefore = input<boolean>(false);
 }

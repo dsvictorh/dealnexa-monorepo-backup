@@ -1,13 +1,13 @@
-﻿using APIGateway.Constants;
-using APIGateway.DataTransferObjects;
-using APIGateway.ResponseManager;
-using APIGateway.Schemas;
+﻿using ApiGateway.Constants;
+using ApiGateway.DataTransferObjects;
+using ApiGateway.ResponseManager;
+using ApiGateway.Schemas;
 using DealNexa.Net.Sdk.Topic.Client.ClientProducer;
 using DealNexa.Net.Sdk.Topic.Core;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 
-namespace APIGateway.Handlers
+namespace ApiGateway.Handlers
 {
     public class SessionHandler : ISessionHandler
     {
@@ -33,8 +33,8 @@ namespace APIGateway.Handlers
         public async Task<ActionResult<ApiResponse>> HandleLogIn(ApiResponse response, UserCredentialsDto data, CancellationToken cancellationToken)
         {
             var payload = data.Adapt<UserCredentials>();
-            var e = Event.StartCorrelation(payload, respondToGateway: true);
 
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
                 e.CorrelationId,
                 TimeSpan.FromSeconds(10),
@@ -51,9 +51,12 @@ namespace APIGateway.Handlers
 
         public async Task<ActionResult<ApiResponse>> HandleStartMfa(ApiResponse response, string token, CancellationToken cancellationToken)
         {
-            var payload = new MfaInfo { Token = token };
-            var e = Event.StartCorrelation(payload, respondToGateway: true);
+            var payload = new MfaInfo
+            {
+                Token = token
+            };
 
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
                 e.CorrelationId,
                 TimeSpan.FromSeconds(10),
@@ -72,8 +75,8 @@ namespace APIGateway.Handlers
         {
             var payload = data.Adapt<MfaInfo>();
             payload.Token = token;
-            var e = Event.StartCorrelation(payload, respondToGateway: true);
 
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
                 e.CorrelationId,
                 TimeSpan.FromSeconds(10),
@@ -90,9 +93,12 @@ namespace APIGateway.Handlers
 
         public async Task<ActionResult<ApiResponse>> HandleRefreshSession(ApiResponse response, string token, CancellationToken cancellationToken)
         {
-            var payload = new UserTokens { RefreshToken = token };
-            var e = Event.StartCorrelation(payload, respondToGateway: true);
+            var payload = new UserTokens
+            {
+                RefreshToken = token
+            };
 
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
                 e.CorrelationId,
                 TimeSpan.FromSeconds(10),

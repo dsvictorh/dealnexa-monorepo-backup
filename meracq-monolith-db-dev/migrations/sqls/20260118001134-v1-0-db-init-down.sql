@@ -1,0 +1,14 @@
+DROP TABLE deal_user_permission;
+DROP TABLE deal_user;
+DROP TABLE deal_permission;
+DROP TABLE deal_permission_category;
+DROP TABLE deal;
+DROP TABLE company_member;
+DROP TABLE company_team;
+DROP TABLE organization_team_member;
+DROP TABLE organization_team;
+DROP TABLE organization_member;
+DROP TABLE company_role;
+DROP TABLE company;
+DROP TABLE organization_role;
+DROP TABLE organization;

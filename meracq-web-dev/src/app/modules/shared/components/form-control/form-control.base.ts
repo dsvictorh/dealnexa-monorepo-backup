@@ -1,6 +1,6 @@
-import { Directive, EventEmitter, input, Output } from '@angular/core';
+import { Directive, input, output } from '@angular/core';
 
-import { IFormControl, IUnlabeledFormControl, Message } from '@meracq/common/interfaces';
+import { AccessibleClickEvent, IFormControl, IMessage, IUnlabeledFormControl } from '@meracq/common/interfaces';
 
 @Directive()
 export abstract class FormUnlabeledControlBase<T> implements IUnlabeledFormControl<T> {
@@ -13,42 +13,16 @@ export abstract class FormUnlabeledControlBase<T> implements IUnlabeledFormContr
    public readonly disabled = input<boolean>(false);
    public readonly tabIndex = input<number>();
    public readonly value = input<T>();
-   public readonly messages = input<Message[]>();
+   public readonly messages = input<IMessage[]>();
 
-   @Output()
-   public readonly valueChange: EventEmitter<T | null | undefined>;
-
-   @Output()
-   public readonly blur: EventEmitter<FocusEvent>;
-
-   @Output()
-   public readonly clicked: EventEmitter<MouseEvent>;
-
-   @Output()
-   public readonly focus: EventEmitter<FocusEvent>;
-
-   @Output()
-   public readonly input: EventEmitter<InputEvent>;
-
-   @Output()
-   public readonly change: EventEmitter<Event>;
-
-   @Output()
-   public readonly keydown: EventEmitter<KeyboardEvent>;
-
-   @Output()
-   public readonly keyup: EventEmitter<KeyboardEvent>;
-
-   public constructor() {
-      this.valueChange = new EventEmitter();
-      this.blur = new EventEmitter();
-      this.clicked = new EventEmitter();
-      this.focus = new EventEmitter();
-      this.input = new EventEmitter();
-      this.change = new EventEmitter();
-      this.keydown = new EventEmitter();
-      this.keyup = new EventEmitter();
-   }
+   public readonly valueChange = output<T | null | undefined>();
+   public readonly accessibleClick = output<AccessibleClickEvent>();
+   public readonly blur = output<FocusEvent>();
+   public readonly focus = output<FocusEvent>();
+   public readonly input = output<InputEvent>();
+   public readonly change = output<Event>();
+   public readonly keydown = output<KeyboardEvent>();
+   public readonly keyup = output<KeyboardEvent>();
 
    public abstract getEventValue(e: Event): T | null | undefined;
 
@@ -56,8 +30,8 @@ export abstract class FormUnlabeledControlBase<T> implements IUnlabeledFormContr
       this.blur.emit(e);
    }
 
-   public handleClicked(e: MouseEvent): void {
-      this.clicked.emit(e);
+   public handleAccessibleClick(e: AccessibleClickEvent): void {
+      this.accessibleClick.emit(e);
    }
 
    public handleFocus(e: FocusEvent): void {

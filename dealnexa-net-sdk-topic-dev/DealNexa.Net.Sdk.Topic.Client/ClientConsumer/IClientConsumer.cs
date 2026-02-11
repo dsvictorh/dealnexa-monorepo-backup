@@ -23,7 +23,6 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         /// Consumes a single event from subscribed topics and executes the corresponding handler.
         /// </summary>
         /// <param name="cancellationToken">Token to cancel the operation.</param>
-        /// <exception cref="KafkaException">Thrown if all brokers are down during consumption.</exception>
         /// <exception cref="OperationCanceledException">Thrown if the operation is canceled.</exception>
         void Consume(CancellationToken cancellationToken = default);
         

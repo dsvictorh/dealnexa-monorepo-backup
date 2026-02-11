@@ -1,12 +1,12 @@
-﻿namespace WebAPI.Constants
+﻿namespace WebApi.Constants
 {
-    public static class ResponseHeaders
+    public static class Authorization
     {
-        public const string ACCESS_TOKEN_EXPIRED = "Access-Token-Expired";
+        public const string CLAIMS_CONTEXT_KEY = "claims";
     }
 
-    public static class Errors
-    { 
+    public static class Messages
+    {
         public const string GLOBAL_ERROR_KEY = "global";
     }
 }

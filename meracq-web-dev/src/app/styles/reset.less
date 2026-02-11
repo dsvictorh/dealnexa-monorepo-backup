@@ -139,6 +139,7 @@ a {
 
 button {
    color: inherit;
+   font-size: inherit;
 }
 
 a:hover,
@@ -160,7 +161,7 @@ input {
    outline: none;
 
    &:not(:active) {
-      box-shadow: 0 0 0 0.2rem var(--color-gray-1);
+      box-shadow: var(--shadow-focus-1);
       border-radius: 0.2rem;
    }
 }
@@ -168,4 +169,7 @@ input {
 * {
    box-sizing: border-box;
    transition: box-shadow 0.05s 0.15s linear;
+   scrollbar-width: thin;
+   scrollbar-color: var(--color-gray-4) transparent;
+   scroll-behavior: smooth;
 }

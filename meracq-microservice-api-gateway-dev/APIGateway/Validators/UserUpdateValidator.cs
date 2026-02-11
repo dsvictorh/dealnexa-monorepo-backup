@@ -1,9 +1,9 @@
-using APIGateway.DataTransferObjects;
-using APIGateway.Utils;
+using ApiGateway.DataTransferObjects;
+using ApiGateway.Utils;
 
-using Validations = APIGateway.Constants.UserValidations;
+using Validations = ApiGateway.Constants.UserValidations;
 
-namespace APIGateway.Validators
+namespace ApiGateway.Validators
 {
     public class UserUpdateValidator : Validator
     {

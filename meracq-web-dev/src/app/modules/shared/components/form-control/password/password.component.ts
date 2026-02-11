@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, EventEmitter, input, Output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
-import { Message } from '@meracq/common/interfaces';
+import { IMessage } from '@meracq/common/interfaces';
 
 @Component({
    selector: 'meracq-password',
@@ -15,35 +15,22 @@ export class PasswordComponent {
    public readonly name = input.required<string>();
    public readonly label = input.required<string>();
    public readonly confirm = input<string>();
-   public readonly passwordMessages = input<Message[]>();
-   public readonly confirmMessages = input<Message[]>();
+   public readonly passwordMessages = input<IMessage[]>();
+   public readonly confirmMessages = input<IMessage[]>();
+   public readonly passwordChange = output<string>();
+   public readonly confirmChange = output<string>();
+   public readonly passwordInput = output<InputEvent>();
+   public readonly confirmInput = output<InputEvent>();
 
    public readonly confirmId = computed(() => `confirm-${this.id()}`);
    public readonly confirmName = computed(() => `confirm-${this.name()}`);
    public readonly confirmLabel = computed(() => `Confirm ${this.label()}`);
-
-   @Output()
-   public readonly passwordChange: EventEmitter<string>;
-
-   @Output()
-   public readonly confirmChange: EventEmitter<string>;
-
-   @Output()
-   public readonly passwordInput: EventEmitter<InputEvent>;
-
-   @Output()
-   public readonly confirmInput: EventEmitter<InputEvent>;
 
    public readonly passwordVisible = signal(false);
 
    public readonly passwordVisibleTypes: Record<string, { type: 'text' | 'password'; icon: string; text: string }>;
 
    public constructor() {
-      this.passwordChange = new EventEmitter();
-      this.confirmChange = new EventEmitter();
-      this.passwordInput = new EventEmitter();
-      this.confirmInput = new EventEmitter();
-
       this.passwordVisibleTypes = {
          true: {
             type: 'text',

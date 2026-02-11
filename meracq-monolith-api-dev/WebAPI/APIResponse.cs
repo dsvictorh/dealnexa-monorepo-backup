@@ -1,15 +1,15 @@
 ﻿using System.Net;
 
-namespace WebAPI
+namespace WebApi
 {
-    public class APIResponse
+    public class ApiResponse
     {
         public HttpStatusCode StatusCode { get; set; }
         public bool Success { get; set; }
         public Dictionary<string, List<string>> Messages { get; set; }
         public object? Data { get; set; }
 
-        public APIResponse()
+        public ApiResponse()
         {
             this.StatusCode = HttpStatusCode.OK;
             this.Success = true;

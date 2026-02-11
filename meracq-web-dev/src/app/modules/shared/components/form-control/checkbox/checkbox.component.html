@@ -7,12 +7,12 @@
       [attr.tabindex]="checkboxTabIndex()"
       [class.error]="error()"
       (blur)="handleBlur($event)"
-      (click)="handleClicked($event)"
+      (click)="handleAccessibleClick($event)"
       (focus)="handleFocus($event)"
       (keydown)="handleKeydown($event)"
-      (keyup)="handleKeyup($event)"
-      (keyup.enter)="triggerChange($event)"
-      (keyup.space)="triggerChange($event)">
+      (keydown.enter)="triggerClick($event)"
+      (keydown.space)="triggerClick($event)"
+      (keyup)="handleKeyup($event)">
       <input
          type="checkbox"
          [attr.aria-label]="ariaLabel()"

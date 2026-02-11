@@ -1,7 +1,7 @@
-﻿using APIGateway.DataTransferObjects;
-using APIGateway.Utils;
+﻿using ApiGateway.DataTransferObjects;
+using ApiGateway.Utils;
 
-namespace APIGateway.Validators
+namespace ApiGateway.Validators
 {
     public class MfaInfoValidator : Validator
     {

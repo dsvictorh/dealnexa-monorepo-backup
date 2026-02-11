@@ -27,7 +27,6 @@ module.exports = tseslint.config(
             'error',
             {
                type: 'attribute',
-               prefix: 'meracq',
                style: 'camelCase'
             }
          ],
@@ -48,7 +47,12 @@ module.exports = tseslint.config(
          '@typescript-eslint/consistent-indexed-object-style': 'off',
          '@typescript-eslint/consistent-type-assertions': 'warn',
          '@typescript-eslint/consistent-type-definitions': ['warn', 'type'],
-         '@typescript-eslint/explicit-function-return-type': 'error',
+         '@typescript-eslint/explicit-function-return-type': [
+            'error',
+            {
+               allowExpressions: true
+            }
+         ],
          '@typescript-eslint/explicit-member-accessibility': [
             'error',
             {
@@ -66,7 +70,7 @@ module.exports = tseslint.config(
          '@typescript-eslint/no-empty-function': 'warn',
          '@typescript-eslint/no-empty-interface': 'error',
          '@typescript-eslint/no-explicit-any': 'warn',
-         '@typescript-eslint/no-inferrable-types': 'warn',
+         '@typescript-eslint/no-inferrable-types': 'off',
          '@typescript-eslint/no-shadow': 'warn',
          '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
          '@typescript-eslint/no-unused-expressions': [
@@ -75,6 +79,16 @@ module.exports = tseslint.config(
                allowShortCircuit: true, // allow `foo && bar()`
                allowTernary: true, // allow `foo ? bar() : baz()`
                allowTaggedTemplates: true // allow tagged template literals
+            }
+         ],
+         '@typescript-eslint/typedef': [
+            'error',
+            {
+               parameter: true,
+               arrowParameter: false,
+               variableDeclaration: false,
+               propertyDeclaration: false,
+               memberVariableDeclaration: false
             }
          ],
          'max-len': 'off',

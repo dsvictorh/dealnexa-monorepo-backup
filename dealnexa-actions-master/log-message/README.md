@@ -14,7 +14,7 @@ Logs formatted messages to the GitHub Actions console with customizable titles, 
 ## Inputs
 
 | Input | Description | Required | Default |
-|-------|-------------|----------|---------|
+| ------- | ------------- | ---------- | --------- |
 | `title` | Title of the log message | ✅ Yes | - |
 | `message` | Content/body of the log message (supports multiple lines) | ❌ No | `''` |
 | `type` | Type of message: `info`, `success`, `warning`, `error` | ❌ No | `info` |
@@ -24,7 +24,7 @@ Logs formatted messages to the GitHub Actions console with customizable titles, 
 ## Message Types and Default Emojis
 
 | Type | Default Emoji | Use Case |
-|------|---------------|----------|
+| ------ | --------------- | ---------- |
 | `info` | ℹ | General information |
 | `success` | ✓ | Successful operations |
 | `warning` | ⚠ | Warnings and cautions |

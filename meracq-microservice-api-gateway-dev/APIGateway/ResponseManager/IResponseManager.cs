@@ -1,4 +1,4 @@
-﻿namespace APIGateway.ResponseManager
+﻿namespace ApiGateway.ResponseManager
 {
     public interface IResponseManager : IDisposable
     {

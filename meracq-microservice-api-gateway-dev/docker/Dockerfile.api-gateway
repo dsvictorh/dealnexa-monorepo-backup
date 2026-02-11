@@ -13,17 +13,17 @@ RUN dotnet nuget add source "https://nuget.pkg.github.com/deal-nexa/index.json" 
     --password $GITHUB_DN_TOKEN \
     --store-password-in-clear-text
 
-COPY APIGateway/APIGateway.csproj APIGateway/
-RUN dotnet restore "APIGateway/APIGateway.csproj"
+COPY ApiGateway/ApiGateway.csproj ApiGateway/
+RUN dotnet restore "ApiGateway/ApiGateway.csproj"
 
-COPY APIGateway/ APIGateway/
-WORKDIR /src/APIGateway
+COPY ApiGateway/ ApiGateway/
+WORKDIR /src/ApiGateway
 
-RUN dotnet build "APIGateway.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "ApiGateway.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "APIGateway.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "ApiGateway.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
@@ -31,4 +31,4 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 
 EXPOSE 5001
-ENTRYPOINT ["dotnet", "APIGateway.dll"]
+ENTRYPOINT ["dotnet", "ApiGateway.dll"]

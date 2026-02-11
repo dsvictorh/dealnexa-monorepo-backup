@@ -1,12 +1,12 @@
-﻿using APIGateway.Configurations;
-using APIGateway.Utils;
+﻿using ApiGateway.Configurations;
+using ApiGateway.Constants;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System.Net;
 
 
-namespace APIGateway.Controllers
+namespace ApiGateway.Controllers
 {
     [Route("errors")]
     [ApiController]
@@ -45,7 +45,7 @@ namespace APIGateway.Controllers
             switch (response.StatusCode)
             {
                 case HttpStatusCode.InternalServerError:
-                    response.Messages[Messages.GLOBAL_ERROR_KEY] = ["An unexpected error has happened on the server"];
+                    response.Messages[Messages.GLOBAL_ERROR_KEY] = ["An unexpected error has occurred on the server"];
 
                     var exception = exceptionFeature?.Error;
                     if (exception != null)

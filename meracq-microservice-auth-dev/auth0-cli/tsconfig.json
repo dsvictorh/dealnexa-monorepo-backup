@@ -1,0 +1,32 @@
+{
+   "compilerOptions": {
+      "baseUrl": "./src",
+      "outDir": "./dist",
+      "forceConsistentCasingInFileNames": true,
+      "strict": true,
+      "strictNullChecks": false,
+      "noFallthroughCasesInSwitch": false,
+      "noImplicitOverride": true,
+      "noImplicitAny": false,
+      "sourceMap": true,
+      "declaration": false,
+      "downlevelIteration": true,
+      "experimentalDecorators": true,
+      "moduleResolution": "node",
+      "target": "ES2022",
+      "module": "CommonJS",
+      "esModuleInterop": true,
+      "resolveJsonModule": true,
+      "paths": {
+         "@builders": ["builders"],
+         "@commands": ["commands"],
+         "@enums": ["enums"],
+         "@extensions": ["extensions"],
+         "@interfaces": ["interfaces"],
+         "@services": ["services"],
+         "@utils": ["utils"]
+      }
+   },
+   "exclude": ["node_modules", "./src/test", "./**/mock.*.ts"],
+   "include": ["./src/**/*.ts", "./src/**/*.json", "package.json", "package-lock.json"]
+ }

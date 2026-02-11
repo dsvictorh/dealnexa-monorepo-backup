@@ -22,13 +22,12 @@ permissions:
 
 jobs:
   ci-dotnet:
-    uses: deal-nexa/dealnexa-actions/.github/workflows/ci-dotnet.yml@v1
+    uses: deal-nexa/dealnexa-actions/.github/workflows/ci-dotnet.yml@v2
     with:
       dotnet_version: '10.0.x'
       run_tests: true
       validate_package: true
       comment_on_pr: true
-      build_filter_file: 'build-filter.slnf'
       projects_path: './'
     secrets:
       package_token: ${{ secrets.GITHUB_TOKEN }}

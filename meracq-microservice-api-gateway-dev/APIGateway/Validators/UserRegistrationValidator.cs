@@ -1,10 +1,10 @@
-﻿using APIGateway.DataTransferObjects;
-using APIGateway.Extensions;
-using APIGateway.Utils;
+﻿using ApiGateway.DataTransferObjects;
+using ApiGateway.Extensions;
+using ApiGateway.Utils;
 
-using Validations = APIGateway.Constants.UserValidations;
+using Validations = ApiGateway.Constants.UserValidations;
 
-namespace APIGateway.Validators
+namespace ApiGateway.Validators
 {
     public class UserRegistrationValidator : Validator
     {

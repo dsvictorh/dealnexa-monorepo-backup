@@ -1,116 +1,164 @@
 @import '@meracq/functions';
-
-:host:not(:last-child) {
-   button,
-   a {
-      margin-bottom: 2rem;
-   }
-}
-
-button,
-a {
-   font-size: 1.6rem;
-   line-height: 1.4;
+.button {
    font-family: inherit;
    display: inline-flex;
    align-items: center;
    justify-content: center;
    gap: 0.8rem;
    text-decoration: none;
-   border-radius: 0.15rem;
    background: none;
    padding: 0;
    border: none;
    color: inherit;
    .transition(~'background-color 0.15s linear, border-color 0.15s linear, transform 0.2s ease-out');
 
-   &:not(.simple) {
-      padding: 1rem 2.8rem;
+   &:not(.flat) {
+      border: solid transparent 0.1rem;
       border-radius: 1rem;
+
+      &.large {
+         padding: 1.5rem 2.8rem;
+      }
+
+      &.medium {
+         padding: 0.9rem 2.8rem;
+      }
+
+      &.small {
+         padding: 0.8rem 2.4rem;
+      }
+   }
+
+   &.large {
+      font-size: 1.6rem;
+
+      meracq-icon {
+         font-size: 2.2rem;
+         margin-top: -0.3rem;
+      }
+   }
+
+   &.medium {
+      font-size: 1.4rem;
+
+      meracq-icon {
+         font-size: 1.8rem;
+         margin-top: -0.2rem;
+      }
+   }
+
+   &.small {
+      font-size: 1.2rem;
+
+      meracq-icon {
+         font-size: 1.5rem;
+         margin-top: -0.1rem;
+      }
    }
 
    &.full-width {
       width: 100%;
-      padding: 1.5rem 2.8rem;
    }
 
    &.loading {
       cursor: progress;
+
+      i {
+         .svg('loading', 2rem);
+      }
    }
 
    &:not(:disabled),
    &:not(.disabled) {
       &.primary {
          color: var(--color-white);
-         background: var(--color-primary);
-         border: solid var(--color-primary) 0.1rem;
+         background: var(--color-black);
+         border-color: var(--color-black);
 
-         &:hover:not(:active) {
+         &:hover {
             background: var(--color-secondary);
+            border-color: var(--color-secondary);
          }
 
-         &:focus:not(:active) {
+         &:focus {
             background: var(--color-secondary);
-            box-shadow: 0 0 0 0.2rem var(--color-black);
+            border-color: var(--color-secondary);
+            box-shadow: var(--shadow-focus-2);
+         }
+
+         &:active,
+         &.loading {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
          }
 
          i {
-            .svg('loading', 2.2rem, @color: var(--color-white));
+            .svg('loading', 2rem, @color: var(--color-white));
          }
       }
 
       &.secondary {
          background: none;
-         color: var(--color-primary);
-         border: solid var(--color-primary) 0.1rem;
-
-         &:active {
-            border-color: var(--color-tertiary);
-         }
+         color: var(--color-black);
+         border-color: var(--color-black);
 
          &:hover,
-         &:focus:not(:active) {
+         &:focus {
             background: var(--color-tertiary);
          }
 
-         i {
-            .svg('loading', 2.2rem);
+         &:active,
+         &.loading {
+            border-color: var(--color-tertiary);
+            background: var(--color-tertiary);
          }
       }
 
       &.tertiary {
-         &:hover,
-         &.loading {
-            background: var(--color-tertiary);
-            border: solid var(--color-tertiary) 0.1rem;
-            color: var(--color-primary);
+         color: var(--color-black);
 
-            i {
-               .svg('loading', 2.2rem, @color: var(--color-white));
-            }
+         &:hover {
+            background: var(--color-tertiary);
+         }
+
+         &:active,
+         &.loading {
+            background: var(--color-quaternary);
          }
       }
 
       &.inverted {
-         border: solid var(--color-white) 0.1rem;
+         border-color: var(--color-white);
 
          &:hover {
             background: rgba(255, 255, 255, 0.1);
          }
 
-         &:focus:not(:active) {
-            box-shadow: 0 0 0 0.2rem var(--color-white);
+         &:focus {
+            box-shadow: var(--shadow-focus-3);
             border-color: rgba(255, 255, 255, 0.1);
             background: rgba(255, 255, 255, 0.1);
          }
       }
 
-      &.flat {
-         text-decoration: underline;
+      &:not(.flat).medium,
+      &:not(.flat).small {
+         i::after {
+            width: 1.3rem;
+            height: 1.3rem;
+         }
+      }
 
-         &:hover,
-         &:focus {
-            text-decoration: none;
+      &.flat {
+         text-align: left;
+         text-decoration: underline;
+         margin-bottom: 0;
+
+         &:not(:disabled) {
+            &:hover,
+            &:focus {
+               text-decoration: none;
+            }
          }
       }
    }
@@ -121,10 +169,13 @@ a {
 
    &:disabled,
    &.disabled {
-      border-color: var(--color-tertiary);
-      background: var(--color-tertiary);
       color: var(--color-gray-4);
       cursor: not-allowed;
+
+      &:not(.flat) {
+         border-color: var(--color-tertiary);
+         background: var(--color-tertiary);
+      }
    }
 
    i {
@@ -133,5 +184,10 @@ a {
       &::after {
          animation: rotate-spin 2s linear infinite;
       }
+   }
+
+   meracq-icon {
+      line-height: 0;
+      display: inline-block;
    }
 }

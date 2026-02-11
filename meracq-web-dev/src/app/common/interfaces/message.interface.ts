@@ -1,6 +1,10 @@
-import { MessageType } from '../enums';
+import { MessageTypes } from '../enums';
 
-export type Message = {
+export type IMessage = {
    text: string;
-   type: MessageType;
+   type: MessageTypes;
+   action?: {
+      text: string;
+      do: () => void;
+   };
 };

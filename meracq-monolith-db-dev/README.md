@@ -25,12 +25,12 @@ npm run migrate:down -- -h
 npm run migrate:create <name> <tag>
 
 # Examples:
-npm run migrate:create create-users-table 1.0.0
-npm run migrate:create add-email-index 1.0.1
-npm run migrate:create alter-users-add-status 2.0.0
+npm run migrate:create create-users-table 1.0
+npm run migrate:create add-email-index 1.0
+npm run migrate:create alter-users-add-status 2.0
 
 # For JavaScript migrations without an SQL file:
-npm run migrate:create add-seed-data 1.0.0 -- --js
+npm run migrate:create add-seed-data 1.0 -- --js
 ```
 
 ### Run Migrations Up

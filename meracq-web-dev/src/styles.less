@@ -2,6 +2,7 @@
 @import './app/styles/theme';
 @import './app/styles/animations';
 @import './app/styles/reset';
+@import './app/styles/tooltip.less';
 
 /* STRUCTURE */
 html {
@@ -9,18 +10,16 @@ html {
    height: 100%;
 
    .laptop-height({
-      font-size: 9px;
-   });
-
-   .mobile({
-      font-size: 9px;
+      font-size: 9.3px;
    });
 }
 
 body {
-   font-family: 'Nunito Sans', Helvetica, sans-serif;
+   font-family: var(--font-nunito);
    font-weight: 400;
    font-size: 1.4rem;
+   color: var(--color-black);
+   background: var(--color-gray-6);
    line-height: 1;
    height: 100%;
    overflow: hidden;
@@ -28,12 +27,36 @@ body {
 
 /* LAYOUT */
 h1 {
-   font-weight: 800;
+   font-family: var(--font-prompt);
+   font-weight: 600;
+   font-size: 3.6rem;
+   margin-bottom: 2rem;
+   color: var(--color-primary);
+}
+
+h2 {
+   font-family: var(--font-prompt);
+   font-weight: 600;
    font-size: 2.4rem;
+   margin-bottom: 1.7rem;
+   color: var(--color-primary);
+}
+
+h3 {
+   font-family: var(--font-prompt);
+   font-weight: 600;
+   font-size: 2rem;
    margin-bottom: 1.5rem;
    color: var(--color-primary);
 }
 
-p {
+h4 {
+   font-family: var(--font-prompt);
+   font-weight: 500;
+   font-size: 1.6rem;
+   margin-bottom: 1rem;
+}
+
+p:not(:last-child) {
    margin-bottom: 1.5rem;
 }

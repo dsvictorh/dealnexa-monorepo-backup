@@ -1,12 +1,13 @@
 @if (link()) {
    <a
       class="button"
-      [class]="variation()"
       [class.disabled]="disabled()"
       [class.full-width]="fullWidth()"
       [class.loading]="loading()"
+      [ngClass]="classes()"
       [routerLink]="!disabled() ? link() : null"
-      (click)="handleClicked($event)">
+      (click)="handleClick($event)"
+      (keydown.space)="handleSpacebar()">
       <ng-container *ngTemplateOutlet="content" />
       @if (loading()) {
          <i></i>
@@ -15,12 +16,15 @@
 } @else {
    <button
       class="button"
-      [class]="variation()"
       [class.full-width]="fullWidth()"
       [class.loading]="loading()"
       [disabled]="disabled()"
+      [ngClass]="classes()"
       [type]="type()"
-      (click)="handleClicked($event)">
+      (click)="handleClick($event)">
+      @if (iconLeft()) {
+         <meracq-icon [icon]="iconLeft()" />
+      }
       <ng-container *ngTemplateOutlet="content" />
       @if (loading()) {
          <i></i>

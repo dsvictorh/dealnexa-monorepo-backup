@@ -1,0 +1,464 @@
+@import '@meracq/functions';
+
+:host {
+   display: flex;
+   align-items: stretch;
+   height: 100%;
+}
+
+nav.main {
+   position: relative;
+   padding: 6rem 4rem 6rem 5rem;
+   background: var(--color-white);
+   width: min(41.5rem, 95%);
+   flex-shrink: 0;
+   overflow-y: auto;
+   overflow-x: hidden;
+   scrollbar-gutter: stable;
+   .transition(~'padding 0.3s ease-out, width 0.3s ease-out');
+
+   .tablet({
+      position: absolute;
+      height: 100%;
+      z-index: 10;
+
+      + main {
+         overflow: hidden;
+      }
+   });
+
+   .mobile({
+      padding: 2rem 3.5rem 2rem 4.5rem;
+   });
+
+   &.collapse {
+      padding: 4.8rem 0.2rem 4.8rem 1rem;
+      width: 6.2rem;
+      .transition(~'padding 0s, width 0s');
+
+      + main {
+         overflow-y: auto;
+      }
+
+      .logo {
+         .svg('dealnexa-logo-icon', 2.5rem, @color: var(--color-primary));
+         margin-bottom: 2rem;
+      }
+
+      .toggle {
+         right: auto;
+      }
+
+      .no-organization {
+         display: none;
+      }
+
+      h3,
+      li meracq-icon ::ng-deep .text {
+         display: none;
+      }
+
+      .mobile({
+         width: 0;
+         padding: 0;
+         visibility: hidden;
+      });
+   }
+
+   .toggle,
+   .close {
+      right: 0;
+      position: absolute;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 100;
+   }
+
+   .toggle {
+      bottom: 0.5rem;
+      color: var(--color-gray-4);
+      font-size: 4rem;
+
+      &:hover {
+         color: var(--color-gray-2);
+      }
+
+      .mobile({
+         display: none;
+      });
+   }
+
+   .close {
+      top: 1rem;
+      display: none;
+      font-size: 3.5rem;
+
+      .mobile({
+         display: block;
+      });
+
+      &:hover {
+         color: var(--color-gray-4);
+      }
+   }
+
+   .logo {
+      .svg('dealnexa-logo-full', 25rem, @ratio: 0.3333, @color: var(--color-primary));
+      margin-bottom: 3.5rem;
+
+      .mobile({
+         .svg('dealnexa-logo-full', 14rem, @ratio: 0.3333, @color: var(--color-primary));
+         text-align: left;
+         margin-bottom: 1rem;
+      });
+   }
+
+   .no-organization {
+      margin: 5rem;
+      font-size: 1.3rem;
+      text-align: center;
+   }
+
+   h3 {
+      margin-bottom: 5rem;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      .mobile({
+         text-align: left;
+         font-size: 1.2rem;
+         margin-bottom: 3rem;
+      });
+   }
+
+   li {
+      font-size: 2rem;
+
+      .mobile({
+         font-size: 1.5rem;
+      });
+
+      a {
+         display: flex;
+         align-items: center;
+         gap: 2.5rem;
+         text-decoration: none;
+         padding: 1rem;
+         border-radius: 1rem;
+         .transition(background-color 0.15s ease-out);
+
+         .mobile({
+            font-size: 1.5rem;
+         });
+
+         &:hover,
+         &.active {
+            background: var(--color-gray-5);
+         }
+      }
+
+      meracq-icon {
+         font-weight: 300;
+         line-height: 0.9;
+      }
+   }
+
+   hr {
+      margin: 2.5rem 0;
+      border-top: 0.1rem solid var(--color-black);
+   }
+}
+
+main {
+   flex-grow: 1;
+   padding: 0 4rem 4rem 5rem;
+   overflow: auto;
+   background: var(--color-gray-6);
+   scrollbar-gutter: stable;
+
+   .tablet({
+      margin-left: 6.2rem;
+   });
+
+   .mobile({
+      padding: 3rem 1.5rem 3rem 2.5rem;
+      margin-left: 0;
+      margin-top: 6.5rem;
+   });
+
+   .verify {
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+   }
+
+   header {
+      padding: 4rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: inherit;
+      z-index: 1;
+
+      .mobile({
+         display: block;
+         position: static;
+         padding-top: 0;
+      });
+   }
+
+   h1 {
+      margin-bottom: 0;
+   }
+
+   .content {
+      padding: 0 1rem;
+   }
+}
+
+nav.header {
+   display: flex;
+   align-items: center;
+   gap: 3rem;
+
+   .mobile({
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      background: var(--color-white);
+      gap: 1rem;
+
+      &.hide {
+         visibility: hidden;
+      }
+   });
+
+   .open {
+      display: none;
+      cursor: pointer;
+      font-size: 2.5rem;
+      font-weight: 100;
+      user-select: none;
+
+      &:hover {
+         color: var(--color-gray-4);
+      }
+
+      .mobile({
+         display: block;
+         font-size: 2.2rem;
+      });
+   }
+
+   .organization {
+      position: relative;
+
+      figure {
+         font-size: 1.4rem;
+         display: flex;
+         gap: 0.8rem;
+         align-items: center;
+         cursor: pointer;
+         padding: 0.3rem 0.5rem;
+         border-radius: 0.7rem;
+         .transition(background-color 0.1s linear);
+
+         .mobile({
+            gap: 0.1rem;
+            margin-top: 0.4rem;
+            max-width: 15rem;
+         });
+
+         &:hover,
+         &.active {
+            background: var(--color-gray-5);
+
+            .caret {
+               opacity: 1;
+            }
+         }
+
+         &[aria-disabled='true'] {
+            background: none;
+            color: var(--color-gray-4);
+            cursor: not-allowed;
+         }
+
+         .caret {
+            font-size: 3rem;
+            font-weight: 200;
+            opacity: 0.5;
+
+            .mobile({
+               font-size: 2.5rem;
+            });
+         }
+
+         .icon {
+            padding: 0.7rem;
+            background: var(--color-gray-5);
+            border-radius: 5rem;
+            font-size: 1.5rem;
+            font-weight: 300;
+
+            .mobile({
+               display: none;
+            });
+         }
+
+         .no-organization {
+            margin-left: 1rem;
+
+            .mobile({
+               margin-left: 0.5rem;
+            });
+         }
+
+         span {
+            white-space: nowrap;
+            max-width: 20rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 0.2rem;
+
+            .mobile({
+               max-width: 15rem;
+            });
+         }
+      }
+
+      .floating-menu {
+         .mobile({
+            width: 80vw;
+            max-width: 30rem;
+            left: calc(50% - min(40vw, 15rem));
+         });
+
+         .no-circle {
+            padding: 0.3rem 0;
+
+            meracq-icon {
+               padding: 0;
+               font-size: 3rem;
+               margin-right: -0.3rem;
+               font-weight: 200;
+            }
+
+            span {
+               margin-top: 0.2rem;
+            }
+         }
+      }
+   }
+
+   .user {
+      figure {
+         padding: 0.5rem;
+         background: var(--color-tertiary);
+         border-radius: 5rem;
+         cursor: pointer;
+         position: relative;
+         .transition(background-color 0.1s linear);
+
+         .mobile({
+            padding: 0.4rem;
+         });
+
+         &:hover {
+            background: var(--color-gray-5);
+         }
+
+         meracq-icon {
+            display: block;
+            font-size: 3rem;
+            font-weight: 200;
+            transform: translateY(-0.1rem);
+
+            .mobile({
+               font-size: 2.5rem;
+            });
+         }
+      }
+
+      .floating-menu {
+         top: 90%;
+         max-width: none;
+         width: 20rem;
+      }
+   }
+}
+
+.floating-menu {
+   position: absolute;
+   top: 110%;
+   right: 0.1rem;
+   max-width: 130%;
+   min-width: 25rem;
+   box-shadow: var(--shadow-2);
+   padding: 0 2.5rem;
+   overflow: hidden;
+   max-height: 0;
+   visibility: hidden;
+   background: var(--color-white);
+   z-index: 10;
+
+   &.active {
+      visibility: visible;
+      padding: 2.5rem;
+      border-top: 0.2rem solid var(--color-black);
+      .transition(~'max-height 0.5s ease-in, padding 0.5s linear');
+      max-height: 80vh;
+   }
+
+   li {
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      padding: 0.3rem 0;
+      .transition(background-color 0.1s linear);
+
+      .mobile({
+            font-size: 1.3rem;
+         });
+
+      &:hover,
+      &.active {
+         background: var(--color-gray-5);
+      }
+
+      &.no-circle {
+         meracq-icon {
+            background: none;
+         }
+      }
+
+      &:not(:last-child) {
+         margin-bottom: 1rem;
+      }
+
+      meracq-icon {
+         padding: 0.5rem;
+         background: var(--color-gray-5);
+         border-radius: 5rem;
+      }
+
+      span {
+         white-space: nowrap;
+         overflow: hidden;
+         text-overflow: ellipsis;
+         padding: 0.1rem 0;
+      }
+   }
+}

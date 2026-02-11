@@ -1,0 +1,51 @@
+<table>
+   <thead>
+      <tr>
+         <ng-content select="meracq-table-column" />
+      </tr>
+   </thead>
+   <tbody>
+      @if (data().length > 0) {
+         @for (row of data(); track dataKey() || $index) {
+            @let rowIndex = $index;
+            <tr>
+               @for (column of columns(); track column.key()) {
+                  <td>
+                     @if (column.mobileHeader()) {
+                        <span class="mobile-header">
+                           {{ column.mobileHeader() }}:
+                        </span>
+                     }
+
+                     @if (column.cellHost()) {
+                        <ng-container
+                           *ngTemplateOutlet="
+                              column.cellHost().cell;
+                              context: {
+                                 $implicit: row[column.key()],
+                                 row,
+                                 rowIndex: rowIndex,
+                                 column,
+                                 columnIndex: $index
+                              }
+                           " />
+                     } @else {
+                        <span>{{ row[column.key()] }}</span>
+                     }
+                  </td>
+               }
+            </tr>
+         }
+      } @else {
+         <tr>
+            <td class="no-results" [colSpan]="columns().length">
+               @if (noResults() != null) {
+                  <ng-content select="meracq-table-no-results" />
+               } @else {
+                  No Results
+               }
+            </td>
+         </tr>
+      }
+   </tbody>
+</table>

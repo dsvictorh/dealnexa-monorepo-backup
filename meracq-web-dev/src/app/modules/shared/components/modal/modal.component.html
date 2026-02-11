@@ -1,0 +1,26 @@
+@if (active()) {
+   <div
+      #modal
+      class="modal"
+      tabindex="0"
+      [accessibleClick]="true"
+      [attr.class]="classes()"
+      [cdkTrapFocus]="true"
+      [cdkTrapFocusAutoCapture]="true"
+      [ngClass]="{ closing: !open(), transparent: transparent() }"
+      (accessibleClick)="onClickOutside()">
+      @if (closeOnClickOutside()) {
+         <meracq-icon icon="close" />
+      }
+
+      <div
+         class="safewall"
+         [accessibleClick]="true"
+         [ngClass]="{ safe: !transparent() }"
+         (accessibleClick)="$event.stopPropagation()">
+         <meracq-panel>
+            <ng-content />
+         </meracq-panel>
+      </div>
+   </div>
+}

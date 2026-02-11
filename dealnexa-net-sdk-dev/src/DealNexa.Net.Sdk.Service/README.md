@@ -196,6 +196,37 @@ var appName = configuration["MyAppSettings:AppName"];
 var environment = configuration["MyAppSettings:AppEnvironment"];
 ```
 
+### Custom Base Path
+
+`AppSettingsLoader` provides an overload to specify a custom base path when needed:
+
+```csharp
+using DealNexa.Net.Sdk.Service.Configuration.Loaders;
+
+var loader = new AppSettingsLoader();
+
+// Use default behavior (AppInfo.Instance.AppBasePath)
+var defaultConfig = loader.LoadAndBuildConfiguration();
+
+// Override with custom base path (useful for testing or special scenarios)
+var customConfig = loader.LoadAndBuildConfiguration(
+    includeEnvironmentVariables: true,
+    basePath: @"C:\CustomConfigPath"
+);
+
+// Extend configuration with custom base path
+var extendedConfig = loader.ExtendConfiguration(
+    existingConfiguration: defaultConfig,
+    includeEnvironmentVariables: true,
+    basePath: @"C:\AlternativePath"
+);
+```
+
+**When to use custom base paths:**
+- Unit testing with test-specific configuration files
+- Loading configuration from network drives or alternate locations
+- Multi-tenant scenarios with separate configuration directories
+
 ### Loading Environment Files (.env)
 
 ```csharp
@@ -412,7 +443,7 @@ AppInfo.Instance
 // Access application information
 var appName = AppInfo.Instance.AppName;
 var appVersion = AppInfo.Instance.AppVersion;
-var basePath = AppInfo.Instance.AppBasePath;
+var basePath = AppInfo.Instance.AppBasePath; // Smart path resolution (see below)
 var settingsFile = AppInfo.Instance.ApplicationSettingsFileName;
 
 // Display startup information
@@ -423,6 +454,16 @@ Console.WriteLine(startupMessage);
 var terminationMessage = AppInfo.Instance.GetAppTerminationMsg();
 Console.WriteLine(terminationMessage);
 ```
+
+#### AppBasePath Smart Behavior
+
+`AppInfo.Instance.AppBasePath` intelligently determines the base path based on the runtime context:
+
+- **Development/Debug Mode**: Returns the current working directory (project root) when the assembly is in `bin\Debug` or `bin\Release`
+- **Production Mode**: Returns the assembly location directory when it matches the current directory
+- **Design-Time Tools** (e.g., EF Core Scaffold-DbContext): Returns the current directory (project root)
+
+This ensures configuration files are found correctly in all scenarios without manual intervention.
 
 ## Configuration Options
 
@@ -741,10 +782,21 @@ Loads JSON configuration files with variable substitution support.
 public class AppSettingsLoader : IConfigurationLoader
 {
     public AppSettingsLoader();
+    
+    // Interface implementation
     public IConfigurationRoot LoadAndBuildConfiguration(bool includeEnvironmentVariables = true);
     public IConfigurationRoot ExtendConfiguration(
         IConfigurationRoot existingConfiguration, 
         bool includeEnvironmentVariables = true);
+    
+    // Overloads with custom base path
+    public IConfigurationRoot LoadAndBuildConfiguration(
+        bool includeEnvironmentVariables, 
+        string? basePath);
+    public IConfigurationRoot ExtendConfiguration(
+        IConfigurationRoot existingConfiguration, 
+        bool includeEnvironmentVariables, 
+        string? basePath);
 }
 ```
 
@@ -754,6 +806,12 @@ public class AppSettingsLoader : IConfigurationLoader
 - Supports `${VAR}` and `${VAR:-default}` variable substitution in JSON
 - Respects AppInfo configuration for file names and paths
 - Optional environment variable inclusion
+- Optional custom base path for configuration file resolution
+
+**Parameters**:
+
+- `includeEnvironmentVariables`: If true, adds system environment variables as final configuration source
+- `basePath`: Optional custom base path for locating configuration files. If null, uses `AppInfo.Instance.AppBasePath`
 
 ### KeyValueSettingsFileLoader
 

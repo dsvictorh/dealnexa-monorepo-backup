@@ -1,0 +1,7 @@
+{
+  "template": "verify_email",
+  "from": "ENV:AUTH0_EMAIL_TEMPLATE_FROM",
+  "subject": "Verify your email address",
+  "syntax": "liquid",
+  "enabled": true
+}

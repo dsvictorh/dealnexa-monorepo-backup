@@ -18,6 +18,7 @@
          "@meracq/apis": ["src/app/apis"],
          "@meracq/guards": ["src/app/guards"],
          "@meracq/models": ["src/app/models"],
+         "@meracq/resolvers": ["src/app/resolvers"],
          "@meracq/services": ["src/app/services"],
          "@meracq/common/*": ["src/app/common/*"],
          "@meracq/shared/*": ["src/app/modules/shared/*"],

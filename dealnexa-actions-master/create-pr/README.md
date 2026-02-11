@@ -13,24 +13,24 @@ Creates a GitHub Pull Request with comprehensive metadata including labels, assi
 
 ## Inputs
 
-| Input | Description | Required | Default |
-|-------|-------------|----------|---------|
-| `github-token` | GitHub token for authentication | ✅ Yes | - |
-| `title` | PR title | ✅ Yes | - |
-| `head` | Branch where changes are implemented | ✅ Yes | - |
-| `base` | Branch to merge changes into | ✅ Yes | - |
-| `body` | PR body/description (supports markdown) | ✅ Yes | - |
-| `labels` | Comma-separated list of labels (e.g., "release,automated") | ❌ No | `''` |
-| `assignees` | Comma-separated list of GitHub usernames to assign | ❌ No | `''` |
-| `reviewers` | Comma-separated list of GitHub usernames to request as reviewers | ❌ No | `''` |
-| `team-reviewers` | Comma-separated list of GitHub team slugs for review requests | ❌ No | `''` |
+| Input            | Description                                                     | Required | Default |
+| Input             | Description                                                     | Required | Default |
+| `github-token`   | GitHub token for authentication                                 | ✅ Yes   | -       |
+| `title`          | PR title                                                        | ✅ Yes   | -       |
+| `head`           | Branch where changes are implemented                            | ✅ Yes   | -       |
+| `base`           | Branch to merge changes into                                    | ✅ Yes   | -       |
+| `body`           | PR body/description (supports markdown)                         | ✅ Yes   | -       |
+| `labels`         | Comma-separated list of labels (e.g., "release,automated")     | ❌ No    | `''`    |
+| `assignees`      | Comma-separated list of GitHub usernames to assign              | ❌ No    | `''`    |
+| `reviewers`      | Comma-separated list of GitHub usernames to request as reviewers| ❌ No    | `''`    |
+| `team-reviewers` | Comma-separated list of GitHub team slugs for review requests   | ❌ No    | `''`    |
 
 ## Outputs
 
-| Output | Description |
-|--------|-------------|
-| `pr_number` | The number of the created PR |
-| `pr_url` | The URL of the created PR |
+| Output      | Description                     |
+| ----------- | ------------------------------- |
+| `pr_number` | The number of the created PR    |
+| `pr_url`    | The URL of the created PR       |
 
 ## Usage
 
@@ -40,7 +40,7 @@ Creates a GitHub Pull Request with comprehensive metadata including labels, assi
 - name: Create Pull Request
   uses: deal-nexa/dealnexa-actions/create-pr@v1
   with:
-    github-token: ${{ secrets.GITHUB_TOKEN }}
+    github-token: ${{ github.token }}
     title: "Release v1.2.0"
     head: "release/v1.2.0"
     base: "main"
@@ -59,7 +59,7 @@ Creates a GitHub Pull Request with comprehensive metadata including labels, assi
 - name: Create PR with metadata
   uses: deal-nexa/dealnexa-actions/create-pr@v1
   with:
-    github-token: ${{ secrets.GITHUB_TOKEN }}
+    github-token: ${{ github.token }}
     title: "Automated dependency updates"
     head: "deps/update-dependencies"
     base: "develop"
@@ -74,7 +74,7 @@ Creates a GitHub Pull Request with comprehensive metadata including labels, assi
 - name: Create PR with reviewers
   uses: deal-nexa/dealnexa-actions/create-pr@v1
   with:
-    github-token: ${{ secrets.GITHUB_TOKEN }}
+    github-token: ${{ github.token }}
     title: "Feature: Add user authentication"
     head: "feature/user-auth"
     base: "develop"
@@ -91,7 +91,7 @@ Creates a GitHub Pull Request with comprehensive metadata including labels, assi
   id: create-pr
   uses: deal-nexa/dealnexa-actions/create-pr@v1
   with:
-    github-token: ${{ secrets.GITHUB_TOKEN }}
+    github-token: ${{ github.token }}
     title: "Hotfix: Critical bug fix"
     head: "hotfix/critical-issue"
     base: "main"
@@ -151,7 +151,7 @@ jobs:
         id: create-pr
         uses: deal-nexa/dealnexa-actions/create-pr@v1
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}
           title: "Release v${{ github.event.inputs.version }}"
           head: "release/v${{ github.event.inputs.version }}"
           base: "main"

@@ -1,0 +1,8 @@
+﻿{
+  "solution": {
+    "path": "Meracq.Net.Sdk.Auth.slnx",
+    "projects": [
+      "Meracq.Net.Sdk.Auth/Meracq.Net.Sdk.Auth.csproj"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-﻿namespace APIGateway.Extensions
+﻿namespace ApiGateway.Extensions
 {
     public static class IntExtensionMethods
     {

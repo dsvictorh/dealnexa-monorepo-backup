@@ -1,0 +1,160 @@
+[data-tooltip] {
+   position: relative;
+
+   &:not(.tooltip-disabled) {
+      &::before {
+         position: absolute;
+         content: '';
+         pointer-events: none;
+         z-index: -1;
+         opacity: 0;
+         width: 0.7rem;
+         height: 0.7rem;
+         border-radius: 0.1rem;
+         transform: rotate(45deg);
+
+         .transition(~'z-index 0.1s linear, opacity 0.1s linear');
+      }
+
+      &::after {
+         position: absolute;
+         content: attr(data-tooltip);
+         pointer-events: none;
+         z-index: -1;
+         opacity: 0;
+         width: max(75%, 14rem);
+         color: var(--color-white);
+         font-size: 1.2rem;
+         padding: 0.5rem;
+         border-radius: 0.5rem;
+         font-weight: 500;
+         box-sizing: border-box;
+
+         .transition(~'z-index 0.1s linear, opacity 0.1s linear');
+      }
+
+      &:hover,
+      &:focus {
+         &::after,
+         &::before {
+            z-index: 0;
+            opacity: 1;
+
+            .transition(~'z-index 0.1s 0.5s linear, opacity 0.1s 0.5s linear');
+         }
+      }
+   }
+
+   &.top {
+      text-align: center;
+
+      &::after {
+         width: max(100%, 18rem);
+         bottom: 105%;
+         left: calc(50% - min(max(50%, 9rem), 9rem));
+      }
+
+      &::before {
+         bottom: calc(105% - 0.35rem);
+         left: calc(50% - 0.35rem);
+      }
+   }
+
+   &.top-right {
+      &::after {
+         bottom: 105%;
+         left: 80%;
+      }
+
+      &::before {
+         bottom: calc(105% - 0.35rem);
+         left: calc(80% + 1.4rem);
+      }
+   }
+
+   &.top-left {
+      &::after {
+         bottom: 105%;
+         right: 80%;
+      }
+
+      &::before {
+         bottom: calc(105% - 0.35rem);
+         right: calc(80% + 1.4rem);
+      }
+   }
+
+   &.bottom {
+      text-align: center;
+
+      &::after {
+         width: max(100%, 18rem);
+         top: 105%;
+         left: calc(50% - min(max(50%, 9rem), 9rem));
+      }
+
+      &::before {
+         top: calc(105% - 0.35rem);
+         left: calc(50% - 0.35rem);
+      }
+   }
+
+   &.bottom-right {
+      &::after {
+         top: 105%;
+         left: 80%;
+      }
+
+      &::before {
+         top: calc(105% - 0.35rem);
+         left: calc(80% + 1.4rem);
+      }
+   }
+
+   &.bottom-left {
+      &::after {
+         top: 105%;
+         right: 80%;
+      }
+
+      &::before {
+         top: calc(105% - 0.35rem);
+         right: calc(80% + 1.4rem);
+      }
+   }
+
+   &.neutral {
+      &::after,
+      &::before {
+         background: var(--color-gray-1);
+      }
+   }
+
+   &.info {
+      &::after,
+      &::before {
+         background: var(--color-blue-1);
+      }
+   }
+
+   &.success {
+      &::after,
+      &::before {
+         background: var(--color-green-3);
+      }
+   }
+
+   &.warning {
+      &::after,
+      &::before {
+         background: var(--color-yellow-3);
+      }
+   }
+
+   &.danger {
+      &::after,
+      &::before {
+         background: var(--color-red-3);
+      }
+   }
+}

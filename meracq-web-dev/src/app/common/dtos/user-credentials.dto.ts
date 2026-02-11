@@ -1,4 +1,4 @@
-import { Message } from '../interfaces';
+import { IMessage } from '../interfaces';
 import { Validator } from '../utils';
 
 export type UserCredentialsDto = {
@@ -7,8 +7,8 @@ export type UserCredentialsDto = {
 };
 
 export class UserCredentialsDtoValidator {
-   public static validate(dto: UserCredentialsDto): Record<string, Message[]> {
-      const messages: Record<string, Message[]> = {};
+   public static validate(dto: UserCredentialsDto): Record<string, IMessage[]> {
+      const messages: Record<string, IMessage[]> = {};
 
       //email
       messages.email = [];

@@ -1,0 +1,123 @@
+#===================================================================================
+# Validate Team Membership Action
+#
+# Purpose: Validates that the current user is a member of a specified GitHub team
+# Use Cases:
+#   - Enforce access control for manual workflow triggers
+#   - Restrict sensitive operations (releases, deployments) to team members
+#   - Verify permissions before executing privileged actions
+#===================================================================================
+
+name: 'Validate Team Membership'
+description: 'Validates that the current user is a member of a specified GitHub team'
+author: 'Deal Nexa'
+
+inputs:
+  app_id:
+    description: 'GitHub App ID for elevated permissions'
+    required: true
+  app_private_key:
+    description: 'GitHub App Private Key for elevated permissions'
+    required: true
+  team_slug:
+    description: 'GitHub team slug to check membership against (leave empty to skip validation)'
+    required: false
+    default: ''
+  username:
+    description: 'GitHub username to validate (defaults to workflow actor)'
+    required: false
+    default: ''
+  error_message:
+    description: 'Custom error message to display if user is not a member'
+    required: false
+    default: 'is not a member of the team. Only team members can perform this action.'
+
+outputs:
+  is_member:
+    description: 'Whether the user is a member of the team (true/false/skipped)'
+    value: ${{ steps.check-membership.outputs.is_member }}
+  team_member_count:
+    description: 'Number of members in the team'
+    value: ${{ steps.check-membership.outputs.member_count }}
+  validated_username:
+    description: 'The username that was validated'
+    value: ${{ steps.check-membership.outputs.username }}
+
+runs:
+  using: 'composite'
+  steps:
+    # Generate GitHub App token
+    - name: Generate GitHub App token
+      id: generate-token
+      uses: actions/create-github-app-token@v1
+      with:
+        app-id: ${{ inputs.app_id }}
+        private-key: ${{ inputs.app_private_key }}
+        owner: ${{ github.repository_owner }}
+
+    # Check if user is in the specified team
+    - name: Check team membership
+      id: check-membership
+      uses: actions/github-script@v8
+      with:
+        github-token: ${{ steps.generate-token.outputs.token }}
+        script: |
+          const teamSlug = process.env.TEAM_SLUG;
+          const username = process.env.USERNAME || context.actor;
+          const errorMessage = process.env.ERROR_MESSAGE;
+
+          // Skip validation if team_slug is not provided
+          if (!teamSlug || teamSlug.trim() === '') {
+            console.log('Team slug not provided - skipping validation');
+            core.setOutput('is_member', 'skipped');
+            core.setOutput('member_count', '0');
+            core.setOutput('username', username);
+            return;
+          }
+
+          console.log(`Checking membership for user: ${username}`);
+          console.log(`Team slug: ${teamSlug}`);
+          console.log(`Organization: ${context.repo.owner}`);
+
+          try {
+            // List team members to verify we have access
+            console.log(`\nAttempting to list team members...`);
+            const members = await github.rest.teams.listMembersInOrg({
+              org: context.repo.owner,
+              team_slug: teamSlug,
+              per_page: 100
+            });
+            
+            console.log(`Found ${members.data.length} members in team`);
+            
+            // Check if user is in the list
+            const isMember = members.data.some(member => member.login === username);
+            
+            // Set outputs
+            core.setOutput('is_member', isMember.toString());
+            core.setOutput('member_count', members.data.length.toString());
+            core.setOutput('username', username);
+            
+            if (isMember) {
+              console.log(`✓ User ${username} is a member of ${teamSlug} team`);
+            } else {
+              console.log(`Available members:`, members.data.map(m => m.login).join(', '));
+              core.setFailed(`User ${username} ${errorMessage}`);
+            }
+          } catch (error) {
+            console.log(`Error details:`, error);
+            console.log(`Error status: ${error.status}`);
+            console.log(`Error message: ${error.message}`);
+            
+            if (error.status === 404) {
+              core.setFailed(`Team ${teamSlug} not found or GitHub App lacks permissions. Verify: 1) Team exists, 2) App has 'Organization permissions: Members = Read'`);
+            } else if (error.status === 403) {
+              core.setFailed(`GitHub App lacks permissions to read team members. Grant 'Organization permissions: Members = Read-only' to the app.`);
+            } else {
+              throw error;
+            }
+          }
+      env:
+        TEAM_SLUG: ${{ inputs.team_slug }}
+        USERNAME: ${{ inputs.username }}
+        ERROR_MESSAGE: ${{ inputs.error_message }}

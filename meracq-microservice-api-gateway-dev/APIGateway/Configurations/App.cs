@@ -1,6 +1,6 @@
 ﻿using DealNexa.Net.Sdk.Service.Abstractions;
 
-namespace APIGateway.Configurations
+namespace ApiGateway.Configurations
 {
     public class App : AppSettingsBase
     {

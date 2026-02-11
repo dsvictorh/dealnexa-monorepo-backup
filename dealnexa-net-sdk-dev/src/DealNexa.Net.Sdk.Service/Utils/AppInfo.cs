@@ -49,23 +49,57 @@ public class AppInfo : AppInfoBase
     /// <param name="applicationSettingsFileName">The base name of the settings file.</param>
     /// <param name="fileExtension">The file extension (default is "json").</param>
     /// <returns>The updated <see cref="AppInfo" /> instance for chaining.</returns>
+    /// <exception cref="ArgumentException">
+    ///     Thrown when <paramref name="applicationSettingsFileName" /> is null, empty, or
+    ///     consists only of whitespace.
+    /// </exception>
     public AppInfo SetApplicationSettingsFileName(string applicationSettingsFileName,
         string fileExtension = SettingsFileDefaultExtension)
     {
+        if (string.IsNullOrWhiteSpace(applicationSettingsFileName))
+            throw new ArgumentException("Application settings file name cannot be null or empty.",
+                nameof(applicationSettingsFileName));
         ApplicationSettingsFileName = AppendFileExtension(applicationSettingsFileName, fileExtension);
         return this;
     }
 
     /// <summary>
     ///     Sets the shared settings file name with the specified extension.
+    ///     The shared settings file is optional.
     /// </summary>
-    /// <param name="sharedSettingsFileName">The base name of the shared settings file.</param>
+    /// <param name="sharedSettingsFileName">
+    ///     The base name of the shared settings file. Pass null or empty to indicate no
+    ///     shared settings file.
+    /// </param>
     /// <param name="fileExtension">The file extension (default is "json").</param>
     /// <returns>The updated <see cref="AppInfo" /> instance for chaining.</returns>
-    public AppInfo SetSharedSettingsFileName(string sharedSettingsFileName,
+    public AppInfo SetSharedSettingsFileName(string? sharedSettingsFileName,
         string fileExtension = SettingsFileDefaultExtension)
     {
-        SharedSettingsFileName = AppendFileExtension(sharedSettingsFileName, fileExtension);
+        if (string.IsNullOrWhiteSpace(sharedSettingsFileName))
+            SharedSettingsFileName = string.Empty;
+        else
+            SharedSettingsFileName = AppendFileExtension(sharedSettingsFileName, fileExtension);
+        return this;
+    }
+
+    /// <summary>
+    ///     Sets the credential settings file name with the specified extension.
+    ///     The credential settings file is optional and defaults to "creds".
+    /// </summary>
+    /// <param name="credentialSettingsFileName">
+    ///     The base name of the credentials file. Pass null or empty to indicate no
+    ///     credential settings file.
+    /// </param>
+    /// <param name="fileExtension">The file extension (default is "json").</param>
+    /// <returns>The updated <see cref="AppInfo" /> instance for chaining.</returns>
+    public AppInfo SetCredentialSettingsFileName(string? credentialSettingsFileName,
+        string fileExtension = SettingsFileDefaultExtension)
+    {
+        if (string.IsNullOrWhiteSpace(credentialSettingsFileName))
+            CredentialSettingsFileName = string.Empty;
+        else
+            CredentialSettingsFileName = AppendFileExtension(credentialSettingsFileName, fileExtension);
         return this;
     }
 
@@ -77,19 +111,6 @@ public class AppInfo : AppInfoBase
     public AppInfo SetOverrideAllSettingsFileNameSuffix(string overrideAllSettingsFileNameSuffix)
     {
         OverrideAllSettingsFileNameSuffix = overrideAllSettingsFileNameSuffix;
-        return this;
-    }
-
-    /// <summary>
-    ///     Sets the credential settings file name with the specified extension.
-    /// </summary>
-    /// <param name="credentialSettingsFileName">The base name of the credentials file.</param>
-    /// <param name="fileExtension">The file extension (default is "json").</param>
-    /// <returns>The updated <see cref="AppInfo" /> instance for chaining.</returns>
-    public AppInfo SetCredentialSettingsFileName(string credentialSettingsFileName,
-        string fileExtension = SettingsFileDefaultExtension)
-    {
-        CredentialSettingsFileName = AppendFileExtension(credentialSettingsFileName, fileExtension);
         return this;
     }
 

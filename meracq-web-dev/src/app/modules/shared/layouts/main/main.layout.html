@@ -1,2 +1,195 @@
-<p>main works!</p>
-<router-outlet />
+@let userVerified = userSession()?.emailVerified;
+@let messages = organizationValidations();
+
+<nav class="main" [class.collapse]="!menuExpanded()">
+   <meracq-icon
+      class="toggle"
+      tabindex="0"
+      [accessibleClick]="true"
+      [icon]="toggleMenu[menuExpanded().toString()].menu"
+      (accessibleClick)="menuExpanded.set(!menuExpanded())" />
+   <meracq-icon
+      #close
+      class="close"
+      icon="close"
+      role="button"
+      tabindex="0"
+      [accessibleClick]="true"
+      (accessibleClick)="menuExpanded.set(false)" />
+   <figure class="logo"></figure>
+   @if (activeOrganization() != null) {
+      <h3>{{ activeOrganization().name }}</h3>
+      <ul>
+         <li>
+            <a
+               routerLinkActive="active"
+               [routerLink]="`/organization/${activeOrganization().url}`"
+               [routerLinkActiveOptions]="{ exact: true }">
+               <meracq-icon icon="home" />
+               <span>Overview</span>
+            </a>
+         </li>
+      </ul>
+      <hr />
+      <ul></ul>
+   } @else {
+      <div class="no-organization">
+         <h4>No organization chosen</h4>
+         <p>
+            Please choose or create an organization to access its features...
+         </p>
+      </div>
+   }
+</nav>
+<main>
+   @if (!userVerified) {
+      <meracq-snackbar
+         class="verify"
+         [messages]="verificationMessages()"
+         [slim]="true" />
+   }
+   <header>
+      <h1>{{ title() }}</h1>
+      <nav class="header" [class.hide]="menuExpanded()">
+         <meracq-icon
+            #open
+            class="open"
+            icon="density_medium"
+            role="button"
+            tabindex="0"
+            [accessibleClick]="true"
+            (accessibleClick)="toggleFocusedMenu($event, true)" />
+         <div class="organization">
+            <figure
+               data-global-click="organization"
+               role="button"
+               tabindex="0"
+               tooltipPosition="bottom"
+               [accessibleClick]="userVerified"
+               [class.active]="orgExpanded()"
+               [tooltip]="USER_NOT_VERIFIED"
+               [tooltipDisabled]="userVerified"
+               (accessibleClick)="orgExpanded.set(!orgExpanded())">
+               @if (activeOrganization()) {
+                  <meracq-icon class="icon" icon="domain" />
+                  <span>{{ activeOrganization().name }}</span>
+               } @else {
+                  <span class="no-organization">{{
+                     'Select Organization...'
+                  }}</span>
+               }
+               <meracq-icon
+                  class="caret"
+                  [icon]="toggleMenu[orgExpanded().toString()].organization" />
+            </figure>
+            <ul
+               class="floating-menu"
+               data-global-click="organization"
+               [class.active]="orgExpanded()">
+               <li
+                  class="no-circle"
+                  role="button"
+                  tabindex="0"
+                  [accessibleClick]="true"
+                  (accessibleClick)="openNewOrgModal()">
+                  <meracq-icon icon="add" />
+                  <span>New Organization</span>
+               </li>
+               @for (
+                  organization of userOrganizations();
+                  track organization.id
+               ) {
+                  <li
+                     role="button"
+                     tabindex="0"
+                     [accessibleClick]="true"
+                     (accessibleClick)="goToOrganization(organization)">
+                     <meracq-icon icon="domain" />
+                     <span>{{ organization.name }}</span>
+                  </li>
+               }
+            </ul>
+         </div>
+         <div class="user">
+            <figure
+               data-global-click="user"
+               role="button"
+               tabindex="0"
+               [accessibleClick]="true"
+               (accessibleClick)="userExpanded.set(!userExpanded())">
+               <meracq-icon icon="person" />
+            </figure>
+            <ul
+               class="floating-menu"
+               data-global-click="user"
+               [class.active]="userExpanded()">
+               <li class="no-circle" tabindex="0">
+                  <meracq-icon icon="settings" />
+                  <span>User Settings</span>
+               </li>
+               <li
+                  class="no-circle"
+                  tabindex="0"
+                  [accessibleClick]="true"
+                  (accessibleClick)="logout()">
+                  <meracq-icon icon="logout" />
+                  <span>Logout</span>
+               </li>
+            </ul>
+         </div>
+      </nav>
+   </header>
+   <section class="content">
+      <router-outlet />
+   </section>
+   <meracq-modal
+      size="small"
+      [(open)]="newOrgModalOpen"
+      (close)="handleNewOrgModalClose()">
+      <h3>New Organization</h3>
+      <meracq-form (formSubmit)="handleNewOrgModalSubmit()">
+         <meracq-textbox
+            id="new-org-name"
+            label="Name"
+            name="organization"
+            type="text"
+            [messages]="messages['name']"
+            [(value)]="organizationName"
+            (input)="cleanValidation('name')" />
+         <meracq-textbox
+            id="new-org-url"
+            label="Url"
+            name="url"
+            type="text"
+            [messages]="messages['url']"
+            [(value)]="organizationUrl"
+            (input)="cleanValidation('url')" />
+         <meracq-textbox
+            id="new-org-internal-username"
+            label="Internal username"
+            name="internalUsername"
+            type="text"
+            [messages]="messages['internalUsername']"
+            [(value)]="organizationInternalUsername"
+            (input)="cleanValidation('internalUsername')" />
+         <meracq-button-line>
+            <meracq-button
+               size="large"
+               variation="secondary"
+               [disabled]="loading()"
+               [fullWidth]="true"
+               (clicked)="newOrgModalOpen.set(false)">
+               Cancel
+            </meracq-button>
+            <meracq-button
+               size="large"
+               type="submit"
+               variation="primary"
+               [fullWidth]="true"
+               [loading]="loading()">
+               Create
+            </meracq-button>
+         </meracq-button-line>
+      </meracq-form>
+   </meracq-modal>
+</main>

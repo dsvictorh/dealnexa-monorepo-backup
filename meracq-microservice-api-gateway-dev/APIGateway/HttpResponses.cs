@@ -1,8 +1,8 @@
-﻿using APIGateway.Utils;
+﻿using ApiGateway.Constants;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
-namespace APIGateway
+namespace ApiGateway
 {
     public static class HttpResponses
     {

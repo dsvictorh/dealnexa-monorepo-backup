@@ -3,12 +3,12 @@ name: meracq-platform
 services:
   postgres:
     image: postgis/postgis:14-3.4-alpine
-    container_name: meracq-monolith-postgres
+    container_name: monolith-postgres
     ports:
       - 5432:5432
     volumes:
-      - C:/DealNexa/postgresql:/var/lib/postgresql/data
+      - ${VOLUME_FOLDER}:/var/lib/postgresql/data
     environment:
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_USER=postgres
-      - POSTGRES_DB=meracq_monolith
+      - POSTGRES_DB=meracq

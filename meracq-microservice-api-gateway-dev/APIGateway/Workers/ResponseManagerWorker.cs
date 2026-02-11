@@ -1,10 +1,10 @@
-﻿using APIGateway.Constants;
-using APIGateway.ResponseManager;
+﻿using ApiGateway.Constants;
+using ApiGateway.ResponseManager;
 using Confluent.Kafka;
 using DealNexa.Net.Sdk.Topic.Client.ClientConsumer;
 using DealNexa.Net.Sdk.Topic.Core;
 
-namespace APIGateway.Workers
+namespace ApiGateway.Workers
 {
     public class ResponseManagerWorker : BackgroundService
     {

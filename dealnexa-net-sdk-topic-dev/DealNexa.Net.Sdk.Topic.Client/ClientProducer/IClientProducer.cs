@@ -1,4 +1,5 @@
 ﻿using DealNexa.Net.Sdk.Topic.Core;
+using Confluent.Kafka;
 
 namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
 {
@@ -19,9 +20,8 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientProducer
         /// <param name="cancellationToken">Token to cancel the operation.</param>
         /// <returns>A task representing the asynchronous produce operation.</returns>
         /// <exception cref="ArgumentException">Thrown if the topic is not registered in the <see cref="TopicClientConfig.TopicRegistry"/>.</exception>
-        /// <exception cref="Exception">Thrown if the topic schema does not match the producer schema type.</exception>
-        /// <exception cref="TaskCanceledException">Thrown if the operation times out before completion.</exception>
-        /// <exception cref="ProduceException{TKey,TValue}">Thrown if Kafka fails to deliver the message.</exception>
+        /// <exception cref="InvalidOperationException">Thrown if the topic schema does not match the producer schema type.</exception>
+        /// <exception cref="TaskCanceledException">Thrown if the operation is canceled.</exception>
         Task PostEventAsync(string topic, T e, string? partitionKey = null, CancellationToken cancellationToken = default);
     }
 }

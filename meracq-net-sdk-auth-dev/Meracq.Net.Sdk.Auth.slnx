@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Meracq.Net.Sdk.Auth/Meracq.Net.Sdk.Auth.csproj" />
+  <Folder Name="/_solution.props/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>

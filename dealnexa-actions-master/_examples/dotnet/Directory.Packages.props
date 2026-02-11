@@ -1,0 +1,19 @@
+<Project>
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+        <!-- Package Version Variables -->
+        <MicrosoftExtensionsVersion>0.0.0</MicrosoftExtensionsVersion>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- Microsoft Extensions -->
+        <!-- REMOVE THESE EXAMPLES -->
+        <PackageVersion Include="Microsoft.Extensions.SomeExtension" Version="$(MicrosoftExtensionsVersion)" />
+        <PackageVersion Include="Microsoft.Extensions.SomeOtherExtension" Version="$(MicrosoftExtensionsVersion)" />
+        <!-- /REMOVE THESE EXAMPLES -->
+
+        <!-- OtherLibraryCategory -->
+        <!-- REMOVE THESE EXAMPLES -->
+        <PackageVersion Include="OtherLibraryCategory.SomeLibrary" Version="1.0.0" />
+        <!-- /REMOVE THESE EXAMPLES -->
+    </ItemGroup>
+</Project>

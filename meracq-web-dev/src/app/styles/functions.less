@@ -1,5 +1,13 @@
-.svg(@url, @width: null, @height: null, @ratio: 1, @color: var(--color-primary), @adaptible: false) {
+/* IMPORTANT: ALWAYS USE THESE FUNCTIONS FOR THE FUNCTIONALITIES THEY OFFER INSTEAD OF DIRECT METHODS */
+
+/* Image function that allows to create adaptible images from svg files */
+.svg(@url, @width: null, @height: null, @ratio: 1, @color: var(--color-black), @adaptible: false) {
    text-align: center;
+   & when (@adaptible = true) {
+      max-width: if(not(@width=null), @width, none);
+      max-height: if(not(@height=null), @height, none);
+      margin: 0 auto;
+   }
 
    &::after {
       display: inline-block;
@@ -10,11 +18,8 @@
       }
 
       & when (@adaptible = true) {
-         width: if(not(@width=null), 100%, calc(100% * @ratio));
-         padding-bottom: if(not(@height=null), 0, calc(100% * @ratio));
-         height: if(not(@height=null), 100%, auto);
-         max-width: if(not(@width=null), @width, 0);
-         max-height: if(not(@height=null), @height, 0);
+         width: if(not(@width=null), 100%, @ratio * 100%);
+         padding-bottom: if(not(@height=null), 0, @ratio * 100%);
       }
 
       background-color: @color;
@@ -31,12 +36,14 @@
    }
 }
 
+/* Transition function that ensures the accessibility focus box transition to always be added alongside your own transitions */
 .transition(@extra) {
    transition:
       box-shadow 0.05s 0.15s linear,
       @extra;
 }
 
+/* Responsive breakpoint functions */
 .laptop(@rules) {
    @media screen and (max-width: 1366px) {
       @rules();
@@ -56,7 +63,13 @@
 }
 
 .mobile(@rules) {
-   @media screen and (max-width: 720px) {
+   @media screen and (max-width: 768px) {
+      @rules();
+   }
+}
+
+.mobile-mini(@rules) {
+   @media screen and (max-width: 350px) {
       @rules();
    }
 }

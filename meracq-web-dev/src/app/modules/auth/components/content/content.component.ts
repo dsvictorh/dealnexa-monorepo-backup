@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 @Component({
    selector: 'meracq-content',
@@ -9,16 +9,9 @@ import { ChangeDetectionStrategy, Component, EventEmitter, input, Output } from 
 })
 export class ContentComponent {
    public readonly withLogo = input<boolean>();
+   public readonly formSubmit = output<void>();
 
-   @Output()
-   public readonly formSubmit: EventEmitter<void>;
-
-   public constructor() {
-      this.formSubmit = new EventEmitter();
-   }
-
-   public handleSubmit(): boolean {
+   public emitSubmit(): void {
       this.formSubmit.emit();
-      return false;
    }
 }

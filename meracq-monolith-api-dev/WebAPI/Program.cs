@@ -1,13 +1,29 @@
 using BusinessLayer;
+using DealNexa.Net.Sdk.Service.Configuration.Provider;
+using DealNexa.Net.Sdk.Service.Extensions;
+using DealNexaLibs.Core.Utils;
 using Mapster;
-using WebAPI;
-using WebAPI.Constants;
-using WebAPI.Handlers;
+using Meracq.Net.Sdk.Auth.Extensions;
+using WebApi;
+using WebApi.Configurations;
+using WebApi.Handlers;
+using WebApi.Middlewares;
+using WebApi.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
 
 //GENERAL
+AppInfo.Instance.SetApplicationSettingsFileName("appsettings");
+
+var configuration = new AppSettingsLoader().LoadAndBuildConfiguration();
+builder.Services.BindLoggingServices<App>(configuration);
+builder.Services.Configure<Jwt>(configuration.GetSection("JWT"));
+
 builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new DateTimeConverter());
+    })
    .ConfigureApiBehaviorOptions(options =>
    {
        options.SuppressMapClientErrors = true;
@@ -24,26 +40,26 @@ builder.Services.AddControllers()
        };
    });
 
-builder.Services.AddMapster();
+TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 builder.Services.AddBusinessLayer();
+builder.Services.AddOrganizationAuthorization("Name=MeracqMonolithDb");
 
 //HANDLERS
-builder.Services.AddScoped<IUserHandler, UserHandler>();
+builder.Services.AddScoped<IOrganizationHandler, OrganizationHandler>();
 
 var app = builder.Build();
 
-app.UseHttpsRedirection();
 app.UseCors(options =>
 {
-    options.WithOrigins(app.Configuration.GetSection("CORS:Origins").Get<string[]>()!)
-           .WithMethods(app.Configuration.GetSection("CORS:Methods").Get<string[]>()!)
-           .WithHeaders(app.Configuration.GetSection("CORS:Headers").Get<string[]>()!)
-           .WithExposedHeaders(ResponseHeaders.ACCESS_TOKEN_EXPIRED);
+    options.WithOrigins(app.Configuration.GetSection("CORS:Origins").Get<string>()!.Split(","))
+           .WithMethods(app.Configuration.GetSection("CORS:Methods").Get<string>()!.Split(","))
+           .WithHeaders(app.Configuration.GetSection("CORS:Headers").Get<string>()!.Split(","));
 });
 
 app.UseExceptionHandler("/errors/500");
 app.UseStatusCodePagesWithReExecute("/errors/{0}");
 
+app.UseMiddleware<AuthorizeMiddleware>();
 app.MapControllers();
 
 app.Run();

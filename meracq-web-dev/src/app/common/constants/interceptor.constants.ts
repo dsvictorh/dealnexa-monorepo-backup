@@ -1,12 +1,11 @@
 import { environment } from 'src/environments/environment';
 
 export class Interceptor {
-   public static readonly REFRESH_ORIGINS = new Set<string>(
+   public static readonly API_ORIGINS = new Set<string>(
       Object.keys(environment)
          .filter(
             (key) =>
-               (key.startsWith('apiGateway') || key.startsWith('apiMonolith')) &&
-               (environment as Record<string, unknown>)[key] != null
+               (key.startsWith('apiGateway') || key == 'api') && (environment as Record<string, unknown>)[key] != null
          )
          .map((key) => (environment as Record<string, unknown>)[key] as string)
    );

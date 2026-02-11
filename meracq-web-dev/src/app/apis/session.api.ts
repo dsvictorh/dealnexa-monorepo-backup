@@ -13,7 +13,7 @@ import { HttpService } from '@meracq/services';
 export class SessionApi {
    private readonly httpService = inject(HttpService);
 
-   private readonly _baseUrl = `${environment.apiGatewaySession ?? environment.apiGateway}/sessions`;
+   private readonly _baseUrl = `${environment.apiGatewayAuth ?? environment.apiGateway}/sessions`;
 
    public logIn(data: UserCredentialsDto): Observable<IApiResponse> {
       return this.httpService.post(this._baseUrl, data);

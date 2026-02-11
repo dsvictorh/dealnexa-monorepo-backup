@@ -1,0 +1,21 @@
+@import '@meracq/functions';
+
+:host {
+   display: flex;
+   gap: 2rem;
+
+   .mobile-mini({
+      margin-top: 4rem;
+      display: block;
+   });
+
+   ::ng-deep meracq-button {
+      flex-grow: 1;
+
+      .mobile-mini({
+         ::ng-deep .button {
+            margin-bottom: 1rem;
+         }
+      });
+   }
+}

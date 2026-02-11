@@ -109,7 +109,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         /// Consumes a single event from subscribed topics and executes the corresponding handler.
         /// </summary>
         /// <param name="cancellationToken">Token to cancel the operation.</param>
-        /// <exception cref="KafkaException">Thrown if all brokers are down during consumption.</exception>
+        /// <exception cref="ConsumeException">Thrown if all brokers are down during consumption.</exception>
         /// <exception cref="OperationCanceledException">Thrown if the operation is canceled.</exception>
         public void Consume(CancellationToken cancellationToken = default)
         {
@@ -170,11 +170,23 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
                 try
                 {
                     await handler(consumeResult, cancellationToken);
+                    this._logger?.LogInformation(
+                        "Consumer '{clientId}' succesfully handled event for subscribed topic '{topic}' with correlationId '{correlationId}'",
+                        this.ClientId,
+                        consumeResult.Topic,
+                        consumeResult.Message.Value.CorrelationId
+                    );
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
                     // If the operation was cancelled due to the upper cancellation token being requested
                     // this is expected behavior and not an error
+                    this._logger?.LogWarning(
+                        "Consumer '{clientId}' cancellation requested on ongoing event for subscribed topic '{topic}' with correlationId '{correlationId}'.",
+                        this.ClientId,
+                        consumeResult.Topic,
+                        consumeResult.Message.Value.CorrelationId
+                    );
                     return;
                 }
                 catch (Exception ex)
@@ -188,7 +200,6 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
                     );
                     throw;
                 }
-                
             }, cancellationToken);
 
             // Having the handler in a separate thread means we can handle the exceptions inside

@@ -29,7 +29,7 @@ dotnet add package DealNexa.Net.Sdk.Topic.Core --source https://nuget.pkg.github
 
 **IMPORTANT:** It is not recommended that this value changes, it can even be catastrofic for your logs and operations as well as prevent the nodes from starting if you ever do. **STORE IT SAFELY AND KEEP THIS VALUE BACKED UP**. If you need to reset you must whipe the logs from the container volumes or it will fail. Changing the ID however will prevent you from recovering logs from tiered storage although it will not cause a fatal error.
 
-## Global Variables
+## Environment Variables
 
 This repository **defines the usage** of the following *GLOBAL_* prefixed environment variables to be used by composers extending the **docker-compose.kafka.extension.yml** file and other composers related to the event broker ecosystem:
 
@@ -38,11 +38,26 @@ This repository **defines the usage** of the following *GLOBAL_* prefixed enviro
 - GLOBAL_KAFKA_NODES_COUNT
 - GLOBAL_KAFKA_NODES_LISTENER_PORT
 
+It also **defines the usage** the following environment variables to be user by composers extending the **docker-compose.kafka.extension.yml** file to set up a cluster with 1 or more nodes:
+
+- KAFKA_NODES_VOTER_PORT
+- KAFKA_CONTROLLER_QUORUM_ELECTION_TIMEOUT_MS
+- KAFKA_CONTROLLER_QUORUM_FETCH_TIMEOUT_MS
+- KAFKA_CONTROLLER_QUORUM_RETRY_BACKOFF_MS
+- KAFKA_CLUSTER_ID
+- KAFKA_AUTO_CREATE_TOPICS_ENABLE
+
 This repository **implements the usage** of the following *GLOBAL_* prefixed environment variables:
 
 - GLOBAL_SCHEMA_REGISTRY_FILE
 - GLOBAL_TOPIC_REGISTRY_FILE
 - GLOBAL_TOPIC_TRASHBIN_FILE
+
+It also **implements the usage** of the following environment variables on its utility composers to show an example on how an ecosystem using this SDK is built:
+
+- RECREATE_MODE
+- RECREATE_MODE_RETRIES
+
 
 ## Composers
 
@@ -63,4 +78,4 @@ docker compose -f  .\docker-compose.utility.yml up -d kafka-node-single
 docker compose -f  .\docker-compose.utility.yml up -d kafka-node-1 kafka-node-2
 ```
 
-To run multi node locally with the utility composers ensure .env file sets *KAFKA_NODES_COUNT* to 2. This reflects the amount of nodes and always needs to match the amount of kafka containers running with the same sequence number.
+To run multi node locally with the utility composers ensure .env file sets *GLOBAL_KAFKA_NODES_COUNT* to 2. This reflects the amount of nodes and always needs to match the amount of kafka containers running with the same sequence number.

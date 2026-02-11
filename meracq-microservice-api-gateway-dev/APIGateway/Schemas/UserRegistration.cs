@@ -1,6 +1,6 @@
 ﻿using DealNexa.Net.Sdk.Topic.Core;
 
-namespace APIGateway.Schemas
+namespace ApiGateway.Schemas
 {
     public class UserRegistration : Schema
     {

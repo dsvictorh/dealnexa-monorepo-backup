@@ -13,7 +13,7 @@ Automatically labels pull requests based on changed files and PR size. This acti
 ## Supported Label Categories
 
 | Label | Triggers |
-|-------|----------|
+| ------- | ---------- |
 | `infrastructure` | Terraform files (.tf, .tfvars), CloudFormation, YAML, HCL |
 | `ci` | GitHub workflows, Azure Pipelines, Jenkins files |
 | `documentation` | Markdown files, docs folder, README files |
@@ -28,17 +28,17 @@ Automatically labels pull requests based on changed files and PR size. This acti
 
 ## Inputs
 
-| Input | Description | Required | Default |
-|-------|-------------|----------|---------|
-| `github-token` | GitHub token for authentication | ✅ Yes | - |
-| `pr-number` | Pull request number to label | ✅ Yes | - |
+| Input          | Description                         | Required | Default |
+|:---------------|:------------------------------------|:--------:|:-------:|
+| `github-token` | GitHub token for authentication     |   ✅ Yes |    -    |
+| `pr-number`    | Pull request number to label        |   ✅ Yes |    -    |
 
 ## Outputs
 
-| Output | Description |
-|--------|-------------|
+| Output         | Description                                    |
+|:--------------:|:----------------------------------------------:|
 | `labels-added` | Comma-separated list of labels that were added |
-| `labels-count` | Number of labels added |
+| `labels-count` | Number of labels added                         |
 
 ## Usage
 
@@ -57,7 +57,7 @@ jobs:
       - name: Auto label PR
         uses: deal-nexa/dealnexa-actions/auto-label-pr@v1
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}
           pr-number: ${{ github.event.pull_request.number }}
 ```
 
@@ -68,7 +68,7 @@ jobs:
   id: auto-label
   uses: deal-nexa/dealnexa-actions/auto-label-pr@v1
   with:
-    github-token: ${{ secrets.GITHUB_TOKEN }}
+    github-token: ${{ github.token }}
     pr-number: ${{ github.event.pull_request.number }}
 
 - name: Display labels
@@ -96,7 +96,7 @@ jobs:
       - name: Auto label PR based on changes
         uses: deal-nexa/dealnexa-actions/auto-label-pr@v1
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}
           pr-number: ${{ github.event.pull_request.number }}
 ```
 
@@ -146,7 +146,7 @@ You can create these labels manually or use a label sync action to ensure consis
 ## Examples of Auto-Labeling
 
 | Changed Files | Labels Applied |
-|---------------|----------------|
+| --------------- | ---------------- |
 | `main.tf`, `variables.tf` | `infrastructure`, `size/S` |
 | `.github/workflows/ci.yml` | `ci`, `size/XS` |
 | `README.md`, `docs/guide.md` | `documentation`, `size/S` |

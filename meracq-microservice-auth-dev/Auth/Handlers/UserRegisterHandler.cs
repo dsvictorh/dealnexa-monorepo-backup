@@ -7,7 +7,6 @@ using DealNexa.Net.Sdk.Topic.Client;
 using DealNexa.Net.Sdk.Topic.Client.Attributes;
 using DealNexa.Net.Sdk.Topic.Core;
 using Mapster;
-using System.Net;
 
 namespace Auth.Handlers
 {
@@ -36,51 +35,32 @@ namespace Auth.Handlers
             var data = result.Message.Value.Payload;
 
             var serviceResponse = await this._managementApiService.RegisterUser(data, cancellationToken);
-            if (serviceResponse.Exception != null && respondToGateway)
+            var gatewayResponse = await serviceResponse.ToGatewayResponse(
+                correlationId,
+                respondToGateway,
+                UserRegisterResponses.MessageCodes);
+
+            if (gatewayResponse == null)
             {
-                var exception = serviceResponse.Exception;
-                var code = exception.ApiError?.Error;
-                var statusCode = exception.StatusCode;
-                var payload = new GatewayResponse
-                {
-                    Success = false,
-                    Data = code
-                };
-
-                payload.Messages.Add(ErrorClientSources.ERROR_CLIENT_SOURCE_KEY, [ErrorClientSources.MANAGEMENT_API_SOURCE]);
-
-                if (code != null
-                    && UserRegisterResponses.Codes.TryGetValue(statusCode, out var codes)
-                    && codes.TryGetValue(code, out var error))
-                {
-                    payload.StatusCode = statusCode;
-                    payload.Messages.Add(error.key, error.messages);
-                }
-
-                var e = Event.ChainCorrelation(correlationId, payload);
-                await this._topicClientApp.PostEventAsync(ProducerTopics.GATEWAY_RESPOND, e);
                 return;
             }
 
-            if (respondToGateway)
+            if (gatewayResponse.Success)
             {
                 var loginResponse = await this._authenticationApiService.LogIn(data.Adapt<UserCredentials>(), cancellationToken);
-                var payload = new GatewayResponse();
-
                 if (loginResponse.Exception == null)
                 {
-                    payload.Data = loginResponse.Data;
+                    gatewayResponse.Data = loginResponse.Data;
                 }
                 else
                 {
-                    payload.Success = false;
-                    payload.Messages[ErrorClientSources.ERROR_CLIENT_SOURCE_KEY] = [ErrorClientSources.AUTHENTICATION_API_SOURCE];
-                    payload.Data = loginResponse.Exception.ApiError?.Error;
+                    gatewayResponse.Success = false;
+                    gatewayResponse.Data = loginResponse.Exception.ApiError?.Error;
                 }
-
-                var e = Event.ChainCorrelation(correlationId, payload);
-                await this._topicClientApp.PostEventAsync(ProducerTopics.GATEWAY_RESPOND, e);
             }
+
+            var e = Event.ChainCorrelation(correlationId, gatewayResponse);
+            await this._topicClientApp.PostEventAsync(ProducerTopics.GATEWAY_RESPOND, e);
         }
     }
 }

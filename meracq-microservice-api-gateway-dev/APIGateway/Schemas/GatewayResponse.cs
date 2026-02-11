@@ -1,7 +1,7 @@
 ﻿using DealNexa.Net.Sdk.Topic.Core;
 using System.Net;
 
-namespace APIGateway
+namespace ApiGateway
 {
     public class GatewayResponse : Schema
     {

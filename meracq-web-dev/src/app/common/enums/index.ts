@@ -1,1 +1,2 @@
-export * from './message-type.enum';
+export * from './message-types.enum';
+export * from './organization-roles.enum';

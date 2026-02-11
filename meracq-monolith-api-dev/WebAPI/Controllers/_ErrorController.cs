@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using WebAPI.Constants;
+using WebApi.Constants;
 
-namespace WebAPI.Controllers
+namespace WebApi.Controllers
 {
     [Route("errors")]
     [ApiController]
@@ -28,7 +28,7 @@ namespace WebAPI.Controllers
                 return HttpErrors.NotFound();
             }
 
-            var response = new APIResponse()
+            var response = new ApiResponse()
             {
                 StatusCode = statusCode,
                 Success = false
@@ -37,7 +37,7 @@ namespace WebAPI.Controllers
             switch (response.StatusCode)
             {
                 case HttpStatusCode.InternalServerError:
-                    response.Messages[Errors.GLOBAL_ERROR_KEY] = ["An unexpected error has happened on the server"];
+                    response.Messages[Messages.GLOBAL_ERROR_KEY] = ["An unexpected error has happened on the server"];
 
                     if (this._env.IsDevelopment())
                     {

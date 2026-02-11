@@ -5,13 +5,14 @@ const db = require('db-migrate');
 const execute = async (args) => {
    process.argv = [];
    const migrate = db.getInstance(true, {
-      env: args.env,
+      env: args.env
    });
+   migrate.internals.migrationTable = '__migrations__';
 
    try {
       await migrate.up(args.name);
    } catch (err) {
-      console.error('Failed to migrate up:', err);
+      console.error('Failed to migrate up:', err.message, '- Error at character position:', err.position);
    }
 }
 
@@ -30,7 +31,7 @@ yargs(hideBin(process.argv))
             })
             .option('env', {
                type: 'string',
-               choices: ['local', 'production'],
+               choices: ['local', 'development', 'staging', 'production'],
                description: 'The enviroment to execute on based on the database.json configuration file',
                default: 'local',
                defaultDescription: 'local',
@@ -42,5 +43,15 @@ yargs(hideBin(process.argv))
    )
    .alias('help', 'h')
    .wrap(150)
+   .showHelpOnFail(false)
+   .fail((msg, err, yargs) => {
+      if (!err) {
+         yargs.showHelp();
+         console.log('\n', msg);
+      } else {
+         console.error('ERROR:', msg, '\nUse --help for more information on the command.');
+      }
+      process.exit(1);
+   })
    .argv;
 

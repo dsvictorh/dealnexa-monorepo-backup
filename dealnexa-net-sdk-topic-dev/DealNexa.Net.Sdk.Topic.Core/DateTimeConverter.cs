@@ -31,6 +31,5 @@ namespace DealNexa.Net.Sdk.Topic.Core
 
             writer.WriteStringValue(value.Value.ToUniversalTime().ToString("o"));
         }
-
     }
 }

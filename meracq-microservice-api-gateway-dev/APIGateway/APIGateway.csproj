@@ -10,14 +10,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DealNexa.Net.Sdk.Service" Version="0.0.2" />
-    <PackageReference Include="DealNexa.Net.Sdk.Topic.Client" Version="0.0.14" />
+    <PackageReference Include="DealNexa.Net.Sdk.Service" Version="0.0.7" />
+    <PackageReference Include="DealNexa.Net.Sdk.Topic.Client" Version="0.0.16" />
     <PackageReference Include="Mapster" Version="7.4.0" />
-    <PackageReference Include="Mapster.DependencyInjection" Version="1.0.1" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="Meracq.Net.Sdk.Auth" Version="0.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.2" />
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.15.0" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.15.0" />
   </ItemGroup>

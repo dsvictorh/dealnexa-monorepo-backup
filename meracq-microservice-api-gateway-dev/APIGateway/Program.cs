@@ -1,31 +1,26 @@
-using APIGateway;
-using APIGateway.Configurations;
-using APIGateway.Constants;
-using APIGateway.Handlers;
-using APIGateway.Middlewares;
-using APIGateway.ResponseManager;
-using APIGateway.Schemas;
-using APIGateway.Workers;
+using ApiGateway;
+using ApiGateway.Configurations;
+using ApiGateway.Constants;
+using ApiGateway.Handlers;
+using ApiGateway.Middlewares;
+using ApiGateway.ResponseManager;
+using ApiGateway.Schemas;
+using ApiGateway.Workers;
 using DealNexa.Net.Sdk.Service.Configuration.Provider;
 using DealNexa.Net.Sdk.Service.Extensions;
 using DealNexa.Net.Sdk.Topic.Client.Extensions;
 using DealNexa.Net.Sdk.Topic.Core;
 using DealNexaLibs.Core.Utils;
 using Mapster;
+using Meracq.Net.Sdk.Auth.Extensions;
 
 var appName = $"{TopicClient.APP_KEY}-{Guid.NewGuid()}";
 var builder = WebApplication.CreateBuilder(args);
 
 //GENERAL
-AppInfo.Instance
-    .SetApplicationSettingsFileName("appsettings")
-    .SetSharedSettingsFileName("none")
-    .SetCredentialSettingsFileName("none")
-    .SetEnableOverrideAllSettingsFile(true);
+AppInfo.Instance.SetApplicationSettingsFileName("appsettings");
 
-var configuration = new AppSettingsLoader()
-    .LoadAndBuildConfiguration();
-
+var configuration = new AppSettingsLoader().LoadAndBuildConfiguration();
 builder.Services.BindLoggingServices<App>(configuration);
 builder.Services.Configure<Jwt>(configuration.GetSection("JWT"));
 
@@ -50,7 +45,7 @@ builder.Services.AddControllers()
    });
 
 TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
-builder.Services.AddMapster();
+builder.Services.AddOrganizationAuthorization("Name=MeracqMonolithDb");
 builder.Services.AddSingleton<IResponseManager, ResponseManager>();
 
 //HANDLERS
