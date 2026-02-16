@@ -5,9 +5,7 @@
 @let messages = config().messages();
 @let label = configLabel();
 
-<div
-   class="meracq-form-control-field"
-   [ngClass]="{ 'read-only': disabled || readOnly }">
+<div class="meracq-form-control-field" [ngClass]="{ 'read-only': disabled || readOnly }">
    @if (label) {
       <label
          class="meracq-form-control-label"

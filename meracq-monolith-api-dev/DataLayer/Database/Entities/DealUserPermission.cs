@@ -9,7 +9,7 @@ public partial class DealUserPermission
 
     public long DealUserId { get; set; }
 
-    public long DealPermissionId { get; set; }
+    public int DealPermissionId { get; set; }
 
     public virtual DealPermission DealPermission { get; set; } = null!;
 

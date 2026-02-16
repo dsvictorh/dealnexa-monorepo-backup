@@ -20,6 +20,9 @@
    "user.update": {
       "schema": "userAccount"
    },
+   "user.update-password": {
+      "schema": "userPassword"
+   },
    "user.verify": {
       "schema": "userIdentifier"
    },

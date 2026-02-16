@@ -11,20 +11,26 @@ import { FormComponent } from './components/form/form.component';
 import { CheckboxComponent } from './components/form-control/checkbox/checkbox.component';
 import { FormControlComponent } from './components/form-control/form-control.component';
 import { PasswordComponent } from './components/form-control/password/password.component';
+import { SelectComponent } from './components/form-control/select/select.component';
 import { TextboxComponent } from './components/form-control/textbox/textbox.component';
+import { TypeaheadComponent } from './components/form-control/typeahead/typeahead.component';
 import { IconComponent } from './components/icon/icon.component';
 import { ModalComponent } from './components/modal/modal.component';
+import { PaginationComponent } from './components/pagination/pagination.component';
 import { PanelComponent } from './components/panel/panel.component';
-import { PanelControlsDirective } from './components/panel/panel-controls/panel-controls.directive';
+import { PanelControlsComponent } from './components/panel-controls/panel-controls.component';
+import { PanelGridComponent } from './components/panel-grid/panel-grid.component';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
 import { TableComponent } from './components/table/table.component';
 import { TableCellDirective } from './components/table/table-cell/table-cell.directive';
 import { TableColumnComponent } from './components/table/table-column/table-column.component';
 import { TableNoResultsDirective } from './components/table/table-no-results/table-no-results.directive';
 import { AccessibleClickDirective } from './directives/accessible-click/accessible-click.directive';
+import { DeferDirective } from './directives/defer/defer.directive';
 import { TooltipDirective } from './directives/tooltip/tooltip.directive';
 import { AuthLayout } from './layouts/auth/auth.layout';
 import { MainLayout } from './layouts/main/main.layout';
+import { IsMemberOwnerPipe } from './pipes/is-member-owner/is-member-owner-pipe';
 
 @NgModule({
    declarations: [
@@ -36,6 +42,7 @@ import { MainLayout } from './layouts/main/main.layout';
       CheckboxComponent,
       ErrorComponent,
       ButtonComponent,
+      ButtonLineComponent,
       PasswordComponent,
       AccessibleClickDirective,
       SnackbarComponent,
@@ -43,12 +50,17 @@ import { MainLayout } from './layouts/main/main.layout';
       TooltipDirective,
       FormComponent,
       PanelComponent,
-      PanelControlsDirective,
-      ButtonLineComponent,
+      PanelControlsComponent,
+      PanelGridComponent,
       TableComponent,
       TableColumnComponent,
       TableCellDirective,
-      TableNoResultsDirective
+      TableNoResultsDirective,
+      SelectComponent,
+      PaginationComponent,
+      IsMemberOwnerPipe,
+      DeferDirective,
+      TypeaheadComponent
    ],
    imports: [CommonModule, RouterModule, A11yModule, CdkObserveContent],
    exports: [
@@ -56,6 +68,7 @@ import { MainLayout } from './layouts/main/main.layout';
       IconComponent,
       CheckboxComponent,
       ButtonComponent,
+      ButtonLineComponent,
       PasswordComponent,
       AccessibleClickDirective,
       SnackbarComponent,
@@ -63,11 +76,17 @@ import { MainLayout } from './layouts/main/main.layout';
       TooltipDirective,
       FormComponent,
       PanelComponent,
-      PanelControlsDirective,
+      PanelControlsComponent,
+      PanelGridComponent,
       TableComponent,
       TableColumnComponent,
       TableCellDirective,
-      TableNoResultsDirective
+      TableNoResultsDirective,
+      SelectComponent,
+      PaginationComponent,
+      IsMemberOwnerPipe,
+      DeferDirective,
+      TypeaheadComponent
    ]
 })
 export class SharedModule {}

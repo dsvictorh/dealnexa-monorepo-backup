@@ -104,11 +104,6 @@ export class HttpService {
                         text: message,
                         type: MessageTypes.Danger
                      };
-                  } else if (!options?.silentError) {
-                     this.state.siteMessage.value = {
-                        text: 'An unexpected error occurred in the server',
-                        type: MessageTypes.Danger
-                     };
                   }
                   break;
             }

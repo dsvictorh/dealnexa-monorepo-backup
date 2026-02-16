@@ -2,7 +2,7 @@
     <PropertyGroup>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
         <!-- Package Version Variables -->
-        <MicrosoftExtensionsVersion>10.0.1</MicrosoftExtensionsVersion>
+        <MicrosoftExtensionsVersion>10.0.3</MicrosoftExtensionsVersion>
     </PropertyGroup>
     <ItemGroup>
         <!-- Microsoft Extensions -->
@@ -22,10 +22,10 @@
         <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.0" />
         <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
         <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
-        <PackageVersion Include="Serilog.Sinks.Grafana.Loki" Version="8.3.1" />
-        <PackageVersion Include="Serilog" Version="4.3.0" />
+        <PackageVersion Include="Serilog.Sinks.Grafana.Loki" Version="8.3.2" />
+        <PackageVersion Include="Serilog" Version="4.3.1" />
         <!-- AWS SDK -->
-        <PackageVersion Include="AWSSDK.SimpleSystemsManagement" Version="4.0.6.7" />
+        <PackageVersion Include="AWSSDK.SimpleSystemsManagement" Version="4.0.6.12" />
         <!-- Testing -->
         <PackageVersion Include="coverlet.collector" Version="6.0.4" />
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />

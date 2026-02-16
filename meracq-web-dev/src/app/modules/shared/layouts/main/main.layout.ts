@@ -15,12 +15,11 @@ import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { OrganizationApi, SessionApi, UserApi } from '@meracq/apis';
 import { UserValidations } from '@meracq/common/constants';
-import { GetOrganizationDto, InsertUpdateOrganizationDtoValidator, TokenDataDto } from '@meracq/common/dtos';
+import { GetUserOrganizationDto, InsertOrganizationDtoValidator, TokenDataDto } from '@meracq/common/dtos';
 import { MessageTypes } from '@meracq/common/enums';
 import { AccessibleClickEvent, IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
-import { Organization, PropObject, Session } from '@meracq/models';
-import { SessionService } from '@meracq/services';
+import { PropObject, Session, UserOrganization } from '@meracq/models';
 import { State } from '@meracq/state';
 
 @Component({
@@ -38,14 +37,13 @@ export class MainLayout implements OnDestroy {
    public readonly newOrgModalOpen = signal(false);
    public readonly organizationName = signal('');
    public readonly organizationUrl = signal('');
-   public readonly organizationInternalUsername = signal('');
    public readonly organizationValidations = signal<Record<string, IMessage[]>>({});
    public readonly verificationMessages = signal<IMessage[]>([]);
    public readonly loading = signal(false);
 
    public readonly userSession: Signal<Session>;
-   public readonly userOrganizations: Signal<Organization[]>;
-   public readonly activeOrganization: Signal<Organization>;
+   public readonly userOrganizations: Signal<UserOrganization[]>;
+   public readonly activeOrganization: Signal<UserOrganization>;
    public readonly toggleMenu: Record<string, { menu: string; organization: string }>;
    public readonly verifyEmailMessage: IMessage;
    public readonly verifyEmailSendingMessage: IMessage;
@@ -63,7 +61,6 @@ export class MainLayout implements OnDestroy {
    private readonly organizationApi = inject(OrganizationApi);
    private readonly userApi = inject(UserApi);
    private readonly sessionApi = inject(SessionApi);
-   private readonly sessionService = inject(SessionService);
    public constructor() {
       const siteTitle = this.state.siteTitle.signal();
       this.toggleMenu = {
@@ -157,8 +154,8 @@ export class MainLayout implements OnDestroy {
    public async listOrganizations(): Promise<boolean> {
       const response = await firstValueFrom(this.organizationApi.listUserOrganizations());
       if (response.success) {
-         this.state.userOrganizations.value = (response.data as GetOrganizationDto[]).map(
-            (organization) => new Organization(organization)
+         this.state.userOrganizations.value = (response.data as GetUserOrganizationDto[]).map(
+            (organization) => new UserOrganization(organization)
          );
       }
 
@@ -175,11 +172,10 @@ export class MainLayout implements OnDestroy {
 
          const data = {
             name: this.organizationName(),
-            url: this.organizationUrl(),
-            internalUsername: this.organizationInternalUsername()
+            url: this.organizationUrl()
          };
 
-         const validations = InsertUpdateOrganizationDtoValidator.validate(data);
+         const validations = InsertOrganizationDtoValidator.validate(data);
          if (!Validator.isValid(validations)) {
             this.organizationValidations.set(validations);
             return;
@@ -188,14 +184,15 @@ export class MainLayout implements OnDestroy {
          const response = await firstValueFrom(this.organizationApi.insertOrganization(data));
          if (!response.success) {
             this.organizationValidations.set(Validator.responseToMessages(response.messages));
+            this.state.siteMessage.value = {
+               text: 'Organization could not be created. Check the validation messages on each field',
+               type: MessageTypes.Warning
+            };
             return;
          }
 
          this.newOrgModalOpen.set(false);
-         if (await this.listOrganizations()) {
-            this.state.siteMessage.value = { text: 'Organization created successfully', type: MessageTypes.Success };
-            this.goToOrganization(new Organization(response.data as PropObject));
-         } else {
+         if (!(await this.listOrganizations())) {
             this.state.siteMessage.value = {
                text: 'Organization created but failed to refresh organization list',
                type: MessageTypes.Success,
@@ -206,7 +203,11 @@ export class MainLayout implements OnDestroy {
                   }
                }
             };
+            return;
          }
+
+         this.state.siteMessage.value = { text: 'Organization created successfully', type: MessageTypes.Success };
+         this.goToOrganization(new UserOrganization(response.data as PropObject));
       } finally {
          this.loading.set(false);
       }
@@ -220,12 +221,23 @@ export class MainLayout implements OnDestroy {
    public handleNewOrgModalClose(): void {
       this.organizationName.set('');
       this.organizationUrl.set('');
-      this.organizationInternalUsername.set('');
    }
 
-   public goToOrganization(organization: Organization): void {
+   public goToOrganization(organization: UserOrganization): void {
       this.orgExpanded.set(false);
       this.router.navigate(['organization', organization.url]);
+   }
+
+   public goToOrganizations(): void {
+      this.menuExpanded.set(false);
+      this.orgExpanded.set(false);
+      this.state.changeActiveOrganization(null);
+      this.router.navigate(['']);
+   }
+
+   public goToRoute(route: string): void {
+      this.userExpanded.set(false);
+      this.router.navigate([route]);
    }
 
    public logout(): void {
@@ -262,7 +274,7 @@ export class MainLayout implements OnDestroy {
          this.verificationMessages.set([this.verifyEmailCheckingMessage]);
 
          const response = await firstValueFrom(this.sessionApi.refreshSession());
-         this.sessionService.sessionRefreshed.next(response.data as TokenDataDto);
+         this.state.refreshSession(response.data as TokenDataDto);
          this.verificationMessages.set([this.verifyEmailMessage]);
       } finally {
          this.loading.set(false);

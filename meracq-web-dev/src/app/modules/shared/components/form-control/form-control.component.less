@@ -42,22 +42,19 @@ meracq-form-control {
       textarea {
          font-weight: inherit;
          margin: 0;
-         font: inherit;
+         font-family: inherit;
+         font-size: inherit;
          font-weight: inherit;
-         line-height: inherit;
+         line-height: 1.1;
          color: inherit;
          background: var(--color-interactive);
          vertical-align: top;
          border-radius: 1rem;
          border: solid 0.1rem var(--color-gray-2);
-         padding: 1.75rem 2rem;
+         padding: 1.65rem 2rem;
          display: inline-block;
          width: 100%;
          .transition(~'background-color 0.1s linear, border-color 0.15s linear');
-
-         &:read-only {
-            cursor: default;
-         }
 
          &:disabled {
             cursor: not-allowed;
@@ -65,6 +62,7 @@ meracq-form-control {
 
          &:focus:not(:active) {
             border-color: transparent;
+            border-radius: 1rem;
          }
 
          &:hover:not(:focus) {
@@ -74,6 +72,19 @@ meracq-form-control {
          &::placeholder {
             color: var(--color-gray-2);
          }
+      }
+
+      input,
+      textarea {
+         &:read-only {
+            cursor: default;
+         }
+      }
+
+      select {
+         appearance: none;
+         -webkit-appearance: none;
+         -moz-appearance: none;
       }
    }
 

@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using WebApi.Constants;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using BusinessLayer.Constants;
 
 namespace WebApi
 {
@@ -21,6 +20,10 @@ namespace WebApi
         {
             return new NotFoundObjectResult(GetErrorAPIResponse(HttpStatusCode.NotFound, message, data));
         }
+        public static NotFoundObjectResult NotFound(Dictionary<string, List<string>> messages, object? data = null)
+        {
+            return new NotFoundObjectResult(GetErrorAPIResponse(HttpStatusCode.NotFound, messages, data));
+        }
 
         public static UnauthorizedObjectResult Unauthorized(string? message = null, object? data = null)
         {
@@ -30,6 +33,14 @@ namespace WebApi
         public static ObjectResult Forbidden(string? message = null, object? data = null)
         {
             return new ObjectResult(GetErrorAPIResponse(HttpStatusCode.Forbidden, message, data))
+            {
+                StatusCode = (int)HttpStatusCode.Forbidden
+            };
+        }
+
+        public static ObjectResult Forbidden(Dictionary<string, List<string>> messages, object? data = null)
+        {
+            return new ObjectResult(GetErrorAPIResponse(HttpStatusCode.Forbidden, messages, data))
             {
                 StatusCode = (int)HttpStatusCode.Forbidden
             };

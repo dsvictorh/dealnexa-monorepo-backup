@@ -1,27 +1,23 @@
 @let userVerified = userSession()?.emailVerified;
 
+<meracq-panel-controls>
+   <meracq-button
+      iconLeft="add"
+      size="large"
+      tooltipPosition="bottom"
+      variation="primary"
+      [disabled]="!userVerified"
+      [tooltip]="USER_NOT_VERIFIED"
+      [tooltipDisabled]="userVerified"
+      (clicked)="createOrganization()">
+      Add Organization
+   </meracq-button>
+</meracq-panel-controls>
 <meracq-panel type="slim">
-   <meracq-panel-controls>
-      <meracq-button
-         iconLeft="add"
-         size="large"
-         variation="primary"
-         [disabled]="!userVerified"
-         [tooltip]="USER_NOT_VERIFIED"
-         [tooltipDisabled]="userVerified"
-         (clicked)="createOrganization()">
-         Add Organization
-      </meracq-button>
-   </meracq-panel-controls>
-   <meracq-table [data]="organizations()">
-      <meracq-table-column
-         header="Organization Name"
-         key="name"
-         mobileHeader="Organization" />
+   <meracq-table columnIcon="domain" [data]="organizations()">
+      <meracq-table-column header="Organization Name" key="name" mobileHeader="Name" />
       <meracq-table-column [proportion]="0.1">
-         <meracq-button
-            *cellTemplate="let row = row"
-            (clicked)="goToOrganization(row)"
+         <meracq-button *cellTemplate="let row = row" (clicked)="goToOrganization(row)"
             >Select</meracq-button
          >
       </meracq-table-column>

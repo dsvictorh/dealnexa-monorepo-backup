@@ -1,5 +1,7 @@
 ﻿using DataLayer.Database;
 using DataLayer.Database.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace DataLayer.Repositories
@@ -8,6 +10,7 @@ namespace DataLayer.Repositories
     {
         private readonly MeracqMonolithDb _database;
 
+        public IRepository<AppUser> AppUser { get; }
         public IRepository<Company> Company { get; }
         public IRepository<CompanyMember> CompanyMember { get; }
         public IRepository<CompanyTeam> CompanyTeam { get; }
@@ -20,8 +23,9 @@ namespace DataLayer.Repositories
         public RepositoryContext(MeracqMonolithDb database)
         {
             this._database = database;
-            this.Company = new CompanyRepository(database);
+            this.AppUser = new AppUserRepository(database);
             this.CompanyMember = new CompanyMemberRepository(database);
+            this.Company = new CompanyRepository(database);
             this.CompanyTeam = new CompanyTeamRepository(database);
             this.Deal = new DealRepository(database);
             this.DealUser = new DealUserRepository(database);
@@ -35,9 +39,14 @@ namespace DataLayer.Repositories
             return this._database.SaveChangesAsync();
         }
 
-        public Task<IDbContextTransaction> BeginTransactionAsync() 
+        public Task<IDbContextTransaction> BeginTransactionAsync()
         {
             return this._database.Database.BeginTransactionAsync();
+        }
+
+        public EntityEntry<T> Entry<T>(T entity) where T : class
+        {
+            return this._database.Entry(entity);
         }
     }
 }

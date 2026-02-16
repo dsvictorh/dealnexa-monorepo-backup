@@ -59,6 +59,7 @@ builder.Services.AddTopicClientProducer<UserCredentials>(appName);
 builder.Services.AddTopicClientProducer<UserRegistration>(appName);
 builder.Services.AddTopicClientProducer<UserAccount>(appName);
 builder.Services.AddTopicClientProducer<UserTokens>(appName);
+builder.Services.AddTopicClientProducer<UserPassword>(appName);
 
 //CONSUMERS
 builder.Services.AddTopicClientConsumer<GatewayResponse>(TopicClient.APP_KEY, appName, false, GatewayTopics.GATEWAY_RESPOND);

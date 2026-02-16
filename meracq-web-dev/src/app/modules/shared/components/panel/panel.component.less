@@ -3,11 +3,12 @@
 :host {
    display: block;
    background: var(--color-white);
-   border-radius: 1.5rem;
    box-shadow: var(--shadow-2);
 
    .mobile({
-      padding: 3rem;
+      &:not(.spaceless) {
+         padding: 3rem;
+      }
    });
 
    &.normal {
@@ -18,14 +19,11 @@
       padding: 2rem;
    }
 
-   &.with-controls {
-      position: relative;
-      margin-top: 8rem;
+   &.curved {
+      border-radius: 1.5rem;
    }
-}
 
-.controls {
-   position: absolute;
-   left: 0;
-   bottom: calc(100% + 2rem);
+   &.semicurved {
+      border-radius: 0.4rem;
+   }
 }

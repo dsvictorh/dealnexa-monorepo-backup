@@ -6,7 +6,7 @@ export enum MessageTypes {
    Danger
 }
 
-export const messageTypeColors = {
+export const messageTypeColors: Record<MessageTypes, string> = {
    [MessageTypes.Neutral]: 'neutral',
    [MessageTypes.Info]: 'info',
    [MessageTypes.Success]: 'success',
@@ -14,7 +14,7 @@ export const messageTypeColors = {
    [MessageTypes.Danger]: 'danger'
 };
 
-export const messageTypeIcons = {
+export const messageTypeIcons: Record<MessageTypes, string> = {
    [MessageTypes.Neutral]: 'info',
    [MessageTypes.Info]: 'info',
    [MessageTypes.Success]: 'check_circle',

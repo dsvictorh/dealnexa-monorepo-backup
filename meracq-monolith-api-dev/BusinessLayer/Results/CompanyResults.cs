@@ -2,6 +2,6 @@
 {
     public class CompanyIdResult : Result
     {
-        public required long Id { get; set; }
+        public required int Id { get; set; }
     }
 }

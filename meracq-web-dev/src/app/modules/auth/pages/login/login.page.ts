@@ -15,7 +15,6 @@ import {
 import { MessageTypes } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
-import { SessionService } from '@meracq/services';
 import { State } from '@meracq/state';
 
 @Component({
@@ -39,7 +38,6 @@ export class LoginPage {
 
    private readonly sessionApi = inject(SessionApi);
    private readonly router = inject(Router);
-   private readonly sessionService = inject(SessionService);
    public constructor() {
       this._timeoutInterval = null;
       this._mfaToken = null;
@@ -82,7 +80,7 @@ export class LoginPage {
             return;
          }
 
-         this.sessionService.sessionRefreshed.next(response.data as TokenDataDto);
+         this.state.refreshSession(response.data as TokenDataDto);
          this.router.navigate(['']);
       } finally {
          this.loading.set(false);
@@ -108,19 +106,19 @@ export class LoginPage {
          const response = await firstValueFrom(this.sessionApi.completeMfa(this._mfaToken, data));
          if (!response.success) {
             this.validations.set(Validator.responseToMessages(response.messages));
-            this.mfaInfo.update((current) => ({ ...current, code: '' }));
+            this.mfaInfo.update((prev) => ({ ...prev, code: '' }));
             return;
          }
 
-         this.sessionService.sessionRefreshed.next(response.data as TokenDataDto);
-         this.router.navigate(['']);
+         this.state.refreshSession(response.data as TokenDataDto);
+         await this.router.navigate(['']);
       } finally {
          this.loading.set(false);
       }
    }
 
    public handleMfaValueChange(value: string | number): void {
-      this.mfaInfo.update((current) => ({ ...current, code: value as string }));
+      this.mfaInfo.update((prev) => ({ ...prev, code: value as string }));
    }
 
    public async startMfa(mfaToken: string): Promise<void> {
@@ -149,7 +147,7 @@ export class LoginPage {
       this.timeoutCooldown.set(seconds);
 
       this._timeoutInterval = setInterval(() => {
-         this.timeoutCooldown.update((current) => current - 1);
+         this.timeoutCooldown.update((prev) => prev - 1);
          if (this.timeoutCooldown() <= 0) {
             this.clearResendTimer();
          }

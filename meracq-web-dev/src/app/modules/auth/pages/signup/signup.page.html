@@ -1,15 +1,13 @@
 @let messages = validations();
 @let passwordMessages =
-   messages['password']?.length > 0
-      ? messages['password']
-      : passwordStrengthMessage;
+   messages['password']?.length > 0 ? messages['password'] : passwordStrengthMessage;
 
 <section class="welcome">
    <figure class="logo"></figure>
    <h2>Welcome.</h2>
    <h3>
-      Get exclusive access to everything you need to source, evaluate and close
-      investment deals efficiently
+      Get exclusive access to everything you need to source, evaluate and close investment
+      deals efficiently
    </h3>
 </section>
 <section class="signup">

@@ -11,6 +11,9 @@ This repository stores the migration utilities and migrations registry for the M
 2. Run ```docker compose -f docker-compose.utility.yml up -d``` to set up local postgres.
 3. Connect to postgres with your client of choice and create the 'meracq_monolith' database.
 
+### Utility DB Scripts
+This folder is used for scripts to execute in the local utility database for development. Add any that are required.
+
 ## Usage
 ### Basic commands
 ```sh
@@ -56,4 +59,3 @@ npm run migrate:down <count>
 # Rollback the last migration using the production configuration to override the default one
 npm run migrate:down -- --env production
 ```
-

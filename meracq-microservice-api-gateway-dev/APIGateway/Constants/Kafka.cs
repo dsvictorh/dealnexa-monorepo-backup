@@ -21,5 +21,6 @@
         public const string USER_VERIFY = "user.verify";
         public const string USER_RESET_PASSWORD = "user.reset-password";
         public const string USER_UPDATE = "user.update";
+        public const string USER_UPDATE_PASSWORD = "user.update-password";
     }
 }

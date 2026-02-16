@@ -2,20 +2,18 @@
 
 :host {
    display: flex;
-   gap: 2rem;
+   gap: 4rem;
+   justify-content: center;
 
-   .mobile-mini({
+   .mobile({
       margin-top: 4rem;
-      display: block;
+      gap: 1rem;
+      flex-direction: column;
    });
 
-   ::ng-deep meracq-button {
-      flex-grow: 1;
-
-      .mobile-mini({
-         ::ng-deep .button {
-            margin-bottom: 1rem;
-         }
-      });
+   &.strecthed-buttons {
+      ::ng-deep meracq-button {
+         flex-grow: 1;
+      }
    }
 }

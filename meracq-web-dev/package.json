@@ -30,7 +30,7 @@
       "gen:directive": "ng generate directive --type directive --flat false",
       "gen:shared:component": "cd src/app/modules/shared/components && ng generate component --type component",
       "gen:shared:layout": "cd src/app/modules/shared/layouts && ng generate component --type layout --skip-tests",
-      "gen:shared:pipe": "cd src/app/modules/shared/pipes && ng generate pipe --type pipe --flat false",
+      "gen:shared:pipe": "cd src/app/modules/shared/pipes && ng generate pipe --flat false",
       "gen:shared:directive": "cd src/app/modules/shared/directives && ng generate directive --type directive --flat false"
    },
    "dependencies": {

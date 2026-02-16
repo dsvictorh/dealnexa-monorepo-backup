@@ -1,0 +1,47 @@
+<meracq-form-control [config]="this">
+   <input
+      autocomplete="off"
+      defer="input"
+      [attr.aria-label]="ariaLabel()"
+      [attr.data-global-click]="globalClickId"
+      [attr.id]="id()"
+      [attr.name]="name()"
+      [attr.placeholder]="placeholder()"
+      [attr.tabindex]="tabIndex()"
+      [disabled]="disabled()"
+      [readOnly]="readOnly() || searching()"
+      [required]="required()"
+      [value]="search() || labelValue()"
+      (blur)="handleBlur($event)"
+      (click)="handleAccessibleClick($event)"
+      (execute)="handleSearch()"
+      (focus)="handleFocus($event)"
+      (input)="handleInput($event)"
+      (keydown)="handleKeydown($event)"
+      (keydown.arrowdown)="increase($event)"
+      (keydown.arrowleft)="decrease($event)"
+      (keydown.arrowright)="increase($event)"
+      (keydown.arrowup)="decrease($event)"
+      (keydown.enter)="handleEnter($event)"
+      (keydown.escape)="setOptions()"
+      (keydown.tab)="setOptions()"
+      (keyup)="handleKeyup($event)" />
+   @if (options().length != 0) {
+      <meracq-panel class="options" type="spaceless" variation="semicurved">
+         <ul #items>
+            @for (option of options(); track $index) {
+               <!-- 
+                  eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
+                  @angular-eslint/template/interactive-supports-focus 
+                  -- accessibility handled through select element focus interaction 
+               -->
+               <li
+                  [class.active]="selectedIndex() == $index"
+                  (click)="selectOption(option)">
+                  {{ getProperty(option, labelKey()) }}
+               </li>
+            }
+         </ul>
+      </meracq-panel>
+   }
+</meracq-form-control>

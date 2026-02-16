@@ -15,18 +15,21 @@ namespace ApiGateway.Handlers
         private readonly IClientProducer<Event<UserIdentifier>> _userIdentifierProducer;
         private readonly IClientProducer<Event<UserRegistration>> _userRegistrationProducer;
         private readonly IClientProducer<Event<UserAccount>> _userAccountProducer;
+        private readonly IClientProducer<Event<UserPassword>> _userPasswordProducer;
         private readonly IResponseManager _responseManager;
 
         public UserHandler(
             IClientProducer<Event<UserIdentifier>> userIdentifierProducer,
             IClientProducer<Event<UserRegistration>> userRegistrationProducer,
             IClientProducer<Event<UserAccount>> userAccountProducer,
+            IClientProducer<Event<UserPassword>> userPasswordProducer,
             IResponseManager responseManager
         )
         {
             this._userIdentifierProducer = userIdentifierProducer;
             this._userRegistrationProducer = userRegistrationProducer;
             this._userAccountProducer = userAccountProducer;
+            this._userPasswordProducer = userPasswordProducer;
             this._responseManager = responseManager;
         }
 
@@ -64,6 +67,26 @@ namespace ApiGateway.Handlers
             await this._userAccountProducer.PostEventAsync(UserTopics.USER_UPDATE, e, cancellationToken: cancellationToken);
 
             var gatewayResponse = await this._responseManager.GetResponse(e.CorrelationId, nameof(this.HandleUpdateUser));
+            gatewayResponse.Adapt(response);
+
+            return HttpResponses.Response(response);
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleUpdateUserPassword(ApiResponse response, UserAuthorizationClaims claims, UserPasswordDto data, CancellationToken cancellationToken)
+        {
+            var payload = claims.Adapt<UserPassword>();
+            data.Adapt(payload);
+
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
+            this._responseManager.WaitForResponse(
+                e.CorrelationId,
+                TimeSpan.FromSeconds(10),
+                cancellationToken
+            );
+
+            await this._userPasswordProducer.PostEventAsync(UserTopics.USER_UPDATE_PASSWORD, e, cancellationToken: cancellationToken);
+
+            var gatewayResponse = await this._responseManager.GetResponse(e.CorrelationId, nameof(this.HandleUpdateUserPassword));
             gatewayResponse.Adapt(response);
 
             return HttpResponses.Response(response);

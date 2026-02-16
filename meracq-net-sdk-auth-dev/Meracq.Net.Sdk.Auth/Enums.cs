@@ -9,7 +9,7 @@
         /// <summary>
         /// Allows access only to the organization owner.
         /// </summary>
-        OwnerOnly,
+        None,
 
         /// <summary>
         /// Allows access to organization administrators.
@@ -32,7 +32,7 @@
         /// Allows access only to organization administrators and owner.
         /// No access to company members
         /// </summary>
-        AdminOnly,
+        None,
 
         /// <summary>
         /// Allows read and write access to company resources.
@@ -49,7 +49,7 @@
     /// Defines permissions used to evaluate authorization requirements
     /// within a deal context.
     /// </summary>
-    public enum DealPermissions
+    public enum DealPermissions : long
     {
         None,
         OverviewView,

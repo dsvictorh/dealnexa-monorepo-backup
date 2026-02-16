@@ -14,10 +14,10 @@ namespace WebApi.Controllers
         private readonly IOrganizationHandler _organizationHandler;
 
         public OrganizationController(
-           IOrganizationHandler userHandler
+           IOrganizationHandler organizationHandler
         )
         {
-            this._organizationHandler = userHandler;
+            this._organizationHandler = organizationHandler;
         }
 
         [HttpGet]
@@ -33,10 +33,10 @@ namespace WebApi.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<ActionResult<ApiResponse>> InsertOrganization(InsertUpdateOrganizationDTO data)
+        public async Task<ActionResult<ApiResponse>> InsertOrganization(InsertOrganizationDto data)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationValidator.ValidateOrganizationInfo(data, response.Messages);
+            response.Success = OrganizationValidator.ValidateInsertOrganization(data, response.Messages);
             
             if (!response.Success)
             {
@@ -49,19 +49,19 @@ namespace WebApi.Controllers
         }
 
         [HttpPut]
-        [Route("{organizationId:long}")]
+        [Route("{organizationId:int}")]
         [AuthorizeOrganization(OrganizationRoles.Admin)]
-        public async Task<ActionResult<ApiResponse>> UpdateOrganization(long organizationId, InsertUpdateOrganizationDTO data)
+        public async Task<ActionResult<ApiResponse>> UpdateOrganization(int organizationId, UpdateOrganizationInfoDto data)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationValidator.ValidateOrganizationInfo(data, response.Messages);
+            response.Success = OrganizationValidator.ValidateUpdateOrganizationInfo(data, response.Messages);
             
             if (!response.Success)
             {
                 return response;
             }
 
-            return await this._organizationHandler.HandleUpdateOrganizationInfo(response, organizationId, data);
+            return await this._organizationHandler.HandleUpdateOrganizationInfo(response, data, organizationId);
         }
     }
 }

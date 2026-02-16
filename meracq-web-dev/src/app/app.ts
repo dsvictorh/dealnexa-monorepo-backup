@@ -7,7 +7,7 @@ import { filter } from 'rxjs';
 import { State } from './app.state';
 import { LocalStorage } from './common/constants';
 import { IMessage } from './common/interfaces';
-import { Organization, Session } from './models';
+import { Session, UserOrganization } from './models';
 
 import './common/extensions';
 
@@ -41,7 +41,7 @@ export class App {
 
       const organization = localStorage.getItem(LocalStorage.ORGANIZATION);
       if (organization != null) {
-         this.state.activeOrganization.value = new Organization(JSON.parse(organization));
+         this.state.activeOrganization.value = new UserOrganization(JSON.parse(organization));
       }
 
       const siteTitle = this.state.siteTitle.signal();
@@ -89,9 +89,9 @@ export class App {
       const data: Data = {};
 
       let route = this.route.snapshot;
-      while (route?.firstChild) {
-         route = route.firstChild;
+      while (route) {
          Object.assign(data, route.data);
+         route = route.firstChild;
       }
 
       return data;

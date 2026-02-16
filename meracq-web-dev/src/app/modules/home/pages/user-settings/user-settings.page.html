@@ -1,0 +1,62 @@
+@let profileMessages = profileValidations();
+@let passwordMessages = passwordValidations();
+
+<meracq-panel-grid [columns]="1">
+   <meracq-panel>
+      <meracq-form (formSubmit)="handleProfileSubmit()">
+         <h2>My Profile</h2>
+         <meracq-textbox
+            id="fullName"
+            label="Full Name"
+            name="fullName"
+            type="text"
+            [messages]="profileMessages['fullName']"
+            [(value)]="fullName"
+            (input)="cleanProfileValidation('fullName')" />
+         <meracq-textbox
+            id="email"
+            label="Email"
+            name="email"
+            type="email"
+            [messages]="profileMessages['email']"
+            [(value)]="email"
+            (input)="cleanProfileValidation('email')" />
+         <meracq-button
+            class="save-profile"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="profileLoading()">
+            Save Changes
+         </meracq-button>
+      </meracq-form>
+   </meracq-panel>
+
+   <meracq-panel>
+      <meracq-form (formSubmit)="handlePasswordSubmit()">
+         <h2>Change Password</h2>
+         <meracq-password
+            id="password"
+            label="New Password"
+            name="password"
+            [passwordMessages]="passwordMessages['password']"
+            [(password)]="password"
+            (passwordInput)="cleanPasswordValidation('password')" />
+         <meracq-password
+            id="confirmPassword"
+            label="Confirm New Password"
+            name="confirmPassword"
+            [passwordMessages]="passwordMessages['confirmPassword']"
+            [(password)]="confirmPassword"
+            (passwordInput)="cleanPasswordValidation('confirmPassword')" />
+         <meracq-button
+            class="change-password"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="passwordLoading()">
+            Change Password
+         </meracq-button>
+      </meracq-form>
+   </meracq-panel>
+</meracq-panel-grid>

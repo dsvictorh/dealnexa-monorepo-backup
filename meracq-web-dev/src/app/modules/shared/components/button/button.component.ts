@@ -15,13 +15,14 @@ export class ButtonComponent {
    public readonly link = input<string>(null);
    public readonly size = input<'medium' | 'large' | 'small'>('medium');
    public readonly variation = input<'flat' | 'primary' | 'secondary' | 'tertiary' | 'inverted'>('flat');
+   public readonly color = input<'default' | 'danger'>('default');
    public readonly iconLeft = input<string>('');
    public readonly fullWidth = input<boolean>(false);
    public readonly loading = input<boolean>(false);
    public readonly disabled = input<boolean>(false);
    public readonly clicked = output<AccessibleClickEvent>();
 
-   public readonly classes = computed(() => [this.size(), this.variation()]);
+   public readonly classes = computed(() => [this.size(), this.variation(), this.color()]);
 
    private readonly router = inject(Router);
 

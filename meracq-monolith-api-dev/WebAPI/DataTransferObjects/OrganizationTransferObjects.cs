@@ -2,22 +2,24 @@
 
 namespace WebApi.DataTransferObjects
 {
-    public class GetOrganizationDTO
+    public class GetUserOrganizationDto
     {
-        public long Id { get; set; }
+        public int Id { get; set; }
         public string Name { get; set; } = null!;
         public string Url { get; set; } = null!;
-        public string AuthId { get; set; } = null!;
-        public int ActiveSeats { get; set; }
-        public int InactiveSeats { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public required OrganizationRoles OrganizationRole { get; set; }
+        public int AppUserId { get; set; }
+        public OrganizationRoles OrganizationRole { get; set; }
     }
 
-    public class InsertUpdateOrganizationDTO
+    public class InsertOrganizationDto
     {
         public string? Name { get; set; }
         public string? Url { get; set; }
-        public string? InternalUsername { get; set; }
+    }
+
+    public class UpdateOrganizationInfoDto
+    {
+        public string? Name { get; set; }
+        public string? Url { get; set; }
     }
 }

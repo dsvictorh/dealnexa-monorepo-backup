@@ -6,20 +6,20 @@ indent_size = 3
 indent_style = space
 indent_size = 4
 
+
+# IDE0305: Collection initialization can be simplified
+dotnet_diagnostic.IDE0305.severity = none
 # IDE0290: Use primary constructor
 dotnet_diagnostic.IDE0290.severity = none
-
 # IDE0130: Namespace does not match folder structure
 dotnet_diagnostic.IDE0130.severity = none
-
 # IDE0028: Simplify collection initialization
 dotnet_diagnostic.IDE0028.severity = none
-
 # IDE0090: Simplify object initialization
 dotnet_diagnostic.IDE0090.severity = none
-
 # IDE1005: Delegate invocation can be simplified.
 dotnet_diagnostic.IDE1005.severity = none
-
 # CA1873: Avoid potentially expensive logging
 dotnet_diagnostic.CA1873.severity = none
+# CA1862: Use the 'StringComparison' method overloads to perform case-insensitive string comparisons
+dotnet_diagnostic.CA1862.severity = none

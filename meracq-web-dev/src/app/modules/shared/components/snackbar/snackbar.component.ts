@@ -54,18 +54,16 @@ export class SnackbarComponent {
          this.timeouts[id] = timeout;
       }
 
-      this.activeMessages.update((current) => [{ id, message, closing: false }, ...current]);
+      this.activeMessages.update((prev) => [{ id, message, closing: false }, ...prev]);
    }
 
    public close(id: string): void {
-      this.activeMessages.update((current) =>
-         current.map((item) => (item.id == id ? { ...item, closing: true } : item))
-      );
+      this.activeMessages.update((prev) => prev.map((item) => (item.id == id ? { ...item, closing: true } : item)));
       clearTimeout(this.timeouts[id]);
       delete this.timeouts[id];
 
       setTimeout(() => {
-         this.activeMessages.update((current) => current.filter((item) => item.id != id));
+         this.activeMessages.update((prev) => prev.filter((item) => item.id != id));
       }, 300);
    }
 

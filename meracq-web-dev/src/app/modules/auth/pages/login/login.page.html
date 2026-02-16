@@ -33,9 +33,7 @@
          [loading]="loading()">
          Log in
       </meracq-button>
-      <p class="sign-up">
-         Don't have an account? <a routerLink="/signup">Sign up</a>
-      </p>
+      <p class="sign-up">Don't have an account? <a routerLink="/signup">Sign up</a></p>
    </meracq-content>
 } @else {
    @let cooldownActive = timeoutCooldown() > 0;
@@ -43,8 +41,8 @@
    <meracq-content [withLogo]="true" (formSubmit)="handleMfa()">
       <h1>2-Step Verification</h1>
       <p>
-         A verification code was sent to {{ email() }}. Check your email and
-         enter de code below.
+         A verification code was sent to {{ email() }}. Check your email and enter de code
+         below.
       </p>
       @for (message of messages['oob']; track $index) {
          <p>{{ message }}</p>

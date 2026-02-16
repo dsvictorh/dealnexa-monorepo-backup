@@ -6,15 +6,21 @@
    </thead>
    <tbody>
       @if (data().length > 0) {
-         @for (row of data(); track dataKey() || $index) {
+         @for (row of data(); track getProperty(row, dataKey()) ?? $index) {
             @let rowIndex = $index;
-            <tr>
-               @for (column of columns(); track column.key()) {
+            <tr [class.with-icon]="columnIcon() != null">
+               @for (column of columns(); track $index) {
                   <td>
+                     @if ($index == 0 && columnIcon()) {
+                        @if (imageIcon()) {
+                           <!-- TODO: implement image icon -->
+                        } @else {
+                           <meracq-icon class="table-icon" [icon]="icon()" />
+                        }
+                     }
+
                      @if (column.mobileHeader()) {
-                        <span class="mobile-header">
-                           {{ column.mobileHeader() }}:
-                        </span>
+                        <span class="mobile-header"> {{ column.mobileHeader() }}: </span>
                      }
 
                      @if (column.cellHost()) {
@@ -30,7 +36,9 @@
                               }
                            " />
                      } @else {
-                        <span>{{ row[column.key()] }}</span>
+                        <span>{{
+                           column.key() ? getProperty(row, column.key()) : ''
+                        }}</span>
                      }
                   </td>
                }

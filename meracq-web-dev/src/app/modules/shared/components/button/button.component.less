@@ -16,8 +16,20 @@
       border: solid transparent 0.1rem;
       border-radius: 1rem;
 
+      .mobile({
+         width: 100%;
+      });
+
       &.large {
-         padding: 1.5rem 2.8rem;
+         padding: 1.3rem 2.8rem;
+      }
+
+      &.medium,
+      &.small {
+         i::after {
+            width: 1.3rem;
+            height: 1.3rem;
+         }
       }
 
       &.medium {
@@ -68,8 +80,7 @@
       }
    }
 
-   &:not(:disabled),
-   &:not(.disabled) {
+   &:not(:disabled):not(.disabled) {
       &.primary {
          color: var(--color-white);
          background: var(--color-black);
@@ -78,6 +89,11 @@
          &:hover {
             background: var(--color-secondary);
             border-color: var(--color-secondary);
+
+            &.danger {
+               background: var(--color-red-2);
+               border-color: var(--color-red-2);
+            }
          }
 
          &:focus {
@@ -86,10 +102,20 @@
             box-shadow: var(--shadow-focus-2);
          }
 
+         &.danger {
+            background: var(--color-red-1);
+            color: var(--color-white);
+         }
+
          &:active,
          &.loading {
             background: var(--color-primary);
             border-color: var(--color-primary);
+
+            &.danger {
+               background: var(--color-red-3);
+               border-color: var(--color-red-3);
+            }
          }
 
          i {
@@ -105,12 +131,26 @@
          &:hover,
          &:focus {
             background: var(--color-tertiary);
+
+            &.danger {
+               background: var(--color-red-2);
+            }
+         }
+
+         &.danger {
+            background: var(--color-red-1);
+            color: var(--color-white);
          }
 
          &:active,
          &.loading {
             border-color: var(--color-tertiary);
             background: var(--color-tertiary);
+
+            &.danger {
+               background: var(--color-red-3);
+               border-color: var(--color-red-3);
+            }
          }
       }
 
@@ -121,14 +161,28 @@
             background: var(--color-tertiary);
          }
 
+         &.danger {
+            background: var(--color-red-1);
+            color: var(--color-white);
+         }
+
          &:active,
          &.loading {
             background: var(--color-quaternary);
+
+            &.danger {
+               background: var(--color-red-3);
+               border-color: var(--color-red-3);
+            }
          }
       }
 
       &.inverted {
          border-color: var(--color-white);
+
+         &.danger {
+            border-color: var(--color-red-3);
+         }
 
          &:hover {
             background: rgba(255, 255, 255, 0.1);
@@ -141,18 +195,14 @@
          }
       }
 
-      &:not(.flat).medium,
-      &:not(.flat).small {
-         i::after {
-            width: 1.3rem;
-            height: 1.3rem;
-         }
-      }
-
       &.flat {
          text-align: left;
          text-decoration: underline;
          margin-bottom: 0;
+
+         &.danger {
+            color: var(--color-red-3);
+         }
 
          &:not(:disabled) {
             &:hover,

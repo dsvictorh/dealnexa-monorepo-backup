@@ -5,13 +5,13 @@ namespace DataLayer.Database.Entities;
 
 public partial class Organization
 {
-    public long Id { get; set; }
+    public int Id { get; set; }
 
     public string Name { get; set; } = null!;
 
     public string Url { get; set; } = null!;
 
-    public string AuthId { get; set; } = null!;
+    public int AppUserId { get; set; }
 
     public int ActiveSeats { get; set; }
 
@@ -20,6 +20,8 @@ public partial class Organization
     public DateTime? CreatedAt { get; set; }
 
     public bool? IsDeleted { get; set; }
+
+    public virtual AppUser AppUser { get; set; } = null!;
 
     public virtual ICollection<Company> Company { get; set; } = new List<Company>();
 

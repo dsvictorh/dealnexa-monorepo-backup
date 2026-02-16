@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+
+import { MessageTypes } from '@meracq/common/enums';
 
 import { FormUnlabeledControlBase } from '../form-control.base';
 
@@ -10,8 +12,7 @@ import { FormUnlabeledControlBase } from '../form-control.base';
    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CheckboxComponent extends FormUnlabeledControlBase<boolean> {
-   public readonly error = input<boolean>(false);
-
+   public readonly error = computed(() => this.messages()?.some((message) => message.type == MessageTypes.Danger));
    public readonly checkboxTabIndex = computed(() => {
       if (this.disabled()) {
          return null;

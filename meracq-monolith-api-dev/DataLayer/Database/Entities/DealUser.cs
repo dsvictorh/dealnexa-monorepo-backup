@@ -7,15 +7,11 @@ public partial class DealUser
 {
     public long Id { get; set; }
 
-    public string InternalUsername { get; set; } = null!;
-
-    public string AuthId { get; set; } = null!;
-
-    public string AuthName { get; set; } = null!;
-
-    public string AuthEmail { get; set; } = null!;
+    public int AppUserId { get; set; }
 
     public long DealId { get; set; }
+
+    public virtual AppUser AppUser { get; set; } = null!;
 
     public virtual Deal Deal { get; set; } = null!;
 

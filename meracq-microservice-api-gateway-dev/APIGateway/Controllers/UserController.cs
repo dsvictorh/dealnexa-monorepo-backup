@@ -52,8 +52,26 @@ namespace ApiGateway.Controllers
             return await this._handler.HandleUpdateUser(response, claims, data, cancellationToken);
         }
 
+        [HttpPatch]
+        [Route("password")]
+        [Authorize]
+        public async Task<ActionResult<ApiResponse>> UpdateUserPassword(UserPasswordDto data, CancellationToken cancellationToken)
+        {
+            var response = new ApiResponse();
+            response.Success = UserUpdatePasswordValidator.ValidateUserPassword(data, response.Messages);
+
+            if (!response.Success)
+            {
+                return response;
+            }
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._handler.HandleUpdateUserPassword(response, claims, data, cancellationToken);
+        }
+
         [HttpPost]
-        [Route("verify")]
+        [Route("verification")]
         [Authorize(true)]
         public async Task<ActionResult<ApiResponse>> VerifyUser(CancellationToken cancellationToken)
         {
@@ -64,7 +82,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
-        [Route("reset-password")]
+        [Route("reset")]
         public async Task<ActionResult<ApiResponse>> ResetUserPassword(UserIdentifierDto data, CancellationToken cancellationToken)
         {
             var response = new ApiResponse();

@@ -8,7 +8,7 @@ namespace BusinessLayer.Maps
     {
         public void Register(TypeAdapterConfig config)
         {
-            config.NewConfig<UserOrganizationModel, OrganizationResult>()
+            config.NewConfig<UserOrganizationModel, UserOrganizationResult>()
                   .Map(dest => dest,
                        src => src.Organization)
                   .Map(dest => dest.OrganizationRole,

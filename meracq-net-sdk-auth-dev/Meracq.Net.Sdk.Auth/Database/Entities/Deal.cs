@@ -9,9 +9,9 @@ public partial class Deal
 
     public string Name { get; set; } = null!;
 
-    public long OrganizationMemberId { get; set; }
+    public int OrganizationMemberId { get; set; }
 
-    public long CompanyId { get; set; }
+    public int CompanyId { get; set; }
 
     public bool? IsDeleted { get; set; }
 

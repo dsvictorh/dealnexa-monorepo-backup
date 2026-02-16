@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using System.Net;
 using WebApi.Configurations;
-using WebApi.Constants;
+using BusinessLayer.Constants;
 
 using ClaimsAuthorization = WebApi.Constants.Authorization;
 

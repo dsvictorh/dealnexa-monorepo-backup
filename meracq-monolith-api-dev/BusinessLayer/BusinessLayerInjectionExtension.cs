@@ -10,7 +10,9 @@ namespace BusinessLayer
         public static IServiceCollection AddBusinessLayer(this IServiceCollection services)
         {
             //SERVICES
+            services.AddScoped<IAppUserService, AppUserService>();
             services.AddScoped<ICompanyService, CompanyService>();
+            services.AddScoped<IOrganizationMemberService, OrganizationMemberService>();
             services.AddScoped<IOrganizationService, OrganizationService>();
 
             //DATA LAYER

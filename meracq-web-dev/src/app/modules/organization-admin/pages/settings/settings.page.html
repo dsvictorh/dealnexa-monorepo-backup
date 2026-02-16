@@ -1,0 +1,30 @@
+@let messages = organizationValidations();
+
+<meracq-panel>
+   <h2>Organization information</h2>
+   <meracq-textbox
+      label="Organization Name"
+      type="text"
+      [id]="organizationName()"
+      [messages]="messages['name']"
+      [name]="organizationName()"
+      [(value)]="organizationName" />
+
+   <meracq-textbox
+      label="Organization URL"
+      type="url"
+      [id]="organizationUrl()"
+      [messages]="messages['url']"
+      [name]="organizationUrl()"
+      [(value)]="organizationUrl" />
+
+   <meracq-button
+      size="large"
+      type="submit"
+      variation="primary"
+      [fullWidth]="true"
+      [loading]="loading()"
+      (clicked)="saveOrganization()">
+      Save Changes
+   </meracq-button>
+</meracq-panel>

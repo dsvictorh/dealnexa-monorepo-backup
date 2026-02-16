@@ -16,6 +16,8 @@ public partial class MeracqMonolithDb : DbContext
     {
     }
 
+    public virtual DbSet<AppUser> AppUser { get; set; }
+
     public virtual DbSet<Company> Company { get; set; }
 
     public virtual DbSet<CompanyMember> CompanyMember { get; set; }
@@ -51,9 +53,32 @@ public partial class MeracqMonolithDb : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder
-            .HasPostgresExtension("fuzzystrmatch")
-            .HasPostgresExtension("postgis");
+        modelBuilder.Entity<AppUser>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_app_user");
+
+            entity.ToTable("app_user");
+
+            entity.HasIndex(e => e.AuthEmail, "ux_app_user_auth_email").IsUnique();
+
+            entity.HasIndex(e => e.AuthId, "ux_app_user_auth_id").IsUnique();
+
+            entity.HasIndex(e => e.Username, "ux_app_user_username").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.AuthEmail)
+                .HasMaxLength(254)
+                .HasColumnName("auth_email");
+            entity.Property(e => e.AuthId)
+                .HasMaxLength(512)
+                .HasColumnName("auth_id");
+            entity.Property(e => e.AuthName)
+                .HasMaxLength(128)
+                .HasColumnName("auth_name");
+            entity.Property(e => e.Username)
+                .HasMaxLength(50)
+                .HasColumnName("username");
+        });
 
         modelBuilder.Entity<Company>(entity =>
         {
@@ -214,24 +239,16 @@ public partial class MeracqMonolithDb : DbContext
 
             entity.ToTable("deal_user");
 
-            entity.HasIndex(e => new { e.AuthId, e.DealId }, "ux_deal_user_auth_id_deal_id").IsUnique();
-
-            entity.HasIndex(e => new { e.InternalUsername, e.DealId }, "ux_deal_user_internal_username_deal_id").IsUnique();
+            entity.HasIndex(e => new { e.AppUserId, e.DealId }, "ux_deal_user_app_user_id_id_deal_id").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.AuthEmail)
-                .HasMaxLength(254)
-                .HasColumnName("auth_email");
-            entity.Property(e => e.AuthId)
-                .HasMaxLength(512)
-                .HasColumnName("auth_id");
-            entity.Property(e => e.AuthName)
-                .HasMaxLength(128)
-                .HasColumnName("auth_name");
+            entity.Property(e => e.AppUserId).HasColumnName("app_user_id");
             entity.Property(e => e.DealId).HasColumnName("deal_id");
-            entity.Property(e => e.InternalUsername)
-                .HasMaxLength(50)
-                .HasColumnName("internal_username");
+
+            entity.HasOne(d => d.AppUser).WithMany(p => p.DealUser)
+                .HasForeignKey(d => d.AppUserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_deal_user_app_user");
 
             entity.HasOne(d => d.Deal).WithMany(p => p.DealUser)
                 .HasForeignKey(d => d.DealId)
@@ -289,9 +306,7 @@ public partial class MeracqMonolithDb : DbContext
             entity.Property(e => e.ActiveSeats)
                 .HasDefaultValue(1)
                 .HasColumnName("active_seats");
-            entity.Property(e => e.AuthId)
-                .HasMaxLength(512)
-                .HasColumnName("auth_id");
+            entity.Property(e => e.AppUserId).HasColumnName("app_user_id");
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnName("created_at");
@@ -305,6 +320,11 @@ public partial class MeracqMonolithDb : DbContext
             entity.Property(e => e.Url)
                 .HasMaxLength(50)
                 .HasColumnName("url");
+
+            entity.HasOne(d => d.AppUser).WithMany(p => p.Organization)
+                .HasForeignKey(d => d.AppUserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_organization_app_user");
         });
 
         modelBuilder.Entity<OrganizationMember>(entity =>
@@ -313,28 +333,18 @@ public partial class MeracqMonolithDb : DbContext
 
             entity.ToTable("organization_member");
 
-            entity.HasIndex(e => new { e.AuthId, e.OrganizationId }, "ux_organization_member_auth_id_organization_id").IsUnique();
-
-            entity.HasIndex(e => new { e.InternalUsername, e.OrganizationId }, "ux_organization_member_internal_username_organization_id").IsUnique();
+            entity.HasIndex(e => new { e.AppUserId, e.OrganizationId }, "ux_organization_member_app_user_id_organization_id").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.AuthEmail)
-                .HasMaxLength(254)
-                .HasColumnName("auth_email");
-            entity.Property(e => e.AuthId)
-                .HasMaxLength(512)
-                .HasColumnName("auth_id");
-            entity.Property(e => e.AuthName)
-                .HasMaxLength(128)
-                .HasColumnName("auth_name");
-            entity.Property(e => e.InternalUsername)
-                .HasMaxLength(50)
-                .HasColumnName("internal_username");
-            entity.Property(e => e.IsSuspended)
-                .HasDefaultValue(false)
-                .HasColumnName("is_suspended");
+            entity.Property(e => e.AppUserId).HasColumnName("app_user_id");
+            entity.Property(e => e.IsSuspended).HasColumnName("is_suspended");
             entity.Property(e => e.OrganizationId).HasColumnName("organization_id");
             entity.Property(e => e.OrganizationRoleId).HasColumnName("organization_role_id");
+
+            entity.HasOne(d => d.AppUser).WithMany(p => p.OrganizationMember)
+                .HasForeignKey(d => d.AppUserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_organization_member_app_user");
 
             entity.HasOne(d => d.Organization).WithMany(p => p.OrganizationMember)
                 .HasForeignKey(d => d.OrganizationId)
@@ -349,7 +359,7 @@ public partial class MeracqMonolithDb : DbContext
 
         modelBuilder.Entity<OrganizationRole>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("pk_organization_member_access");
+            entity.HasKey(e => e.Id).HasName("pk_organization_role");
 
             entity.ToTable("organization_role");
 

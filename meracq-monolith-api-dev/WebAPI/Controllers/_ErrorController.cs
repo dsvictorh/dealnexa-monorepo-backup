@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using WebApi.Constants;
+using BusinessLayer.Constants;
 
 namespace WebApi.Controllers
 {

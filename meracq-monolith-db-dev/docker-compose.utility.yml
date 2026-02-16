@@ -8,6 +8,7 @@ services:
       - 5432:5432
     volumes:
       - ${VOLUME_FOLDER}:/var/lib/postgresql/data
+      - ./utility-db-scripts:/docker-entrypoint-initdb.d
     environment:
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_USER=postgres

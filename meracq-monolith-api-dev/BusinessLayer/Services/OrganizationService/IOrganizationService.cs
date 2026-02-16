@@ -5,8 +5,8 @@ namespace BusinessLayer.Services
 {
     public interface IOrganizationService
     {
-        Task<ServiceResponse<OrganizationResult>> InsertOrganization(InsertOrganization command);
-        Task<ServiceResponse<OrganizationResult>> UpdateOrganization(UpdateOrganizationInfo command);
-        Task<ServiceResponse<ListResult<OrganizationResult>>> ListUserOrganizations(ListUserOrganizations command);
+        Task<ServiceResponse<ListResult<UserOrganizationResult>>> ListUserOrganizations(ListUserOrganizations command);
+        Task<ServiceResponse<UserOrganizationResult>> InsertOrganization(InsertOrganization command);
+        Task<ServiceResponse<UserOrganizationResult>> UpdateOrganization(UpdateOrganizationInfo command);
     }
 }

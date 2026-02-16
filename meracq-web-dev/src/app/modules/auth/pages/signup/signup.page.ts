@@ -8,7 +8,7 @@ import { TokenDataDto, UserRegistrationDtoValidator } from '@meracq/common/dtos'
 import { MessageTypes } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
-import { SessionService } from '@meracq/services';
+import { State } from '@meracq/state';
 
 @Component({
    selector: 'meracq-signup',
@@ -30,7 +30,7 @@ export class SignupPage {
 
    private readonly userApi = inject(UserApi);
    private readonly router = inject(Router);
-   private readonly sessionService = inject(SessionService);
+   private readonly state = inject(State);
    public constructor() {
       this.passwordStrengthMessage = [
          {
@@ -83,7 +83,7 @@ export class SignupPage {
             return;
          }
 
-         this.sessionService.sessionRefreshed.next(response.data as TokenDataDto);
+         this.state.refreshSession(response.data as TokenDataDto);
          this.router.navigate(['']);
       } finally {
          this.loading.set(false);

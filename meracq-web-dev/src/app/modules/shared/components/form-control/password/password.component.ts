@@ -22,11 +22,10 @@ export class PasswordComponent {
    public readonly passwordInput = output<InputEvent>();
    public readonly confirmInput = output<InputEvent>();
 
+   public readonly passwordVisible = signal(false);
    public readonly confirmId = computed(() => `confirm-${this.id()}`);
    public readonly confirmName = computed(() => `confirm-${this.name()}`);
    public readonly confirmLabel = computed(() => `Confirm ${this.label()}`);
-
-   public readonly passwordVisible = signal(false);
 
    public readonly passwordVisibleTypes: Record<string, { type: 'text' | 'password'; icon: string; text: string }>;
 

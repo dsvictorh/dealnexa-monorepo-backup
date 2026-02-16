@@ -34,5 +34,9 @@
    },
    "userTokens": {
       "refreshToken": "string"
+   },
+   "userPassword": {
+      "userId": "string",
+      "password": "string"
    }
 }

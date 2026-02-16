@@ -14,10 +14,13 @@ export class UserValidations {
    };
 }
 
+export class AppUserValidations {
+   public static readonly INTERNAL_USERNAME_MAX_LENGTH = 50;
+   public static readonly INTERNAL_USERNAME_POLICY = /^([a-z0-9]+\.)*[a-z0-9]+$/;
+}
+
 export class OrganizationValidations {
    public static readonly NAME_MAX_LENGTH = 50;
    public static readonly URL_MAX_LENGTH = 50;
-   public static readonly INTERNAL_USERNAME_MAX_LENGTH = 50;
    public static readonly URL_POLICY = /^([a-z0-9]+-)*[a-z0-9]+$/;
-   public static readonly INTERNAL_USERNAME_POLICY = /^([a-z0-9]+\.)*[a-z0-9]+$/;
 }

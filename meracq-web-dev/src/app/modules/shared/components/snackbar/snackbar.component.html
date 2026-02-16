@@ -3,9 +3,7 @@
       <li
          [attr.class]="messageTypeColors[item.message.type]"
          [class.close]="item.closing">
-         <meracq-icon
-            class="icon"
-            [icon]="messageTypeIcons[item.message.type]" />
+         <meracq-icon class="icon" [icon]="messageTypeIcons[item.message.type]" />
          <span>{{ item.message.text }}</span>
          @if (item.message.action) {
             <meracq-button

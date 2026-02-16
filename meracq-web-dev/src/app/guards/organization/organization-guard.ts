@@ -1,9 +1,10 @@
 import { inject } from '@angular/core';
-import { CanActivateChildFn, Router } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 
+import { MessageTypes } from '@meracq/common/enums';
 import { State } from '@meracq/state';
 
-export const organizationGuard: CanActivateChildFn = (childRoute) => {
+export const organizationGuard: CanActivateFn = (childRoute) => {
    const router = inject(Router);
    const state = inject(State);
 
@@ -17,14 +18,23 @@ export const organizationGuard: CanActivateChildFn = (childRoute) => {
 
    if (url == null) {
       console.error('Organization guard cannot be used in routes without the "url" route param');
-      return router.createUrlTree(['not-found']);
+      state.siteMessage.value = {
+         type: MessageTypes.Danger,
+         text: 'An unknown error has occurred while navigating'
+      };
+      return false;
    }
 
    const organizations = state.userOrganizations.value;
    const organization = organizations.find((item) => item.url == url);
 
    if (organization == null) {
-      return router.createUrlTree(['not-found']);
+      state.siteMessage.value = {
+         type: MessageTypes.Warning,
+         text: "Organization doesn't exist or its url recently changed. Reloading organizations..."
+      };
+      state.changeActiveOrganization(null);
+      return router.createUrlTree(['']);
    }
 
    state.activeOrganization.value = organization;

@@ -12,7 +12,7 @@ namespace ApiGateway.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Email
-                var (emailKey, emailLabel) = Validation.Set(nameof(dto.Email));
+                var (emailKey, emailLabel) = ValidationField.Set(nameof(dto.Email));
                 _ = Check(
                         emailKey,
                         dto,

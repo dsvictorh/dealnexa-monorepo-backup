@@ -1,4 +1,5 @@
 ﻿using BusinessLayer.Commands;
+using BusinessLayer.Constants;
 using BusinessLayer.Extensions;
 using BusinessLayer.Models;
 using BusinessLayer.Results;
@@ -8,6 +9,7 @@ using DataLayer.Repositories;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 namespace BusinessLayer.Services
 {
@@ -20,16 +22,16 @@ namespace BusinessLayer.Services
             this._context = context;
         }
 
-        public async Task<ServiceResponse<ListResult<OrganizationResult>>> ListUserOrganizations(ListUserOrganizations command)
+        public async Task<ServiceResponse<ListResult<UserOrganizationResult>>> ListUserOrganizations(ListUserOrganizations command)
         {
-            var response = new ServiceResponse<ListResult<OrganizationResult>>();
+            var response = new ServiceResponse<ListResult<UserOrganizationResult>>();
 
             var organizationUsersUnion = await this._context.OrganizationMember.Query
-                .Where(om => om.AuthId == command.AuthId)
-                .Select(om => new { om.Organization, OrganizationRole = (long?)om.OrganizationRoleId })
+                .Where(om => om.AppUserId == command.AppUserId && !om.IsSuspended)
+                .Select(om => new { om.Organization, OrganizationRole = (int?)om.OrganizationRoleId })
                 .Union(this._context.DealUser.Query
-                    .Where(du => du.AuthId == command.AuthId)
-                    .Select(du => new { du.Deal.Company.Organization, OrganizationRole = (long?)null }))
+                    .Where(du => du.AppUserId == command.AppUserId)
+                    .Select(du => new { du.Deal.Company.Organization, OrganizationRole = (int?)null }))
                 .AsNoTracking()
                 .ToListAsync();
 
@@ -42,17 +44,18 @@ namespace BusinessLayer.Services
                 }.Adapt<UserOrganizationModel>())
                 .ToList();
 
-            response.Value = organizationUsers.Adapt<ListResult<OrganizationResult>>();
+            response.Value = organizationUsers.Adapt<ListResult<UserOrganizationResult>>();
             return response;
         }
 
-        public async Task<ServiceResponse<OrganizationResult>> InsertOrganization(InsertOrganization command)
+        public async Task<ServiceResponse<UserOrganizationResult>> InsertOrganization(InsertOrganization command)
         {
-            var response = new ServiceResponse<OrganizationResult>();
+            var response = new ServiceResponse<UserOrganizationResult>();
 
-            if (this._context.Organization.Query.Any(u => u.Url == command.Url))
+            var organizationUrlExists = await this._context.Organization.Query.AnyAsync(o => o.Url == command.Url);
+            if (organizationUrlExists)
             {
-                var (urlKey, urlLabel) = Validation.Set(nameof(command.Url));
+                var (urlKey, urlLabel) = ValidationField.Set(nameof(command.Url));
                 response.Messages[urlKey] = [$"{nameof(Organization).SplitPascalCase()} with {urlLabel.ToLower()} {command.Url} already exists in the system"];
                 response.Success = false;
                 return response;
@@ -75,27 +78,37 @@ namespace BusinessLayer.Services
             await transaction.CommitAsync();
 
 
-            response.Value = organization.Adapt<OrganizationResult>();
+            response.Value = organization.Adapt<UserOrganizationResult>();
             return response;
         }
 
-        public async Task<ServiceResponse<OrganizationResult>> UpdateOrganization(UpdateOrganizationInfo command)
+        public async Task<ServiceResponse<UserOrganizationResult>> UpdateOrganization(UpdateOrganizationInfo command)
         {
-            var response = new ServiceResponse<OrganizationResult>();
+            var response = new ServiceResponse<UserOrganizationResult>();
 
-            if (this._context.Organization.Query.Any(u => u.Url == command.Url && u.Id != command.Id))
+            var organizationUrlExists = await this._context.Organization.Query.AnyAsync(o => o.Url == command.Url && o.Id != command.Id);
+            if (organizationUrlExists)
             {
-                var (urlKey, urlLabel) = Validation.Set(nameof(command.Url));
+                var (urlKey, urlLabel) = ValidationField.Set(nameof(command.Url));
                 response.Messages[urlKey] = [$"{nameof(Organization).SplitPascalCase()} with {urlLabel} {command.Url} already exists in the system"];
                 response.Success = false;
                 return response;
             }
 
-            var entity = command.Adapt<Organization>();
-            this._context.Organization.Update(entity);
+            var organization = await this._context.Organization.Query.FirstOrDefaultAsync(o => o.Id == command.Id);
+            if (organization == null)
+            {
+                response.StatusCode = HttpStatusCode.NotFound;
+                response.Success = false;
+                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization does not exist"]);
+                return response;
+            }
+
+            command.Adapt(organization);
+            this._context.Organization.Update(organization);
             await this._context.SaveChangesAsync();
 
-            response.Value = entity.Adapt<OrganizationResult>();
+            response.Value = organization.Adapt<UserOrganizationResult>();
             return response;
         }
     }

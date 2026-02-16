@@ -110,12 +110,29 @@ namespace Meracq.Net.Sdk.Auth
                 var tokenHandler = new JwtSecurityTokenHandler();
                 var validationResult = await tokenHandler.ValidateTokenAsync(token, validationParameters);
                 var claimsDictionary = validationResult.Claims;
+                var authId = (string)claimsDictionary[ClaimTypes.NameIdentifier];
+                var authName = (string)claimsDictionary["name"];
+                var authEmail = (string)claimsDictionary[ClaimTypes.Email];
+                var authEmailVerified = (bool)claimsDictionary["email_verified"];
+                var appUserId = await this._accessChecks.AccessAppUser(authId, authName, authEmail);
+
+                if (!appUserId.HasValue)
+                {
+                    return (null, new UserAuthorizationError
+                    {
+                        StatusCode = HttpStatusCode.InternalServerError,
+                        UserMessage = "An error has occurred on the server",
+                        SystemData = $"Failed to set {nameof(appUserId)} in user authorization claims. Unable to create app user registry."
+                    });
+                }
+
                 var claims = new UserAuthorizationClaims
                 {
-                    AuthId = (string)claimsDictionary[ClaimTypes.NameIdentifier],
-                    AuthEmail = (string)claimsDictionary[ClaimTypes.Email],
-                    AuthName = (string)claimsDictionary["name"],
-                    AuthEmailVerified = (bool)claimsDictionary["email_verified"]
+                    AppUserId = appUserId.Value,
+                    AuthId = authId,
+                    AuthName = authName,
+                    AuthEmail = authEmail,
+                    AuthEmailVerified = authEmailVerified
                 };
 
                 //Validate verified user
@@ -140,7 +157,7 @@ namespace Meracq.Net.Sdk.Auth
                     }
 
                     //Check if user has the appropriate deal access to perform the action
-                    var (valid, organizationId, companyId) = await this._accessChecks.AccessDeal(dealId, claims.AuthId, (int)authorizeDeal.OrganizationRole, (int)authorizeDeal.CompanyRole, (int)authorizeDeal.DealPermission);
+                    var (valid, organizationId, companyId, organizationOwnerId) = await this._accessChecks.AccessDeal(dealId, claims.AppUserId, (int)authorizeDeal.OrganizationRole, (int)authorizeDeal.CompanyRole, (int)authorizeDeal.DealPermission);
                     if (!valid)
                     {
                         return (null, new UserAuthorizationError
@@ -150,6 +167,7 @@ namespace Meracq.Net.Sdk.Auth
                         });
                     }
 
+                    claims.OrganizationOwnerId = organizationOwnerId;
                     claims.OrganizationId = organizationId;
                     claims.CompanyId = companyId;
                     claims.DealId = dealId;
@@ -159,13 +177,13 @@ namespace Meracq.Net.Sdk.Auth
                 {
                     //Validate the presence and format of companyId in route parameters 
                     var routeHasCompanyId = routeValues.TryGetValue("companyId", out var companyIdValue);
-                    if (!routeHasCompanyId || !long.TryParse(companyIdValue?.ToString() ?? string.Empty, out var companyId))
+                    if (!routeHasCompanyId || !int.TryParse(companyIdValue?.ToString() ?? string.Empty, out var companyId))
                     {
                         throw new ArgumentException($"Misconfigured controller: action {controllerName}.{actionName} requires route value 'companyId' of type long in order to use {nameof(AuthorizeCompanyAttribute)}");
                     }
 
                     //Check if user has the appropriate company access to perform the action
-                    var (valid, organizationId) = await this._accessChecks.AccessCompany(companyId, claims.AuthId, (int)authorizeCompany.OrganizationRole, (int)authorizeCompany.CompanyRole);
+                    var (valid, organizationId, organizationOwnerId) = await this._accessChecks.AccessCompany(companyId, claims.AppUserId, (int)authorizeCompany.OrganizationRole, (int)authorizeCompany.CompanyRole);
                     if (!valid)
                     {
                         return (null, new UserAuthorizationError
@@ -175,6 +193,7 @@ namespace Meracq.Net.Sdk.Auth
                         });
                     }
 
+                    claims.OrganizationOwnerId = organizationOwnerId;
                     claims.OrganizationId = organizationId;
                     claims.CompanyId = companyId;
                 }
@@ -183,14 +202,14 @@ namespace Meracq.Net.Sdk.Auth
                 {
                     //Validate the presence and format of organizationId in route parameters 
                     var routeHasOrganizationId = routeValues.TryGetValue("organizationId", out var organizationIdValue);
-                    if (!routeHasOrganizationId || !long.TryParse(organizationIdValue?.ToString() ?? string.Empty, out var organizationId))
+                    if (!routeHasOrganizationId || !int.TryParse(organizationIdValue?.ToString() ?? string.Empty, out var organizationId))
                     {
                         throw new ArgumentException($"Misconfigured controller: action {controllerName}.{actionName} requires route value 'organizationId' of type long in order to use {nameof(AuthorizeOrganizationAttribute)}");
                     }
 
                     //Check if user has the appropriate organization access to perform the action
-                    var validOrganization = await this._accessChecks.AccessOrganization(organizationId, claims.AuthId, (int)authorizeOrganization.OrganizationRole);
-                    if (validOrganization)
+                    var (valid, organizationOwnerId) = await this._accessChecks.AccessOrganization(organizationId, claims.AppUserId, (int)authorizeOrganization.OrganizationRole);
+                    if (!valid)
                     {
                         return (null, new UserAuthorizationError
                         {
@@ -199,6 +218,7 @@ namespace Meracq.Net.Sdk.Auth
                         });
                     }
 
+                    claims.OrganizationOwnerId = organizationOwnerId;
                     claims.OrganizationId = organizationId;
                 }
 

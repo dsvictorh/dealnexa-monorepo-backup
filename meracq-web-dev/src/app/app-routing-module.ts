@@ -1,7 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-import { mainLayoutGuard, organizationGuard, sessionGuard } from '@meracq/guards';
+import { OrganizationRoles } from '@meracq/common/enums';
+import { mainLayoutGuard, organizationGuard, organizationRoleGuard, sessionGuard } from '@meracq/guards';
 import { ErrorComponent } from '@meracq/shared/components/error/error.component';
 import { AuthLayout } from '@meracq/shared/layouts/auth/auth.layout';
 import { MainLayout } from '@meracq/shared/layouts/main/main.layout';
@@ -19,12 +20,21 @@ const routes: Routes = [
          },
          {
             path: 'organization/:url',
-            canActivateChild: [organizationGuard],
+            canActivate: [organizationGuard],
             children: [
                {
                   path: '',
                   loadChildren: () =>
                      import('./modules/organization/organization-module').then((m) => m.OrganizationModule)
+               },
+               {
+                  path: 'admin',
+                  data: { role: OrganizationRoles.Admin },
+                  canActivate: [organizationRoleGuard],
+                  loadChildren: () =>
+                     import('./modules/organization-admin/organization-admin-module').then(
+                        (m) => m.OrganizationAdminModule
+                     )
                }
             ]
          }

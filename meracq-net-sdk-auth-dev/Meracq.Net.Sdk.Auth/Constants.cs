@@ -10,4 +10,12 @@
         /// </summary>
         public const string AUTHORIZATION = "Authorization";
     }
+
+    public static class AccessChecksConfiguration
+    {
+        /// <summary>
+        /// Max user creation retries.
+        /// </summary>
+        public const int MAX_USER_CREATION_RETRIES = 10;
+    }
 }
