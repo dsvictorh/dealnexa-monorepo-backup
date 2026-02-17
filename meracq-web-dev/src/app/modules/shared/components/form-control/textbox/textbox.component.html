@@ -1,4 +1,8 @@
 <meracq-form-control [config]="this">
+   @if (icon()) {
+      <meracq-icon [class.with-label]="label() != null" [icon]="icon()" />
+   }
+
    <input
       [attr.aria-label]="ariaLabel()"
       [attr.autocomplete]="autocomplete()"
@@ -9,6 +13,7 @@
       [attr.name]="name()"
       [attr.placeholder]="placeholder()"
       [attr.tabindex]="tabIndex()"
+      [class.with-icon]="icon() != null"
       [disabled]="disabled()"
       [readOnly]="readOnly()"
       [required]="required()"

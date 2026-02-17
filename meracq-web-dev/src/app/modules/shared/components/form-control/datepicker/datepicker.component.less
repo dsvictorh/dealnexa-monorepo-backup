@@ -1,0 +1,95 @@
+@import '@meracq/functions';
+
+::ng-deep .meracq-form-control-field {
+   position: relative;
+}
+
+::ng-deep meracq-form-control .meracq-form-control-field input.with-icon {
+   padding-right: 4rem;
+}
+
+.toggle {
+   font-size: 2.2rem;
+   font-weight: 200;
+   position: absolute;
+   top: calc(50% - 1rem);
+   right: 1rem;
+   cursor: pointer;
+
+   &.with-label {
+      top: 50%;
+   }
+}
+
+.calendar {
+   position: absolute;
+   top: 100%;
+   margin-top: 1rem;
+   width: 100%;
+   max-width: 35rem;
+   max-height: 40rem;
+   overflow: auto;
+   z-index: 10;
+
+   ul {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1rem;
+      font-size: 1.2rem;
+      box-shadow: none;
+   }
+
+   li {
+      width: 3.2rem;
+      height: 3.2rem;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.4rem;
+      cursor: default;
+
+      &.header {
+         color: var(--color-gray-3);
+      }
+
+      &.out-of-month {
+         color: var(--color-gray-4);
+      }
+
+      &.day {
+         cursor: pointer;
+
+         &:hover {
+            border: solid 0.2rem var(--color-gray-3);
+         }
+      }
+
+      &.active {
+         background: var(--color-black);
+         color: var(--color-white);
+      }
+   }
+}
+
+header {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   margin-bottom: 2rem;
+
+   meracq-icon {
+      font-size: 2.5rem;
+      font-weight: 200;
+      cursor: pointer;
+      user-select: none;
+   }
+}
+
+h4 {
+   font-family: var(--font-nunito);
+   display: flex;
+   justify-content: center;
+   gap: 0.5rem;
+   margin: 0;
+}

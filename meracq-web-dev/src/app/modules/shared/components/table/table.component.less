@@ -25,7 +25,7 @@ tbody {
          padding: 2rem 0;
 
          &.with-icon {
-            padding: 2rem 0 2rem 5rem;
+            padding: 2rem 0 1rem 5rem;
             position: relative;
          }
       });
@@ -65,12 +65,14 @@ tbody {
 
       .mobile({
          display: block;
-         padding: 0 0 0.6rem;
+         /* Padding + margin-left trick so box shadows don't get cut by overflow hidden */
+         padding: 0 0 0.6rem 1rem;
+         margin-left: -1rem;  
       });
 
       &:last-child {
          .mobile({
-            padding-bottom: 0;
+            padding-bottom: 1rem;
          });
       }
    }
@@ -97,7 +99,7 @@ tbody {
 
       .mobile({
          position: absolute;
-         top: 1.7rem;
+         top: 1.5rem;
          left: 0;
          margin: 0;
       });

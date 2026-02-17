@@ -1,6 +1,8 @@
 <meracq-form-control [config]="this">
+   <meracq-icon icon="search" [class.with-label]="label() != null" />
    <input
       autocomplete="off"
+      class="with-icon"
       defer="input"
       [attr.aria-label]="ariaLabel()"
       [attr.data-global-click]="globalClickId"
@@ -13,14 +15,13 @@
       [required]="required()"
       [value]="search() || labelValue()"
       (blur)="handleBlur($event)"
+      (change)="handleChange($event)"
       (click)="handleAccessibleClick($event)"
       (execute)="handleSearch()"
       (focus)="handleFocus($event)"
       (input)="handleInput($event)"
       (keydown)="handleKeydown($event)"
       (keydown.arrowdown)="increase($event)"
-      (keydown.arrowleft)="decrease($event)"
-      (keydown.arrowright)="increase($event)"
       (keydown.arrowup)="decrease($event)"
       (keydown.enter)="handleEnter($event)"
       (keydown.escape)="setOptions()"
@@ -38,7 +39,21 @@
                <li
                   [class.active]="selectedIndex() == $index"
                   (click)="selectOption(option)">
-                  {{ getProperty(option, labelKey()) }}
+                  <div>
+                     {{ getProperty(option, labelKey()) }}
+                     <span>
+                        {{
+                           postLabelKey()
+                              ? `(${getProperty(option, postLabelKey())}) `
+                              : ''
+                        }}
+                     </span>
+                  </div>
+                  @if (descriptionKey()) {
+                     <div class="description">
+                        {{ getProperty(option, descriptionKey()) }}
+                     </div>
+                  }
                </li>
             }
          </ul>

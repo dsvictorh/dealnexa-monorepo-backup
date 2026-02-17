@@ -8,7 +8,9 @@ import { AccessibleClickEvent } from '@meracq/common/interfaces';
 })
 export class AccessibleClickDirective {
    public readonly enabled = input.required<boolean>({ alias: 'accessibleClick' });
-   public readonly preventDefault = input<boolean>(false, { alias: 'accessibleClickPreventDefault' });
+   public readonly preventDefault = input<boolean>(false, { alias: 'accessiblePreventDefault' });
+   public readonly role = input<string>('button', { alias: 'accessibleRole' });
+   public readonly tabIndex = input<number>(0, { alias: 'accessibleTabIndex' });
    public readonly accessibleClick = output<AccessibleClickEvent>();
 
    @HostListener('click', ['$event'])
@@ -51,6 +53,14 @@ export class AccessibleClickDirective {
             this.renderer.removeAttribute(element, 'aria-disabled');
          } else {
             this.renderer.setAttribute(element, 'aria-disabled', 'true');
+         }
+
+         if (this.role() != null) {
+            this.renderer.setAttribute(element, 'role', this.role());
+         }
+
+         if (this.tabIndex() != null) {
+            this.renderer.setAttribute(element, 'tabindex', this.tabIndex().toString());
          }
       });
    }

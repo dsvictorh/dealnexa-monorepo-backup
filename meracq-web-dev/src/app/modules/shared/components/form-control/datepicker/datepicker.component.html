@@ -1,0 +1,93 @@
+<meracq-form-control [config]="this">
+   <input
+      autocomplete="off"
+      class="with-icon"
+      defer="input"
+      [attr.aria-label]="ariaLabel()"
+      [attr.id]="id()"
+      [attr.name]="name()"
+      [attr.placeholder]="placeholder() ?? this.datePattern.toUpperCase()"
+      [attr.tabindex]="tabIndex()"
+      [disabled]="disabled()"
+      [readOnly]="readOnly()"
+      [required]="required()"
+      [value]="inputValue()"
+      (blur)="handleBlur($event)"
+      (change)="handleChange($event)"
+      (click)="handleAccessibleClick($event)"
+      (focus)="handleFocus($event)"
+      (input)="handleInput($event)"
+      (keydown)="handleKeydown($event)"
+      (keyup)="handleKeyup($event)" />
+   <meracq-icon
+      #toggle
+      class="toggle"
+      icon="calendar_month"
+      [accessibleClick]="!disabled() && !readOnly()"
+      [accessibleTabIndex]="tabIndex() ?? 0"
+      [attr.data-global-click]="globalClickId"
+      [class.with-label]="label() != null"
+      (accessibleClick)="calendarOpen.set(!calendarOpen())" />
+   @if (calendarOpen() && !disabled() && !readOnly()) {
+      <meracq-panel
+         class="calendar"
+         type="slim"
+         variation="semicurved"
+         [attr.data-global-click]="globalClickId"
+         [cdkTrapFocus]="true"
+         [cdkTrapFocusAutoCapture]="true"
+         (keydown.escape)="calendarOpen.set(false)">
+         <header>
+            <meracq-icon
+               icon="chevron_left"
+               [accessibleClick]="true"
+               (accessibleClick)="decreaseMonth()" />
+            <h4>
+               <span>{{ calendarMonthName() }}</span>
+               <span>{{ calendarYear() }}</span>
+            </h4>
+            <meracq-icon
+               icon="chevron_right"
+               [accessibleClick]="true"
+               (accessibleClick)="increaseMonth()" />
+         </header>
+         <ul
+            #calendar
+            role="grid"
+            tabindex="0"
+            (keydown.arrowdown)="increaseDay(7)"
+            (keydown.arrowleft)="decreaseDay(1)"
+            (keydown.arrowright)="increaseDay(1)"
+            (keydown.arrowup)="decreaseDay(7)"
+            (keydown.enter)="calendarOpen.set(false)"
+            (keydown.space)="calendarOpen.set(false)">
+            <li class="header">Su</li>
+            <li class="header">Mo</li>
+            <li class="header">Tu</li>
+            <li class="header">We</li>
+            <li class="header">Th</li>
+            <li class="header">Fr</li>
+            <li class="header">Sa</li>
+            @for (day of previousMonthDays(); track day) {
+               <li class="out-of-month">{{ day }}</li>
+            }
+            @for (day of currentMonthDays(); track day) {
+               <!-- 
+                  eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
+                  @angular-eslint/template/interactive-supports-focus 
+                  -- accessibility handled through select element focus interaction 
+               -->
+               <li
+                  class="day"
+                  [class.active]="value()?.getDate() == day && isSameMonthAndYear()"
+                  (click)="selectDay(day)">
+                  {{ day }}
+               </li>
+            }
+            @for (day of nextMonthDays(); track day) {
+               <li class="out-of-month">{{ day }}</li>
+            }
+         </ul>
+      </meracq-panel>
+   }
+</meracq-form-control>

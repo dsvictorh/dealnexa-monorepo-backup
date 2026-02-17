@@ -4,7 +4,6 @@
 <nav class="main" [class.collapse]="!menuExpanded()">
    <meracq-icon
       class="toggle"
-      tabindex="0"
       [accessibleClick]="true"
       [icon]="toggleMenu[menuExpanded().toString()].menu"
       (accessibleClick)="menuExpanded.set(!menuExpanded())" />
@@ -12,8 +11,6 @@
       #close
       class="close"
       icon="close"
-      role="button"
-      tabindex="0"
       [accessibleClick]="true"
       (accessibleClick)="menuExpanded.set(false)" />
    <figure class="logo"></figure>
@@ -69,15 +66,12 @@
             #open
             class="open"
             icon="density_medium"
-            role="button"
-            tabindex="0"
             [accessibleClick]="true"
             (accessibleClick)="toggleFocusedMenu($event, true)" />
          <div class="organization">
             <figure
+               accessibleRole="listbox"
                data-global-click="organization"
-               role="button"
-               tabindex="0"
                tooltipPosition="bottom"
                [accessibleClick]="userVerified"
                [class.active]="orgExpanded()"
@@ -100,8 +94,6 @@
                [class.active]="orgExpanded()">
                <li
                   class="no-circle"
-                  role="button"
-                  tabindex="0"
                   [accessibleClick]="true"
                   (accessibleClick)="openNewOrgModal()">
                   <meracq-icon icon="add" />
@@ -109,8 +101,6 @@
                </li>
                @for (organization of userOrganizations(); track organization.id) {
                   <li
-                     role="button"
-                     tabindex="0"
                      [accessibleClick]="true"
                      (accessibleClick)="goToOrganization(organization)">
                      <meracq-icon icon="domain" />
@@ -127,8 +117,6 @@
          <div class="user">
             <figure
                data-global-click="user"
-               role="button"
-               tabindex="0"
                [accessibleClick]="true"
                (accessibleClick)="userExpanded.set(!userExpanded())">
                <meracq-icon icon="person" />
@@ -138,9 +126,8 @@
                data-global-click="user"
                [class.active]="userExpanded()">
                <li
+                  accessibleRole="link"
                   class="no-circle"
-                  role="button"
-                  tabindex="0"
                   [accessibleClick]="true"
                   (accessibleClick)="goToRoute('/user-settings')">
                   <meracq-icon icon="settings" />
@@ -148,8 +135,6 @@
                </li>
                <li
                   class="no-circle"
-                  role="button"
-                  tabindex="0"
                   [accessibleClick]="true"
                   (accessibleClick)="logout()">
                   <meracq-icon icon="logout" />

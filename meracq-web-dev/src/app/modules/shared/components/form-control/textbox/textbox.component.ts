@@ -6,6 +6,7 @@ import { FormControlBase } from '../form-control.base';
    selector: 'meracq-textbox',
    standalone: false,
    templateUrl: './textbox.component.html',
+   styleUrl: './textbox.component.less',
    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TextboxComponent extends FormControlBase<string | number> {
@@ -14,6 +15,7 @@ export class TextboxComponent extends FormControlBase<string | number> {
    public readonly maxLength = input<number>();
    public readonly min = input<number>();
    public readonly max = input<number>();
+   public readonly icon = input<string>('');
 
    public override getEventValue(e: Event): string | number {
       const value = (e.target as HTMLInputElement).value;

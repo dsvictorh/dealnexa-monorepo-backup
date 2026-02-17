@@ -7,40 +7,26 @@
 
 <ul>
    <li
-      role="button"
-      tabindex="0"
       [accessibleClick]="!disabled() && !isFirstPage"
       (accessibleClick)="handlePageClick(1)">
       <meracq-icon icon="first_page" />
    </li>
-   <li
-      role="button"
-      tabindex="0"
-      [accessibleClick]="!disabled() && !isFirstPage"
-      (accessibleClick)="decrease()">
+   <li [accessibleClick]="!disabled() && !isFirstPage" (accessibleClick)="decrease()">
       <meracq-icon icon="chevron_left" />
    </li>
    @for (page of displayedPages(); track page) {
       <li
          class="page"
-         role="button"
-         tabindex="0"
          [accessibleClick]="!disabled()"
          [class.active]="page == currentPage()"
          (accessibleClick)="handlePageClick(page)">
          {{ page }}
       </li>
    }
-   <li
-      role="button"
-      tabindex="0"
-      [accessibleClick]="!disabled() && !isLastPage"
-      (accessibleClick)="increase()">
+   <li [accessibleClick]="!disabled() && !isLastPage" (accessibleClick)="increase()">
       <meracq-icon icon="chevron_right" />
    </li>
    <li
-      role="button"
-      tabindex="0"
       [accessibleClick]="!disabled() && !isLastPage"
       (accessibleClick)="handlePageClick(this.pages())">
       <meracq-icon icon="last_page" />

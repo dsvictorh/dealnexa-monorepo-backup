@@ -11,7 +11,9 @@
    </meracq-button>
    <meracq-textbox
       ariaLabel="Search"
+      autocomplete="off"
       defer="input"
+      icon="search"
       id="filter-members-search"
       name="search"
       placeholder="Find members..."
@@ -59,9 +61,9 @@
                </meracq-button>
             }
             @if (!isMemberOwner) {
-               <meracq-button color="danger" (clicked)="openDeleteMemberModal(member)"
-                  >Delete</meracq-button
-               >
+               <meracq-button color="danger" (clicked)="openDeleteMemberModal(member)">
+                  Delete
+               </meracq-button>
             }
          </meracq-button-line>
       </meracq-table-column>
@@ -78,10 +80,12 @@
    <h3>{{ isNewMember ? 'New' : 'Edit' }} Member</h3>
    <meracq-form (formSubmit)="handleCreateUpdateMemberModalSubmit()">
       <meracq-typeahead
+         descriptionKey="authEmail"
          id="created-update-member-user"
          label="User"
          labelKey="authName"
          name="user"
+         postLabelKey="username"
          [disabled]="!isNewMember"
          [messages]="messages['appUserId']"
          [required]="true"

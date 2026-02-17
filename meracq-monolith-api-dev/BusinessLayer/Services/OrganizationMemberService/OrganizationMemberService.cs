@@ -37,7 +37,11 @@ namespace BusinessLayer.Services
                         || (om.AppUser.Username.ToLower().Contains(search)
                             || om.AppUser.AuthName.ToLower().Contains(search)
                             || om.AppUser.AuthEmail.ToLower().Contains(search))))
-                    .ToPaginatedQueriesAsync(command.Page, command.Size);
+                    .OrderBy(om => om.AppUser.AuthName)
+                    .ThenBy(om => om.AppUser.Username)
+                    .ThenBy(om => om.AppUser.AuthEmail)
+                    .AsNoTracking()
+                    .ToPaginatedResultAsync(command.Page, command.Size);
 
             response.Value = new PaginatedResult<OrganizationMemberResult>
             {

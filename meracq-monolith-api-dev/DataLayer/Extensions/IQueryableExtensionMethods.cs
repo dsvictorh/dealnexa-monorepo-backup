@@ -4,7 +4,7 @@ namespace DataLayer.Extensions
 {
     public static class IQueryableExtensionMethods
     {
-        public static async Task<(List<T> items, QueryPage page)> ToPaginatedQueriesAsync<T>(this IQueryable<T> query, int currentPage, int pageSize)
+        public static async Task<(List<T> items, QueryPage page)> ToPaginatedResultAsync<T>(this IQueryable<T> query, int currentPage, int pageSize)
         {
             var items = await query
                         .Skip((currentPage - 1) * pageSize)

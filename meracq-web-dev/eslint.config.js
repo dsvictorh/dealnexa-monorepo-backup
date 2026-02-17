@@ -43,6 +43,7 @@ module.exports = tseslint.config(
          '@angular-eslint/prefer-signals': 'warn',
          '@angular-eslint/prefer-standalone': 'off',
          '@angular-eslint/no-output-native': 'off',
+         '@angular-eslint/no-input-rename': 'off',
          '@typescript-eslint/array-type': ['warn'],
          '@typescript-eslint/consistent-indexed-object-style': 'off',
          '@typescript-eslint/consistent-type-assertions': 'warn',

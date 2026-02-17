@@ -1,8 +1,8 @@
 @if (active()) {
    <div
       #modal
+      accessibleRole="dialog"
       class="modal"
-      tabindex="0"
       [accessibleClick]="true"
       [attr.class]="classes()"
       [cdkTrapFocus]="true"
@@ -14,6 +14,7 @@
       }
 
       <div
+         accessibleRole="none"
          class="safewall"
          [accessibleClick]="true"
          [ngClass]="{ safe: !transparent() }"

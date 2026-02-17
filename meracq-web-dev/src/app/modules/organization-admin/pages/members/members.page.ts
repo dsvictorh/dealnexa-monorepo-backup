@@ -150,7 +150,6 @@ export class MembersPage implements OnInit {
    }
 
    public isMemberOwner(member: OrganizationMember): boolean {
-      console.log('hit');
       return this.state.activeOrganization.value.appUserId == member.appUser.id;
    }
 

@@ -2,6 +2,10 @@
    position: relative;
 }
 
+::ng-deep meracq-form-control .meracq-form-control-field input.with-icon {
+   padding-left: 4rem;
+}
+
 .options {
    position: absolute;
    top: 100%;
@@ -19,5 +23,37 @@ li {
    &:hover,
    &.active {
       background-color: var(--color-gray-6);
+   }
+
+   div {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+
+      &:not(:last-child) {
+         margin-bottom: 0.5rem;
+      }
+   }
+
+   span {
+      font-size: 1.3rem;
+      color: var(--color-gray-2);
+   }
+
+   .description {
+      font-size: 1.2rem;
+   }
+}
+
+meracq-icon {
+   font-size: 2.2rem;
+   font-weight: 200;
+   position: absolute;
+   top: calc(50% - 1rem);
+   left: 1rem;
+   pointer-events: none;
+
+   &.with-label {
+      top: 50%;
    }
 }

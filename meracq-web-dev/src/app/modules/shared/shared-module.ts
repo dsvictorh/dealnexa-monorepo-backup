@@ -9,6 +9,7 @@ import { ButtonLineComponent } from './components/button-line/button-line.compon
 import { ErrorComponent } from './components/error/error.component';
 import { FormComponent } from './components/form/form.component';
 import { CheckboxComponent } from './components/form-control/checkbox/checkbox.component';
+import { DatepickerComponent } from './components/form-control/datepicker/datepicker.component';
 import { FormControlComponent } from './components/form-control/form-control.component';
 import { PasswordComponent } from './components/form-control/password/password.component';
 import { SelectComponent } from './components/form-control/select/select.component';
@@ -60,7 +61,8 @@ import { IsMemberOwnerPipe } from './pipes/is-member-owner/is-member-owner-pipe'
       PaginationComponent,
       IsMemberOwnerPipe,
       DeferDirective,
-      TypeaheadComponent
+      TypeaheadComponent,
+      DatepickerComponent
    ],
    imports: [CommonModule, RouterModule, A11yModule, CdkObserveContent],
    exports: [
@@ -86,7 +88,8 @@ import { IsMemberOwnerPipe } from './pipes/is-member-owner/is-member-owner-pipe'
       PaginationComponent,
       IsMemberOwnerPipe,
       DeferDirective,
-      TypeaheadComponent
+      TypeaheadComponent,
+      DatepickerComponent
    ]
 })
 export class SharedModule {}

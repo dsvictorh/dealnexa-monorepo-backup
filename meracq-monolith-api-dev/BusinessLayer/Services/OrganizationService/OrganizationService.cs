@@ -42,6 +42,7 @@ namespace BusinessLayer.Services
                     g.First().Organization,
                     OrganizationRole = g.Max(x => x.OrganizationRole)
                 }.Adapt<UserOrganizationModel>())
+                .OrderBy(g => g.Organization.Name)
                 .ToList();
 
             response.Value = organizationUsers.Adapt<ListResult<UserOrganizationResult>>();

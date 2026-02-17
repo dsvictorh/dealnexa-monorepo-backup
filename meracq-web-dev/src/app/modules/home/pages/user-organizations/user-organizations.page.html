@@ -17,9 +17,11 @@
    <meracq-table columnIcon="domain" [data]="organizations()">
       <meracq-table-column header="Organization Name" key="name" mobileHeader="Name" />
       <meracq-table-column [proportion]="0.1">
-         <meracq-button *cellTemplate="let row = row" (clicked)="goToOrganization(row)"
-            >Select</meracq-button
-         >
+         <meracq-button-line *cellTemplate="let organization = row">
+            <meracq-button (clicked)="goToOrganization(organization)">
+               Select
+            </meracq-button>
+         </meracq-button-line>
       </meracq-table-column>
       <meracq-table-no-results>
          <span>
@@ -36,3 +38,7 @@
       </meracq-table-no-results>
    </meracq-table>
 </meracq-panel>
+<!-- TEMP VALUES FOR COMPONENT TESTING -->
+<meracq-datepicker id="test" name="test" [(value)]="date" />
+{{ date() }}
+<!-- END TEMP VALUES FOR COMPONENT TESTING -->

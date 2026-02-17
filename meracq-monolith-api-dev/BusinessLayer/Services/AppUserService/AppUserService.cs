@@ -3,6 +3,7 @@ using BusinessLayer.Results;
 using DataLayer.Extensions;
 using DataLayer.Repositories;
 using Mapster;
+using Microsoft.EntityFrameworkCore;
 
 namespace BusinessLayer.Services
 {
@@ -29,7 +30,11 @@ namespace BusinessLayer.Services
                         || (au.Username.ToLower().Contains(search)
                             || au.AuthName.ToLower().Contains(search)
                             || au.AuthEmail.ToLower().Contains(search))))
-                    .ToPaginatedQueriesAsync(command.Page, command.Size);
+                    .OrderBy(au => au.AuthName)
+                    .ThenBy(au => au.Username)
+                    .ThenBy(au => au.AuthEmail)
+                    .AsNoTracking()
+                    .ToPaginatedResultAsync(command.Page, command.Size);
 
             response.Value = new PaginatedResult<AppUserResult>
             {

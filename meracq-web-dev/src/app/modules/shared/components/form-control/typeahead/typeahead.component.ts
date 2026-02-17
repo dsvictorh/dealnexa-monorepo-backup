@@ -29,6 +29,8 @@ export class TypeaheadComponent extends FormControlBase<any> {
    public readonly searchFunction = input.required<(search: string) => Promise<unknown[]>>();
    public readonly placeholder = input<string>();
    public readonly labelKey = input<string>();
+   public readonly postLabelKey = input<string>();
+   public readonly descriptionKey = input<string>();
    public readonly outputKey = input<string>();
 
    public readonly search = signal('');

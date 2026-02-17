@@ -83,12 +83,7 @@ export class State {
    private registerStateEffects(): void {
       const activeOrganization = this.activeOrganization.signal();
       effect(() => {
-         if (activeOrganization() == null) {
-            localStorage.removeItem(LocalStorage.ORGANIZATION);
-            return;
-         }
-
-         localStorage.setItem(LocalStorage.ORGANIZATION, JSON.stringify(activeOrganization()));
+         this.changeActiveOrganization(activeOrganization());
       });
    }
 }

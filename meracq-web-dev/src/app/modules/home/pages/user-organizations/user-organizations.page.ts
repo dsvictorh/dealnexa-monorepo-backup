@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, OnInit, Signal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, Signal, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { firstValueFrom } from 'rxjs';
@@ -19,10 +19,7 @@ import { State } from '@meracq/state';
 export class UserOrganizationsPage implements OnInit {
    public readonly organizations = signal<UserOrganization[]>([]);
    /* TEMP VALUES FOR COMPONENT TESTING */
-   public readonly inputValue = signal(0);
-   public readonly outputValue = signal('');
-   public readonly value = signal<UserOrganization>(null);
-   public readonly page = signal(5);
+   public readonly date = signal(new Date('2025-12-01'));
    /* END TEMP */
 
    public readonly userSession: Signal<Session>;
@@ -34,12 +31,6 @@ export class UserOrganizationsPage implements OnInit {
    private readonly organizationApi = inject(OrganizationApi);
    public constructor() {
       this.userSession = this.state.userSession.signal();
-      /* TEMP VALUES FOR COMPONENT TESTING */
-      effect(() => {
-         this.inputValue.set(this.value()?.id);
-         this.outputValue.set(this.value()?.name);
-      });
-      /* END TEMP */
    }
 
    public async ngOnInit(): Promise<void> {
@@ -55,16 +46,7 @@ export class UserOrganizationsPage implements OnInit {
 
          this.organizations.set(organizations);
          this.state.userOrganizations.value = organizations;
-         /* TEMP VALUES FOR COMPONENT TESTING */
-         this.value.set(organizations[0]);
-         /* END TEMP */
       }
-
-      /* TEMP VALUES FOR COMPONENT TESTING */
-      setTimeout(() => {
-         this.value.set(this.organizations()[1]);
-      }, 2000);
-      /* END TEMP */
    }
 
    public createOrganization(): void {
