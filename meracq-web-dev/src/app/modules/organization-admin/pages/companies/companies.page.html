@@ -1,0 +1,126 @@
+@let messages = companyValidations();
+@let isNewCompany = company()?.id == null;
+
+<meracq-panel-controls>
+   <meracq-button
+      iconLeft="add"
+      size="large"
+      variation="primary"
+      (clicked)="openCreateUpdateCompanyModal()">
+      Add Company
+   </meracq-button>
+   <meracq-textbox
+      ariaLabel="Search"
+      autocomplete="off"
+      defer="input"
+      icon="search"
+      id="filter-companies-search"
+      name="search"
+      placeholder="Find companies..."
+      type="search"
+      [readOnly]="loading()"
+      [(value)]="companySearch"
+      (execute)="searchCompanies()" />
+</meracq-panel-controls>
+<meracq-panel type="slim">
+   <meracq-table columnIcon="card_travel" dataKey="id" [data]="companies()">
+      <meracq-table-column header="Company Name" key="name" mobileHeader="Name" />
+      <meracq-table-column header="Url" key="url" mobileHeader="Url" />
+      <meracq-table-column [proportion]="1.2">
+         <meracq-button-line *cellTemplate="let company = row">
+            <meracq-button> Access </meracq-button>
+            <meracq-button (clicked)="openCreateUpdateCompanyModal(company)">
+               Edit
+            </meracq-button>
+            <meracq-button color="danger" (clicked)="openDeleteCompanyModal(company)">
+               Delete
+            </meracq-button>
+         </meracq-button-line>
+      </meracq-table-column>
+   </meracq-table>
+   <meracq-pagination
+      [disabled]="loading()"
+      [page]="page()"
+      (pageChange)="handlePageChange($event)" />
+</meracq-panel>
+<meracq-modal
+   size="small"
+   [(open)]="createUpdateCompanyModalOpen"
+   (close)="handleCreateUpdateCompanyModalClose()">
+   <h3>{{ isNewCompany ? 'New' : 'Edit' }} Company</h3>
+   <meracq-form (formSubmit)="handleCreateUpdateCompanyModalSubmit()">
+      <meracq-textbox
+         id="created-update-company-name"
+         label="Name"
+         name="name"
+         type="text"
+         [messages]="messages['name']"
+         [required]="true"
+         [(value)]="companyName"
+         (input)="cleanValidation('name')" />
+      <meracq-textbox
+         id="created-update-company-url"
+         label="Url"
+         name="url"
+         type="text"
+         [messages]="messages['url']"
+         [required]="true"
+         [(value)]="companyUrl"
+         (input)="cleanValidation('url')" />
+      <meracq-button-line [stretchedButtons]="true">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="createUpdateCompanyModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            {{ isNewCompany ? 'Create' : 'Update' }}
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-modal>
+<meracq-modal
+   size="none"
+   [closeOnClickOutside]="false"
+   [transparent]="true"
+   [(open)]="deleteCompanyModalOpen"
+   (close)="handleDeleteCompanyModalClose()">
+   <p class="modal-message">
+      Deleting a company cannot be undone. To confirm this operation type
+      <span class="highlight">{{ companyDelete()?.url }}</span> in the textbox below:
+   </p>
+   <meracq-textbox
+      id="delete-url"
+      name="url"
+      type="text"
+      [placeholder]="companyDelete()?.url"
+      [(value)]="companyDeleteConfirm" />
+   <meracq-button-line [stretchedButtons]="true">
+      <meracq-button
+         size="medium"
+         variation="secondary"
+         [disabled]="loading()"
+         [fullWidth]="true"
+         (clicked)="deleteCompanyModalOpen.set(false)">
+         Cancel
+      </meracq-button>
+      <meracq-button
+         color="danger"
+         size="medium"
+         variation="primary"
+         [disabled]="companyDelete()?.url != companyDeleteConfirm()"
+         [fullWidth]="true"
+         [loading]="loading()"
+         (clicked)="deleteCompany()">
+         Delete
+      </meracq-button>
+   </meracq-button-line>
+</meracq-modal>

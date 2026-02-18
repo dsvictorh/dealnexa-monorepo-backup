@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
+import { CompaniesPage } from './pages/companies/companies.page';
 import { MembersPage } from './pages/members/members.page';
 import { SettingsPage } from './pages/settings/settings.page';
 
@@ -14,6 +15,11 @@ const routes: Routes = [
       path: 'members',
       data: { title: 'Organization Members' },
       component: MembersPage
+   },
+   {
+      path: 'companies',
+      data: { title: 'Portfolio Companies' },
+      component: CompaniesPage
    },
    {
       path: 'settings',

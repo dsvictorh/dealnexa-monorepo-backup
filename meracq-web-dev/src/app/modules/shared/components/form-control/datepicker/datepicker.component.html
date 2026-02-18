@@ -1,5 +1,6 @@
 <meracq-form-control [config]="this">
    <input
+      #textbox
       autocomplete="off"
       class="with-icon"
       defer="input"
@@ -29,65 +30,109 @@
       [class.with-label]="label() != null"
       (accessibleClick)="calendarOpen.set(!calendarOpen())" />
    @if (calendarOpen() && !disabled() && !readOnly()) {
-      <meracq-panel
-         class="calendar"
-         type="slim"
-         variation="semicurved"
-         [attr.data-global-click]="globalClickId"
-         [cdkTrapFocus]="true"
-         [cdkTrapFocusAutoCapture]="true"
-         (keydown.escape)="calendarOpen.set(false)">
-         <header>
-            <meracq-icon
-               icon="chevron_left"
-               [accessibleClick]="true"
-               (accessibleClick)="decreaseMonth()" />
-            <h4>
-               <span>{{ calendarMonthName() }}</span>
-               <span>{{ calendarYear() }}</span>
-            </h4>
-            <meracq-icon
-               icon="chevron_right"
-               [accessibleClick]="true"
-               (accessibleClick)="increaseMonth()" />
-         </header>
-         <ul
-            #calendar
-            role="grid"
-            tabindex="0"
-            (keydown.arrowdown)="increaseDay(7)"
-            (keydown.arrowleft)="decreaseDay(1)"
-            (keydown.arrowright)="increaseDay(1)"
-            (keydown.arrowup)="decreaseDay(7)"
-            (keydown.enter)="calendarOpen.set(false)"
-            (keydown.space)="calendarOpen.set(false)">
-            <li class="header">Su</li>
-            <li class="header">Mo</li>
-            <li class="header">Tu</li>
-            <li class="header">We</li>
-            <li class="header">Th</li>
-            <li class="header">Fr</li>
-            <li class="header">Sa</li>
-            @for (day of previousMonthDays(); track day) {
-               <li class="out-of-month">{{ day }}</li>
+      <div class="calendar">
+         <meracq-panel
+            type="slim"
+            variation="semicurved"
+            [attr.data-global-click]="globalClickId"
+            [cdkTrapFocus]="true"
+            [cdkTrapFocusAutoCapture]="false"
+            (keydown.escape)="handleKeyboardClose()">
+            <header>
+               <meracq-icon
+                  icon="chevron_left"
+                  [accessibleClick]="true"
+                  (accessibleClick)="decreaseMonth($event)" />
+               <h4>
+                  <span
+                     [accessibleClick]="true"
+                     (accessibleClick)="activeView.set('month')">
+                     {{ calendarMonthName() }}
+                  </span>
+                  <input
+                     class="year"
+                     type="text"
+                     [maxLength]="4"
+                     [value]="calendarYear()"
+                     (input)="handleYearInput($event)"
+                     (keydown.enter)="handleYearEnter($event)" />
+               </h4>
+               <meracq-icon
+                  icon="chevron_right"
+                  [accessibleClick]="true"
+                  (accessibleClick)="increaseMonth($event)" />
+            </header>
+            @switch (activeView()) {
+               @case ('day') {
+                  <ul
+                     #day
+                     class="day-view"
+                     role="grid"
+                     tabindex="0"
+                     (keydown.arrowdown)="increaseDay($event, 7)"
+                     (keydown.arrowleft)="decreaseDay($event, 1)"
+                     (keydown.arrowright)="increaseDay($event, 1)"
+                     (keydown.arrowup)="decreaseDay($event, 7)"
+                     (keydown.enter)="handleKeyboardClose()"
+                     (keydown.space)="handleKeyboardClose()">
+                     <li class="header">Su</li>
+                     <li class="header">Mo</li>
+                     <li class="header">Tu</li>
+                     <li class="header">We</li>
+                     <li class="header">Th</li>
+                     <li class="header">Fr</li>
+                     <li class="header">Sa</li>
+                     @for (day of previousMonthDays(); track day) {
+                        <li class="out-of-month">{{ day }}</li>
+                     }
+                     @for (day of currentMonthDays(); track day) {
+                        <!-- 
+                           eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
+                           @angular-eslint/template/interactive-supports-focus 
+                           -- accessibility handled through select element focus interaction 
+                        -->
+                        <li
+                           class="day"
+                           [class.active]="
+                              value()?.getDate() == day && isSameMonthAndYear()
+                           "
+                           (click)="selectDay(day)">
+                           {{ day }}
+                        </li>
+                     }
+                     @for (day of nextMonthDays(); track day) {
+                        <li class="out-of-month">{{ day }}</li>
+                     }
+                  </ul>
+               }
+
+               @case ('month') {
+                  <ul
+                     #month
+                     class="month-year-view"
+                     role="listbox"
+                     tabindex="0"
+                     (keydown.arrowdown)="increaseMonth($event)"
+                     (keydown.arrowup)="decreaseMonth($event)"
+                     (keydown.enter)="activeView.set('day')"
+                     (keydown.space)="activeView.set('day')">
+                     @for (month of monthLabels; track $index) {
+                        <!-- 
+                           eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
+                           @angular-eslint/template/interactive-supports-focus 
+                           -- accessibility handled through select element focus interaction 
+                        -->
+                        <li
+                           class="month"
+                           [class.active]="$index == calendarMonth()"
+                           (click)="selectMonth($index)">
+                           {{ month }}
+                        </li>
+                     }
+                  </ul>
+               }
             }
-            @for (day of currentMonthDays(); track day) {
-               <!-- 
-                  eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
-                  @angular-eslint/template/interactive-supports-focus 
-                  -- accessibility handled through select element focus interaction 
-               -->
-               <li
-                  class="day"
-                  [class.active]="value()?.getDate() == day && isSameMonthAndYear()"
-                  (click)="selectDay(day)">
-                  {{ day }}
-               </li>
-            }
-            @for (day of nextMonthDays(); track day) {
-               <li class="out-of-month">{{ day }}</li>
-            }
-         </ul>
-      </meracq-panel>
+         </meracq-panel>
+      </div>
    }
 </meracq-form-control>

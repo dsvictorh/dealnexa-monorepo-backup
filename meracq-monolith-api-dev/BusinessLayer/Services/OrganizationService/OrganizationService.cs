@@ -27,7 +27,7 @@ namespace BusinessLayer.Services
             var response = new ServiceResponse<ListResult<UserOrganizationResult>>();
 
             var organizationUsersUnion = await this._context.OrganizationMember.Query
-                .Where(om => om.AppUserId == command.AppUserId && !om.IsSuspended)
+                .Where(om => om.AppUserId == command.AppUserId && !om.IsSuspended && !om.Organization.IsDeleted)
                 .Select(om => new { om.Organization, OrganizationRole = (int?)om.OrganizationRoleId })
                 .Union(this._context.DealUser.Query
                     .Where(du => du.AppUserId == command.AppUserId)
@@ -57,7 +57,7 @@ namespace BusinessLayer.Services
             if (organizationUrlExists)
             {
                 var (urlKey, urlLabel) = ValidationField.Set(nameof(command.Url));
-                response.Messages[urlKey] = [$"{nameof(Organization).SplitPascalCase()} with {urlLabel.ToLower()} {command.Url} already exists in the system"];
+                response.Messages[urlKey] = [$"{nameof(Organization)} with {urlLabel.ToLower()} {command.Url} already exists in the system"];
                 response.Success = false;
                 return response;
             }
@@ -83,25 +83,25 @@ namespace BusinessLayer.Services
             return response;
         }
 
-        public async Task<ServiceResponse<UserOrganizationResult>> UpdateOrganization(UpdateOrganizationInfo command)
+        public async Task<ServiceResponse<UserOrganizationResult>> UpdateOrganization(UpdateOrganization command)
         {
             var response = new ServiceResponse<UserOrganizationResult>();
 
-            var organizationUrlExists = await this._context.Organization.Query.AnyAsync(o => o.Url == command.Url && o.Id != command.Id);
+            var organizationUrlExists = await this._context.Organization.Query.AnyAsync(o => o.Url == command.Url && o.Id != command.OrganizationId && !o.IsDeleted);
             if (organizationUrlExists)
             {
                 var (urlKey, urlLabel) = ValidationField.Set(nameof(command.Url));
-                response.Messages[urlKey] = [$"{nameof(Organization).SplitPascalCase()} with {urlLabel} {command.Url} already exists in the system"];
+                response.Messages[urlKey] = [$"{nameof(Organization)} with {urlLabel} {command.Url} already exists in the system"];
                 response.Success = false;
                 return response;
             }
 
-            var organization = await this._context.Organization.Query.FirstOrDefaultAsync(o => o.Id == command.Id);
+            var organization = await this._context.Organization.Query.FirstOrDefaultAsync(o => o.Id == command.OrganizationId && !o.IsDeleted);
             if (organization == null)
             {
                 response.StatusCode = HttpStatusCode.NotFound;
                 response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization does not exist"]);
+                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, [$"{nameof(Organization)} does not exist in the system"]);
                 return response;
             }
 

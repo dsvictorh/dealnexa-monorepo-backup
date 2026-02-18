@@ -5,7 +5,7 @@ The common unit consists of reusable utilities that are used throughout the appl
 ## Common Modules
 
 - **Constants**: constant literal values.
-- **Dtos**: type definitions for expected values to pass and receive on API calls.
+- **Dtos**: type definitions and validators for expected values to pass and receive on API calls.
 - **Enums**: enum definitons and helper objects for those enums.
 - **Extensions**: extension methods made available through an import in app.ts
 - **Interfaces**: generic type definitions for short lived values, parameters or type enforcement of reusable functionality. DO NOT USE TO DEFINE STATEFUL OBJECTS IN THE APP, USE MODELS INSTEAD.

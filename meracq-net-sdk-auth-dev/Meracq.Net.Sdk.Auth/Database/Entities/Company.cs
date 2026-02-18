@@ -13,7 +13,7 @@ public partial class Company
 
     public int OrganizationId { get; set; }
 
-    public bool? IsDeleted { get; set; }
+    public bool IsDeleted { get; set; }
 
     public virtual ICollection<CompanyMember> CompanyMember { get; set; } = new List<CompanyMember>();
 

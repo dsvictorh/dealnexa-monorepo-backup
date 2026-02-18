@@ -15,7 +15,7 @@ export class TextboxComponent extends FormControlBase<string | number> {
    public readonly maxLength = input<number>();
    public readonly min = input<number>();
    public readonly max = input<number>();
-   public readonly icon = input<string>('');
+   public readonly icon = input<string>();
 
    public override getEventValue(e: Event): string | number {
       const value = (e.target as HTMLInputElement).value;

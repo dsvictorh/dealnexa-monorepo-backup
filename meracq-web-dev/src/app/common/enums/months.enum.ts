@@ -12,3 +12,5 @@ export enum Months {
    November = 10,
    December = 11
 }
+
+export const monthLabels = Object.values(Months).filter((month) => typeof month === 'string');

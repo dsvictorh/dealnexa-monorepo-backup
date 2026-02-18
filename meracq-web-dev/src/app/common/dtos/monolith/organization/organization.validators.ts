@@ -1,14 +1,16 @@
-import { OrganizationValidations } from '../../../constants';
-import { IMessage } from '../../../interfaces';
-import { Validator } from '../../../utils';
+import { IMessage } from '@meracq/common/interfaces';
+import { Validator } from '@meracq/common/utils';
 
-export type InsertOrganizationDto = {
-   name: string;
-   url: string;
-};
+import { InsertUpdateOrganizationDto } from './organization.dtos';
+
+export class OrganizationValidations {
+   public static readonly NAME_MAX_LENGTH = 50;
+   public static readonly URL_MAX_LENGTH = 50;
+   public static readonly URL_POLICY = /^([a-z0-9]+-)*[a-z0-9]+$/;
+}
 
 export class InsertOrganizationDtoValidator {
-   public static validate(dto: InsertOrganizationDto): Record<string, IMessage[]> {
+   public static validate(dto: InsertUpdateOrganizationDto): Record<string, IMessage[]> {
       const messages = Validator.createDtoMessagesStructure(dto);
 
       //Name

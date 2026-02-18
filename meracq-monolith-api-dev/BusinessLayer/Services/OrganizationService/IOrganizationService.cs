@@ -7,6 +7,6 @@ namespace BusinessLayer.Services
     {
         Task<ServiceResponse<ListResult<UserOrganizationResult>>> ListUserOrganizations(ListUserOrganizations command);
         Task<ServiceResponse<UserOrganizationResult>> InsertOrganization(InsertOrganization command);
-        Task<ServiceResponse<UserOrganizationResult>> UpdateOrganization(UpdateOrganizationInfo command);
+        Task<ServiceResponse<UserOrganizationResult>> UpdateOrganization(UpdateOrganization command);
     }
 }

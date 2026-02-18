@@ -5,3 +5,8 @@ export type GetUserOrganizationDto = {
    appUserId: number;
    organizationRoleId?: number;
 };
+
+export type InsertUpdateOrganizationDto = {
+   name: string;
+   url: string;
+};

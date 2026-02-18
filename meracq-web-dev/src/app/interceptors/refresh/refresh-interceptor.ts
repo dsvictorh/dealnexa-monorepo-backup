@@ -66,6 +66,7 @@ const refreshSession = (
                   text: 'Session has been terminated. Please log in again',
                   type: MessageTypes.Warning
                };
+
                return EMPTY;
             }
 

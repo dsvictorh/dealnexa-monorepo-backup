@@ -92,21 +92,21 @@ namespace Meracq.Net.Sdk.Auth
         {
             var organization = await this._database.Organization
                 .AsNoTracking()
-                .FirstOrDefaultAsync(o =>
-                o.Id == organizationId
-                && (
-                    // User is the organizaton owner
-                    o.AppUserId == appUserId
+                .FirstOrDefaultAsync(o => o.Id == organizationId
+                    && !o.IsDeleted
+                    && (
+                        // User is the organizaton owner
+                        o.AppUserId == appUserId
 
-                    // As organization member user is role of similar or greater rank
-                    || this._database.OrganizationMember.Any(om =>
-                        om.OrganizationId == o.Id
-                        && om.AppUserId == appUserId
-                        && om.OrganizationRoleId <= organizationRoleId
-                        && !om.IsSuspended
+                        // As organization member user is role of similar or greater rank
+                        || this._database.OrganizationMember.Any(om =>
+                            om.OrganizationId == o.Id
+                            && om.AppUserId == appUserId
+                            && om.OrganizationRoleId <= organizationRoleId
+                            && !om.IsSuspended
+                        )
                     )
-                )
-            );
+                );
 
             return (organization != null, organization?.AppUserId);
         }
@@ -129,8 +129,9 @@ namespace Meracq.Net.Sdk.Auth
             var company = await this._database.Company
                 .AsNoTracking()
                 .Include(c => c.Organization)
-                .FirstOrDefaultAsync(c =>
-                    c.Id == companyId
+                .FirstOrDefaultAsync(c => c.Id == companyId
+                    && !c.IsDeleted
+                    && !c.Organization.IsDeleted
                     && (
                         // User is the organizaton owner
                         c.Organization.AppUserId == appUserId
@@ -145,13 +146,13 @@ namespace Meracq.Net.Sdk.Auth
                                 om.OrganizationRoleId <= organizationRoleId
 
                                 // As team member of team assigned to company user is role of similar or greater rank
-                                || this._database.CompanyTeam.Any(ct =>
-                                       ct.CompanyId == c.Id
-                                        && this._database.OrganizationTeamMember.Any(otm =>
-                                           otm.OrganizationTeamId == ct.OrganizationTeamId
-                                            && otm.OrganizationMemberId == om.Id
-                                            && otm.CompanyRoleId <= companyRoleId
-                                    ))
+                                || this._database.CompanyTeam.Any(ct => ct.CompanyId == c.Id
+                                    && this._database.OrganizationTeamMember.Any(otm =>
+                                        otm.OrganizationTeamId == ct.OrganizationTeamId
+                                        && otm.OrganizationMemberId == om.Id
+                                        && otm.CompanyRoleId <= companyRoleId
+                                    )
+                                )
 
                                 // As member assigned to company user is role of similar or greater rank
                                 || this._database.CompanyMember.Any(cm =>
@@ -185,8 +186,9 @@ namespace Meracq.Net.Sdk.Auth
                 .Include(d => d.Company)
                 .ThenInclude(c => c.Organization)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(d =>
-                    d.Id == dealId
+                .FirstOrDefaultAsync(d => d.Id == dealId
+                    && !d.Company.IsDeleted
+                    && !d.Company.Organization.IsDeleted
                     && (
                         // User is the organizaton owner
                         d.Company.Organization.AppUserId == appUserId
@@ -223,14 +225,14 @@ namespace Meracq.Net.Sdk.Auth
                         )
 
                         // User is a deal user
-                        || (this._database.DealUser.Any(du =>
-                            du.DealId == dealId
-                            && du.AppUserId == appUserId
-                            // As user assigned to deal user has exact permission or no permission is specified
-                            && this._database.DealUserPermission.Any(dup =>
-                                dup.DealUserId == du.Id
-                                && (dealPermissionId == 0 || dup.DealPermissionId == dealPermissionId)
-                            ))
+                        || (this._database.DealUser.Any(du => du.DealId == dealId
+                                && du.AppUserId == appUserId
+                                // As user assigned to deal user has exact permission or no permission is specified
+                                && this._database.DealUserPermission.Any(dup =>
+                                    dup.DealUserId == du.Id
+                                    && (dealPermissionId == 0 || dup.DealPermissionId == dealPermissionId)
+                                )
+                            )
                         )
                     )
                 );

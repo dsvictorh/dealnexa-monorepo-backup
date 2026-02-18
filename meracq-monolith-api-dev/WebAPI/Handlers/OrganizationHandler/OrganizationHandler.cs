@@ -31,7 +31,7 @@ namespace WebApi.Handlers
             return response;
         }
         
-        public async Task<ActionResult<ApiResponse>> HandleInsertOrganization(ApiResponse response, UserAuthorizationClaims claims, InsertOrganizationDto data)
+        public async Task<ActionResult<ApiResponse>> HandleInsertOrganization(ApiResponse response, UserAuthorizationClaims claims, InsertUpdateOrganizationDto data)
         {
             var command = claims.Adapt<InsertOrganization>();
             data.Adapt(command);
@@ -42,10 +42,10 @@ namespace WebApi.Handlers
             return response;
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleUpdateOrganizationInfo(ApiResponse response, UpdateOrganizationInfoDto data, int organizationId)
+        public async Task<ActionResult<ApiResponse>> HandleUpdateOrganizationInfo(ApiResponse response, UserAuthorizationClaims claims, InsertUpdateOrganizationDto data)
         {
-            var command = data.Adapt<UpdateOrganizationInfo>();
-            command.Id = organizationId;
+            var command = claims.Adapt<UpdateOrganization>();
+            data.Adapt(command);
 
             var serviceResponse = await this._organizationService.UpdateOrganization(command);
             //TODO: create a better mapping structure for status codes to not explicitly ask for codes

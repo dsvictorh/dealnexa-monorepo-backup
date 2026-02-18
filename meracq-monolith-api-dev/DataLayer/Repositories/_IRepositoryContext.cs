@@ -14,6 +14,7 @@ namespace DataLayer.Repositories
         IRepository<DealUser> DealUser { get; }
         IRepository<Organization> Organization { get; }
         IRepository<OrganizationMember> OrganizationMember { get; }
+        IRepository<OrganizationTeam> OrganizationTeam { get; }
         IRepository<OrganizationTeamMember> OrganizationTeamMember { get; }
         Task<int> SaveChangesAsync();
         Task<IDbContextTransaction> BeginTransactionAsync();

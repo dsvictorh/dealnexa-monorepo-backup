@@ -1,10 +1,7 @@
-import { IMessage } from '../../../interfaces';
-import { Validator } from '../../../utils';
+import { IMessage } from '@meracq/common/interfaces';
+import { Validator } from '@meracq/common/utils';
 
-export type MfaInfoDto = {
-   oob: string;
-   code: string;
-};
+import { MfaInfoDto } from './session.dtos';
 
 export class MfaInfoDtoValidator {
    public static validate(dto: MfaInfoDto): Record<string, IMessage[]> {

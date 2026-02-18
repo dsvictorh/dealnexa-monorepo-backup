@@ -1,7 +1,6 @@
 ﻿using BusinessLayer.Commands;
 using BusinessLayer.Constants;
 using BusinessLayer.Extensions;
-using BusinessLayer.Models;
 using BusinessLayer.Results;
 using BusinessLayer.Utils;
 using DataLayer.Constants;
@@ -67,7 +66,7 @@ namespace BusinessLayer.Services
             if (!await this._context.Organization.Query.AnyAsync(o => o.Id == command.OrganizationId))
             {
                 var (organizationKey, organizationLabel) = ValidationField.Set(nameof(command.OrganizationId), "Id");
-                response.Messages[organizationKey] = [$"{nameof(Organization).SplitPascalCase()} does not exist in the system"];
+                response.Messages[organizationKey] = [$"{nameof(Organization)} does not exist in the system"];
                 response.Success = false;
                 return response;
             }
@@ -98,7 +97,7 @@ namespace BusinessLayer.Services
         {
             var response = new ServiceResponse<OrganizationMemberResult>();
 
-            if (command.Id == command.CommandOrganizationOwnerId)
+            if (command.OrganizationMemberId == command.CommandOrganizationOwnerId)
             {
                 response.StatusCode = HttpStatusCode.Forbidden;
                 response.Success = false;
@@ -108,13 +107,13 @@ namespace BusinessLayer.Services
 
             var organizationMember = await this._context.OrganizationMember.Query
                 .Include(om => om.AppUser)
-                .FirstOrDefaultAsync(om => om.Id == command.Id);
+                .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId && om.OrganizationId == command.OrganizationId);
 
             if (organizationMember == null)
             {
                 response.StatusCode = HttpStatusCode.NotFound;
                 response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization member does not exist"]);
+                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, [$"{nameof(OrganizationMember).SplitPascalCase()} does not exist in the system"]);
                 return response;
             }
 
@@ -144,13 +143,13 @@ namespace BusinessLayer.Services
             var organizationMember = await this._context.OrganizationMember.Query
                 .Include(om => om.AppUser)
                 .Include(om => om.OrganizationRole)
-                .FirstOrDefaultAsync(om => om.Id == command.Id);
+                .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId && om.OrganizationId == command.OrganizationId);
 
             if (organizationMember == null)
             {
                 response.StatusCode = HttpStatusCode.NotFound;
                 response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization member does not exist"]);
+                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, [$"{nameof(OrganizationMember).SplitPascalCase()} does not exist in the system"]);
                 return response;
             }
 

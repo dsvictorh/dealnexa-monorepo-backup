@@ -45,9 +45,11 @@ builder.Services.AddBusinessLayer();
 builder.Services.AddOrganizationAuthorization("Name=MeracqMonolithDb");
 
 //HANDLERS
-builder.Services.AddScoped<IAppUserHandler, AppUserHandler>();  
+builder.Services.AddScoped<IAppUserHandler, AppUserHandler>();
+builder.Services.AddScoped<ICompanyHandler, CompanyHandler>();
 builder.Services.AddScoped<IOrganizationHandler, OrganizationHandler>();
 builder.Services.AddScoped<IOrganizationMemberHandler, OrganizationMemberHandler>();
+builder.Services.AddScoped<IOrganizationTeamHandler, OrganizationTeamHandler>();
 
 var app = builder.Build();
 

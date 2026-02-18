@@ -7,7 +7,7 @@ namespace WebApi.Handlers
     public interface IOrganizationHandler
     {
         Task<ActionResult<ApiResponse>> HandleListUserOrganizations(ApiResponse response, UserAuthorizationClaims claims);
-        Task<ActionResult<ApiResponse>> HandleInsertOrganization(ApiResponse response, UserAuthorizationClaims claims, InsertOrganizationDto data);
-        Task<ActionResult<ApiResponse>> HandleUpdateOrganizationInfo(ApiResponse response, UpdateOrganizationInfoDto data, int organizationId);
+        Task<ActionResult<ApiResponse>> HandleInsertOrganization(ApiResponse response, UserAuthorizationClaims claims, InsertUpdateOrganizationDto data);
+        Task<ActionResult<ApiResponse>> HandleUpdateOrganizationInfo(ApiResponse response, UserAuthorizationClaims claims, InsertUpdateOrganizationDto data);
     }
 }

@@ -19,7 +19,7 @@ public partial class Organization
 
     public DateTime? CreatedAt { get; set; }
 
-    public bool? IsDeleted { get; set; }
+    public bool IsDeleted { get; set; }
 
     public virtual AppUser AppUser { get; set; } = null!;
 

@@ -81,7 +81,7 @@
    <meracq-form (formSubmit)="handleCreateUpdateMemberModalSubmit()">
       <meracq-typeahead
          descriptionKey="authEmail"
-         id="created-update-member-user"
+         id="create-update-member-user"
          label="User"
          labelKey="authName"
          name="user"
@@ -93,7 +93,7 @@
          [(value)]="memberAppUser"
          (input)="cleanValidation('appUserId')" />
       <meracq-select
-         id="created-update-member-role"
+         id="create-update-member-role"
          inputKey="value"
          label="Role"
          labelKey="label"
@@ -128,7 +128,7 @@
             variation="primary"
             [fullWidth]="true"
             [loading]="loading()">
-            Create
+            {{ isNewMember ? 'Create' : 'Update' }}
          </meracq-button>
       </meracq-button-line>
    </meracq-form>

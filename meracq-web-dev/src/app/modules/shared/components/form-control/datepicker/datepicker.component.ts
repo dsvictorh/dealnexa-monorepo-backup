@@ -1,7 +1,6 @@
 import {
    ChangeDetectionStrategy,
    Component,
-   ComponentRef,
    computed,
    effect,
    ElementRef,
@@ -15,10 +14,9 @@ import { format, isValid, parse } from 'date-fns';
 import { Subject, takeUntil } from 'rxjs';
 import { v4 as uuid } from 'uuid';
 
-import { Months } from '@meracq/common/enums';
+import { monthLabels, Months } from '@meracq/common/enums';
 import { State } from '@meracq/state';
 
-import { IconComponent } from '../../icon/icon.component';
 import { FormControlBase } from '../form-control.base';
 
 @Component({
@@ -35,6 +33,7 @@ export class DatepickerComponent extends FormControlBase<Date> {
    public readonly calendarOpen = signal(false);
    public readonly calendarMonth = signal(0);
    public readonly calendarYear = signal(0);
+   public readonly activeView = signal<'day' | 'month'>('day');
 
    public readonly calendarMonthName = computed(() => format(this.currentMonthFirstDay(), 'MMMM'));
    public readonly currentMonthFirstDay = computed(() => new Date(this.calendarYear(), this.calendarMonth(), 1));
@@ -76,13 +75,17 @@ export class DatepickerComponent extends FormControlBase<Date> {
       () => this.value().getMonth() == this.calendarMonth() && this.value().getFullYear() == this.calendarYear()
    );
 
-   public readonly toggle = viewChild<ComponentRef<IconComponent>>('toggle');
-   public readonly calendar = viewChild<ElementRef>('calendar');
+   public readonly toggle = viewChild('toggle', { read: ElementRef });
+   public readonly textbox = viewChild<ElementRef>('textbox');
+   public readonly day = viewChild<ElementRef>('day');
+   public readonly month = viewChild<ElementRef>('month');
 
    public readonly globalClickId: string;
    public readonly datePattern: string;
-   public readonly datePatternRegex: RegExp;
 
+   public monthLabels = monthLabels;
+
+   private readonly datePatternRegex: RegExp;
    private readonly unsubscribe: Subject<void>;
 
    private readonly state = inject(State);
@@ -115,7 +118,15 @@ export class DatepickerComponent extends FormControlBase<Date> {
             return;
          }
 
-         setTimeout(() => this.calendar().nativeElement.focus());
+         this.activeView.set('day');
+      });
+
+      effect(() => {
+         if (!this.calendarOpen()) {
+            return;
+         }
+
+         (this[this.activeView()]() as ElementRef)?.nativeElement.focus();
       });
    }
 
@@ -153,9 +164,12 @@ export class DatepickerComponent extends FormControlBase<Date> {
       const date = new Date(this.calendarYear(), this.calendarMonth(), day);
       this.valueChange.emit(date);
       this.calendarOpen.set(false);
+      this.textbox().nativeElement.focus();
    }
 
-   public increaseDay(amount: number): void {
+   public increaseDay(e: Event, amount: number): void {
+      e.preventDefault();
+
       const date = new Date(
          this.calendarYear(),
          this.calendarMonth(),
@@ -166,7 +180,9 @@ export class DatepickerComponent extends FormControlBase<Date> {
       this.valueChange.emit(date);
    }
 
-   public decreaseDay(amount: number): void {
+   public decreaseDay(e: Event, amount: number): void {
+      e.preventDefault();
+
       const date = new Date(
          this.calendarYear(),
          this.calendarMonth(),
@@ -177,7 +193,14 @@ export class DatepickerComponent extends FormControlBase<Date> {
       this.valueChange.emit(date);
    }
 
-   public increaseMonth(): void {
+   public selectMonth(month: number): void {
+      this.calendarMonth.set(month);
+      this.activeView.set('day');
+   }
+
+   public increaseMonth(e: Event): void {
+      e.preventDefault();
+
       this.calendarMonth.update((prev) => {
          if (prev >= Months.December) {
             this.calendarYear.update((prevYear) => prevYear + 1);
@@ -189,7 +212,9 @@ export class DatepickerComponent extends FormControlBase<Date> {
       });
    }
 
-   public decreaseMonth(): void {
+   public decreaseMonth(e: Event): void {
+      e.preventDefault();
+
       this.calendarMonth.update((prev) => {
          if (prev <= Months.January) {
             this.calendarYear.update((prevYear) => prevYear - 1);
@@ -199,5 +224,30 @@ export class DatepickerComponent extends FormControlBase<Date> {
 
          return prev - 1;
       });
+   }
+
+   public handleYearInput(e: Event): void {
+      const value = (e.target as HTMLInputElement).value;
+      if (value.length != 4) {
+         return;
+      }
+
+      const year = parseInt(value);
+      if (year < 1000) {
+         this.calendarYear.set(this.value().getFullYear());
+         return;
+      }
+
+      this.calendarYear.set(year);
+   }
+
+   public handleYearEnter(e: Event): void {
+      e.preventDefault();
+      (this[this.activeView()]() as ElementRef).nativeElement.focus();
+   }
+
+   public handleKeyboardClose(): void {
+      this.calendarOpen.set(false);
+      this.toggle().nativeElement.focus();
    }
 }

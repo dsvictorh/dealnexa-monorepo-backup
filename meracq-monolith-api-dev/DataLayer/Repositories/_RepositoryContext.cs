@@ -18,6 +18,7 @@ namespace DataLayer.Repositories
         public IRepository<DealUser> DealUser { get; }
         public IRepository<Organization> Organization { get; }
         public IRepository<OrganizationMember> OrganizationMember { get; }
+        public IRepository<OrganizationTeam> OrganizationTeam { get; }
         public IRepository<OrganizationTeamMember> OrganizationTeamMember { get; }
 
         public RepositoryContext(MeracqMonolithDb database)
@@ -31,6 +32,7 @@ namespace DataLayer.Repositories
             this.DealUser = new DealUserRepository(database);
             this.Organization = new OrganizationRepository(database);
             this.OrganizationMember = new OrganizationMemberRepository(database);
+            this.OrganizationTeam = new OrganizationTeamRepository(database);
             this.OrganizationTeamMember = new OrganizationTeamMemberRepository(database);
         }
 

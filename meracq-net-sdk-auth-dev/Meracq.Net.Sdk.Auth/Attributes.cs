@@ -14,7 +14,7 @@
 
         /// <param name="organizationRole">Minimum organization rank required.</param>
         public AuthorizeOrganizationAttribute(
-            OrganizationRoles organizationRole = OrganizationRoles.Member
+            OrganizationRoles organizationRole = OrganizationRoles.None
         )
         {
             this.OrganizationRole = organizationRole;
@@ -41,8 +41,8 @@
         /// <param name="companyRole">Minimum company rank required.</param>
         /// <param name="organizationRole">Minimum organization rank required.</param>
         public AuthorizeCompanyAttribute(
-            CompanyRoles companyRole = CompanyRoles.Read,
-            OrganizationRoles organizationRole = OrganizationRoles.Member
+            CompanyRoles companyRole = CompanyRoles.None,
+            OrganizationRoles organizationRole = OrganizationRoles.Admin
         )
         {
             this.CompanyRole = companyRole;
@@ -77,8 +77,8 @@
         /// <param name="organizationRole">Minimum organization rank required.</param>
         public AuthorizeDealAttribute(
             DealPermissions dealPermission = DealPermissions.None,
-            CompanyRoles companyRole = CompanyRoles.Read,
-            OrganizationRoles organizationRole = OrganizationRoles.Member
+            CompanyRoles companyRole = CompanyRoles.Write,
+            OrganizationRoles organizationRole = OrganizationRoles.Admin
         )
         {
             this.DealPermission = dealPermission;

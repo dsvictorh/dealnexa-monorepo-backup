@@ -14,8 +14,12 @@ import { Router } from '@angular/router';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { OrganizationApi, SessionApi, UserApi } from '@meracq/apis';
-import { UserValidations } from '@meracq/common/constants';
-import { GetUserOrganizationDto, InsertOrganizationDtoValidator, TokenDataDto } from '@meracq/common/dtos';
+import {
+   GetUserOrganizationDto,
+   InsertOrganizationDtoValidator,
+   TokenDataDto,
+   UserValidations
+} from '@meracq/common/dtos';
 import { MessageTypes } from '@meracq/common/enums';
 import { AccessibleClickEvent, IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';

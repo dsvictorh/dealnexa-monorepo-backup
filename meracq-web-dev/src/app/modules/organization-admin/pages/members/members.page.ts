@@ -149,10 +149,6 @@ export class MembersPage implements OnInit {
       }
    }
 
-   public isMemberOwner(member: OrganizationMember): boolean {
-      return this.state.activeOrganization.value.appUserId == member.appUser.id;
-   }
-
    public cleanValidation(key: string): void {
       Validator.cleanSignal(key, this.memberValidations);
    }

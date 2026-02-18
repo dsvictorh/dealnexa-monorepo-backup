@@ -7,14 +7,14 @@
 
     public class InsertOrganization
     {
-        public required int AppUserId { get; set; }
         public required string Name { get; set; }
         public required string Url { get; set; }
+        public required int AppUserId { get; set; }
     }
 
-    public class UpdateOrganizationInfo
+    public class UpdateOrganization
     {
-        public required int Id { get; set; }
+        public required int OrganizationId { get; set; }
         public required string Name { get; set; }
         public required string Url { get; set; }
     }

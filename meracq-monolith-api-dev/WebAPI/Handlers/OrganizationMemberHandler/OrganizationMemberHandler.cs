@@ -48,7 +48,7 @@ namespace WebApi.Handlers
         {
             var command = claims.Adapt<UpdateOrganizationMember>();
             data.Adapt(command);
-            command.Id = organizationMemberId;
+            command.OrganizationMemberId = organizationMemberId;
 
             var serviceResponse = await this._organizationMemberService.UpdateOrganizationMember(command);
             //TODO: create a better mapping structure for status codes to not explicitly ask for codes
@@ -69,7 +69,7 @@ namespace WebApi.Handlers
         public async Task<ActionResult<ApiResponse>> HandleDeleteOrganizationMember(ApiResponse response, UserAuthorizationClaims claims, int organizationMemberId)
         {
             var command = claims.Adapt<DeleteOrganizationMember>();
-            command.Id = organizationMemberId;
+            command.OrganizationMemberId = organizationMemberId;
 
             var serviceResponse = await this._organizationMemberService.DeleteOrganizationMember(command);
             //TODO: create a better mapping structure for status codes to not explicitly ask for codes

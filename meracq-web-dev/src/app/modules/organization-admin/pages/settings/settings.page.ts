@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { OrganizationApi } from '@meracq/apis';
-import { GetUserOrganizationDto, UpdateOrganizationDtoValidator } from '@meracq/common/dtos';
+import { GetUserOrganizationDto, InsertUpdateCompanyDtoValidator } from '@meracq/common/dtos';
 import { MessageTypes } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
@@ -57,7 +57,7 @@ export class SettingsPage {
             url: this.organizationUrl()
          };
 
-         const validations = UpdateOrganizationDtoValidator.validate(dto);
+         const validations = InsertUpdateCompanyDtoValidator.validate(dto);
          if (!Validator.isValid(validations)) {
             this.organizationValidations.set(validations);
             return;

@@ -11,13 +11,7 @@ namespace WebApi.DataTransferObjects
         public OrganizationRoles OrganizationRole { get; set; }
     }
 
-    public class InsertOrganizationDto
-    {
-        public string? Name { get; set; }
-        public string? Url { get; set; }
-    }
-
-    public class UpdateOrganizationInfoDto
+    public class InsertUpdateOrganizationDto
     {
         public string? Name { get; set; }
         public string? Url { get; set; }

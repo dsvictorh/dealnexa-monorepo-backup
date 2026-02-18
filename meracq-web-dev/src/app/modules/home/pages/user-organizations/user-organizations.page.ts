@@ -4,8 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { OrganizationApi } from '@meracq/apis';
-import { UserValidations } from '@meracq/common/constants';
-import { GetUserOrganizationDto } from '@meracq/common/dtos';
+import { GetUserOrganizationDto, UserValidations } from '@meracq/common/dtos';
 import { Session, UserOrganization } from '@meracq/models';
 import { State } from '@meracq/state';
 
@@ -18,9 +17,6 @@ import { State } from '@meracq/state';
 })
 export class UserOrganizationsPage implements OnInit {
    public readonly organizations = signal<UserOrganization[]>([]);
-   /* TEMP VALUES FOR COMPONENT TESTING */
-   public readonly date = signal(new Date('2025-12-01'));
-   /* END TEMP */
 
    public readonly userSession: Signal<Session>;
 

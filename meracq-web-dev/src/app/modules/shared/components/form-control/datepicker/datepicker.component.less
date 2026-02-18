@@ -12,7 +12,7 @@
    font-size: 2.2rem;
    font-weight: 200;
    position: absolute;
-   top: calc(50% - 1rem);
+   top: calc(50% - 1.1rem);
    right: 1rem;
    cursor: pointer;
 
@@ -25,29 +25,35 @@
    position: absolute;
    top: 100%;
    margin-top: 1rem;
+   padding-bottom: 1rem;
    width: 100%;
    max-width: 35rem;
-   max-height: 40rem;
-   overflow: auto;
-   z-index: 10;
 
-   ul {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 1rem;
-      font-size: 1.2rem;
-      box-shadow: none;
+   ul:focus {
+      animation: invisible-focus 0.4s 0.1s linear forwards;
    }
+}
+
+.day-view {
+   display: grid;
+   grid-template-columns: repeat(7, 1fr);
+   gap: 1rem;
+   font-size: 1.2rem;
+
+   .mobile({
+      gap: 0;
+   });
 
    li {
       width: 3.2rem;
       height: 3.2rem;
-      padding: 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0.4rem;
       cursor: default;
+
+      .mobile({
+         width: 3rem;
+         height: 3rem;
+         padding: 0.3rem;
+      });
 
       &.header {
          color: var(--color-gray-3);
@@ -64,11 +70,36 @@
             border: solid 0.2rem var(--color-gray-3);
          }
       }
+   }
+}
+
+.month-year-view {
+   li {
+      cursor: pointer;
+      border: solid 0.2rem transparent;
+
+      &:hover {
+         border-color: var(--color-gray-3);
+      }
 
       &.active {
+         border-color: var(--color-black);
          background: var(--color-black);
          color: var(--color-white);
       }
+   }
+}
+
+li {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   border-radius: 0.4rem;
+   padding: 0.5rem;
+
+   &.active {
+      background: var(--color-black);
+      color: var(--color-white);
    }
 }
 
@@ -83,6 +114,11 @@ header {
       font-weight: 200;
       cursor: pointer;
       user-select: none;
+      border: solid 0.2rem transparent;
+
+      .mobile({
+         font-size: 2.2rem;
+      });
    }
 }
 
@@ -90,6 +126,45 @@ h4 {
    font-family: var(--font-nunito);
    display: flex;
    justify-content: center;
-   gap: 0.5rem;
-   margin: 0;
+   gap: 0.4Wrem;
+   margin: 0.3rem 0 0;
+
+   .mobile({
+      font-size: 1.5rem;
+   });
+
+   span {
+      cursor: pointer;
+      border: solid 0.2rem transparent;
+      padding: 0.3rem;
+      border-radius: 0.4rem;
+
+      &:hover {
+         border-color: var(--color-gray-3);
+      }
+   }
+
+   input.year {
+      padding: 0.2rem;
+      height: auto;
+      width: 5rem;
+      appearance: none;
+      font-size: inherit;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.2;
+      border-radius: 0.4rem;
+      border: solid 0.2rem transparent;
+      cursor: pointer;
+
+      &:hover {
+         border-color: var(--color-gray-3);
+      }
+
+      &:focus {
+         box-shadow: none;
+         border-color: var(--color-gray-1);
+         border-radius: 0.4rem;
+      }
+   }
 }

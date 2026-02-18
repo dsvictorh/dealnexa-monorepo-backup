@@ -7,8 +7,10 @@ using WebApi.Validators;
 
 namespace WebApi.Controllers
 {
-    [Route("organizations/{organizationId:int}/organization-members")]
+
     [ApiController]
+    [Route("organizations/{organizationId:int}/organization-members")]
+    [AuthorizeOrganization(OrganizationRoles.Admin)]
     public class OrganizationMemberController : ControllerBase
     {
         private readonly IOrganizationMemberHandler _organizationMemberHandler;
@@ -21,7 +23,6 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> ListUserOrganizationMembers([FromQuery] FilterOrganizationMemberDto data)
         { 
             var response = new ApiResponse();
@@ -39,7 +40,6 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> InsertOrganizationMember(InsertOrganizationMemberDto data)
         {
             var response = new ApiResponse();
@@ -57,8 +57,7 @@ namespace WebApi.Controllers
 
         [HttpPut]
         [Route("{organizationMemberId:int}")]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
-        public async Task<ActionResult<ApiResponse>> UpdateOrganizationMember(int organizationMemberId, UpdateOrganizationMemberDto data)
+        public async Task<ActionResult<ApiResponse>> UpdateOrganizationMember(UpdateOrganizationMemberDto data, int organizationMemberId)
         {
             var response = new ApiResponse();
             response.Success = OrganizationMemberValidator.ValidateUpdateOrganizationMember(data, response.Messages);
@@ -75,7 +74,6 @@ namespace WebApi.Controllers
 
         [HttpDelete]
         [Route("{organizationMemberId:int}")]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> DeleteOrganizationMember(int organizationMemberId)
         {
             var response = new ApiResponse();

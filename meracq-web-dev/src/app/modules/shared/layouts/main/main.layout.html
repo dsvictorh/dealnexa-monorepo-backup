@@ -42,6 +42,14 @@
          <li>
             <a
                routerLinkActive="active"
+               [routerLink]="`/organization/${url}/admin/companies`">
+               <meracq-icon icon="card_travel" />
+               <span>Portfolio Companies</span>
+            </a>
+         </li>
+         <li>
+            <a
+               routerLinkActive="active"
                [routerLink]="`/organization/${url}/admin/settings`">
                <meracq-icon icon="settings" />
                <span>Settings</span>
@@ -156,7 +164,7 @@
          <meracq-textbox
             id="new-org-name"
             label="Name"
-            name="organization"
+            name="name"
             type="text"
             [messages]="messages['name']"
             [required]="true"
