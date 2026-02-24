@@ -44,7 +44,7 @@ namespace WebApi.Middlewares
             if (action != null)
             {
                 var authorizeOrganization = endpoint!.Metadata.GetMetadata<AuthorizeOrganizationAttribute>();
-                var authorizeCompany = endpoint.Metadata.GetMetadata<AuthorizeCompanyAttribute>();
+                var authorizeOrganizationCompany = endpoint.Metadata.GetMetadata<AuthorizeOrganizationCompanyAttribute>();
                 var authorizeDeal = endpoint.Metadata.GetMetadata<AuthorizeDealAttribute>();
                 var authorize = endpoint.Metadata.GetMetadata<AuthorizeAttribute>();
                 var validationParameters = new TokenValidationParameters
@@ -68,7 +68,7 @@ namespace WebApi.Middlewares
                         action.ActionName,
                         validationParameters,
                         authorizeOrganization,
-                        authorizeCompany,
+                        authorizeOrganizationCompany,
                         authorizeDeal,
                         authorize
                     );

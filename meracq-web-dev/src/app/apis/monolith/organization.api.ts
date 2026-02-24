@@ -15,8 +15,8 @@ export class OrganizationApi {
 
    private readonly _baseUrl = `${environment.api}/organizations`;
 
-   public listUserOrganizations(silentError: boolean = false): Observable<IApiResponse> {
-      return this.httpService.get(this._baseUrl, { accessToken: true, silentError });
+   public listUserOrganizations(): Observable<IApiResponse> {
+      return this.httpService.get(this._baseUrl, { accessToken: true });
    }
 
    public insertOrganization(data: InsertUpdateOrganizationDto): Observable<IApiResponse> {

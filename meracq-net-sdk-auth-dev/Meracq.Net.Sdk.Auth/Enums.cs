@@ -7,12 +7,12 @@
     public enum OrganizationRoles
     {
         /// <summary>
-        /// Allows access only to the organization owner.
+        /// No organization role
         /// </summary>
         None,
 
         /// <summary>
-        /// Allows access to organization administrators.
+        /// Organization administrators.
         /// </summary>
         Admin,
 
@@ -23,24 +23,23 @@
     }
 
     /// <summary>
-    /// Defines company-level roles used to evaluate authorization requirements
+    /// Defines organization-company-level roles used to evaluate authorization requirements
     /// and role hierarchy within a company context.
     /// </summary>
-    public enum CompanyRoles
+    public enum OrganizationCompanyRoles
     {
         /// <summary>
-        /// Allows access only to organization administrators and owner.
-        /// No access to company members
+        /// No organization company role
         /// </summary>
         None,
 
         /// <summary>
-        /// Allows read and write access to company resources.
+        /// Organzation company members with write access.
         /// </summary>
         Write,
 
         /// <summary>
-        /// Allows read-only access to company resources.
+        /// Organization company member with read access.
         /// </summary>
         Read
     }
@@ -49,8 +48,11 @@
     /// Defines permissions used to evaluate authorization requirements
     /// within a deal context.
     /// </summary>
-    public enum DealPermissions : long
+    public enum DealPermissions
     {
+        /// <summary>
+        /// No deal permission
+        /// </summary>
         None,
         OverviewView,
         ApprovalsView,

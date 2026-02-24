@@ -7,7 +7,8 @@ using WebApi.Validators;
 
 namespace WebApi.Controllers
 {
-    [Route("organizations/{organizationId:int}/organization-teams")]
+    [Route("organizations/{organizationId:int}/teams")]
+    [AuthorizeOrganization(OrganizationRoles.Admin)]
     [ApiController]
     public class OrganizationTeamController : ControllerBase
     {
@@ -21,7 +22,6 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> ListOrganizationTeams([FromQuery] FilterOrganizationTeamDto data)
         {
             var response = new ApiResponse();
@@ -38,11 +38,10 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> InsertOrganizationTeam(InsertUpdateOrganizationTeamDto data)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationTeamValidator.ValidateInsertUpdateOrganizationTeam(data, response.Messages);
+            response.Success = OrganizationTeamValidator.ValidateInsertUpdate(data, response.Messages);
 
             if (!response.Success)
             {
@@ -56,11 +55,10 @@ namespace WebApi.Controllers
 
         [HttpPut]
         [Route("{organizationTeamId:int}")]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> UpdateOrganizationTeam(InsertUpdateOrganizationTeamDto data, int organizationTeamId)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationTeamValidator.ValidateInsertUpdateOrganizationTeam(data, response.Messages);
+            response.Success = OrganizationTeamValidator.ValidateInsertUpdate(data, response.Messages);
 
             if (!response.Success)
             {
@@ -74,7 +72,6 @@ namespace WebApi.Controllers
 
         [HttpDelete]
         [Route("{organizationTeamId:int}")]
-        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> DeleteOrganizationTeam(int organizationTeamId)
         {
             var response = new ApiResponse();

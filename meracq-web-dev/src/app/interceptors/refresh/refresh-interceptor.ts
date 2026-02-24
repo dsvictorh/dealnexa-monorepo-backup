@@ -1,7 +1,7 @@
 import { HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 
-import { EMPTY, finalize, Observable, Subject, switchMap, throwError, timeout } from 'rxjs';
+import { catchError, EMPTY, finalize, Observable, Subject, switchMap, throwError, timeout } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 import { SessionApi } from '@meracq/apis';
@@ -53,20 +53,19 @@ const refreshSession = (
 ): Observable<HttpEvent<unknown>> => {
    return timeRequest(
       sessionApi.refreshSession().pipe(
+         catchError(() => {
+            state.siteMessage.value = {
+               text: 'Your session failed to refresh unexpectedly. Please log in again or contact support',
+               type: MessageTypes.Warning
+            };
+            tokensRefreshOperation.next(null);
+            state.logout();
+            return EMPTY;
+         }),
          switchMap((response) => {
             if (!response.success) {
                tokensRefreshOperation.next(null);
                state.logout();
-
-               if (response.data != Interceptor.EXPIRED_OR_INVALID_REFRESH_TOKEN) {
-                  console.error('Session failed to refresh unexpectedly');
-               }
-
-               state.siteMessage.value = {
-                  text: 'Session has been terminated. Please log in again',
-                  type: MessageTypes.Warning
-               };
-
                return EMPTY;
             }
 
@@ -134,7 +133,7 @@ const setTakingLongTimeout = (state: State, fromInterceptor: boolean): NodeJS.Ti
 
    return setTimeout(() => {
       state.siteMessage.value = {
-         text: 'Action taking long. Please wait...',
+         text: 'The server taking longer than usual to respond. Please wait...',
          type: MessageTypes.Warning
       };
    }, environment.takingTooLongSeconds * 1000);

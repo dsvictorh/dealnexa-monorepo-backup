@@ -14,6 +14,7 @@ export abstract class FormUnlabeledControlBase<T> implements IUnlabeledFormContr
    public readonly tabIndex = input<number>();
    public readonly value = input<T>();
    public readonly messages = input<IMessage[]>();
+   public readonly deference = input<string>();
 
    public readonly valueChange = output<T | null | undefined>();
    public readonly accessibleClick = output<AccessibleClickEvent>();
@@ -23,6 +24,7 @@ export abstract class FormUnlabeledControlBase<T> implements IUnlabeledFormContr
    public readonly change = output<Event>();
    public readonly keydown = output<KeyboardEvent>();
    public readonly keyup = output<KeyboardEvent>();
+   public readonly undefered = output<void>();
 
    public abstract getEventValue(e: Event): T | null | undefined;
 

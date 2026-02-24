@@ -36,7 +36,7 @@ namespace WebApi.Controllers
         public async Task<ActionResult<ApiResponse>> InsertOrganization(InsertUpdateOrganizationDto data)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationValidator.ValidateInsertUpdateOrganization(data, response.Messages);
+            response.Success = OrganizationValidator.ValidateInsertUpdate(data, response.Messages);
             
             if (!response.Success)
             {
@@ -54,7 +54,7 @@ namespace WebApi.Controllers
         public async Task<ActionResult<ApiResponse>> UpdateOrganization(InsertUpdateOrganizationDto data)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationValidator.ValidateInsertUpdateOrganization(data, response.Messages);
+            response.Success = OrganizationValidator.ValidateInsertUpdate(data, response.Messages);
             
             if (!response.Success)
             {

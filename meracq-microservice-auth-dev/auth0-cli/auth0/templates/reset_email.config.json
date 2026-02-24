@@ -1,0 +1,7 @@
+{
+  "template": "reset_email",
+  "from": "ENV:AUTH0_EMAIL_TEMPLATE_FROM",
+  "subject": "{{ friendly_name }} - Reset Your Password",
+  "syntax": "liquid",
+  "enabled": true
+}

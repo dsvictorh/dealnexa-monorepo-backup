@@ -35,6 +35,21 @@ namespace ApiGateway.Controllers
             return await this._handler.HandleRegisterUser(response, data, cancellationToken);
         }
 
+        [HttpPost]
+        [Route("reset")]
+        public async Task<ActionResult<ApiResponse>> ResetUserPassword(UserIdentifierDto data, CancellationToken cancellationToken)
+        {
+            var response = new ApiResponse();
+            response.Success = UserIdentifierValidator.ValidateUserIdentifierEmail(data, response.Messages);
+
+            if (!response.Success)
+            {
+                return response;
+            }
+
+            return await this._handler.HandleResetUserPassword(response, data, cancellationToken);
+        }
+
         [HttpPatch]
         [Authorize]
         public async Task<ActionResult<ApiResponse>> UpdateUser(UserUpdateDto data, CancellationToken cancellationToken)
@@ -49,7 +64,7 @@ namespace ApiGateway.Controllers
 
             var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
-            return await this._handler.HandleUpdateUser(response, claims, data, cancellationToken);
+            return await this._handler.HandleUpdateUser(response, data, claims.AuthId, cancellationToken);
         }
 
         [HttpPatch]
@@ -67,7 +82,7 @@ namespace ApiGateway.Controllers
 
             var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
-            return await this._handler.HandleUpdateUserPassword(response, claims, data, cancellationToken);
+            return await this._handler.HandleUpdateUserPassword(response, data, claims.AuthId, cancellationToken);
         }
 
         [HttpPost]
@@ -78,22 +93,7 @@ namespace ApiGateway.Controllers
             var response = new ApiResponse();
             var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
-            return await this._handler.HandleVerifyUser(response, claims, cancellationToken);
-        }
-
-        [HttpPost]
-        [Route("reset")]
-        public async Task<ActionResult<ApiResponse>> ResetUserPassword(UserIdentifierDto data, CancellationToken cancellationToken)
-        {
-            var response = new ApiResponse();
-            response.Success = UserIdentifierValidator.ValidateUserIdentifierEmail(data, response.Messages);
-
-            if (!response.Success)
-            {
-                return response;
-            }
-
-            return await this._handler.HandleResetUserPassword(response, data, cancellationToken);
+            return await this._handler.HandleVerifyUser(response, claims.AuthId, cancellationToken);
         }
     }
 }

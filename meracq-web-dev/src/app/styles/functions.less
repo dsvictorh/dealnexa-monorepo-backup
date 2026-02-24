@@ -51,6 +51,12 @@
    }
 }
 
+.laptop-small(@rules) {
+   @media screen and (max-width: 1200px) {
+      @rules();
+   }
+}
+
 .laptop-height(@rules) {
    @media screen and (max-height: 768px) {
       @rules();

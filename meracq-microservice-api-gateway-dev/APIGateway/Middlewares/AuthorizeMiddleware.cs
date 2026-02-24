@@ -43,9 +43,9 @@ namespace ApiGateway.Middlewares
             var action = endpoint?.Metadata.GetMetadata<ControllerActionDescriptor>();
 
             if (action != null)
-            {
+            { 
                 var authorizeOrganization = endpoint!.Metadata.GetMetadata<AuthorizeOrganizationAttribute>();
-                var authorizeCompany = endpoint.Metadata.GetMetadata<AuthorizeCompanyAttribute>();
+                var authorizeOrganizationCompany = endpoint.Metadata.GetMetadata<AuthorizeOrganizationCompanyAttribute>();
                 var authorizeDeal = endpoint.Metadata.GetMetadata<AuthorizeDealAttribute>();
                 var authorize = endpoint.Metadata.GetMetadata<AuthorizeAttribute>();
                 var validationParameters = new TokenValidationParameters
@@ -69,7 +69,7 @@ namespace ApiGateway.Middlewares
                         action.ActionName,
                         validationParameters,
                         authorizeOrganization,
-                        authorizeCompany,
+                        authorizeOrganizationCompany,
                         authorizeDeal,
                         authorize
                     );

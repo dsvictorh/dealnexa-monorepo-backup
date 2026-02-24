@@ -1,7 +1,7 @@
 import {
    ChangeDetectionStrategy,
    Component,
-   effect,
+   computed,
    ElementRef,
    inject,
    OnDestroy,
@@ -14,16 +14,12 @@ import { Router } from '@angular/router';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { OrganizationApi, SessionApi, UserApi } from '@meracq/apis';
-import {
-   GetUserOrganizationDto,
-   InsertOrganizationDtoValidator,
-   TokenDataDto,
-   UserValidations
-} from '@meracq/common/dtos';
-import { MessageTypes } from '@meracq/common/enums';
+import { LocalStorage } from '@meracq/common/constants';
+import { GetUserOrganizationDto, OrganizationValidator, TokenDataDto, UserValidations } from '@meracq/common/dtos';
+import { MessageTypes, OrganizationRoles } from '@meracq/common/enums';
 import { AccessibleClickEvent, IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
-import { PropObject, Session, UserOrganization } from '@meracq/models';
+import { Session, UserOrganization } from '@meracq/models';
 import { State } from '@meracq/state';
 
 @Component({
@@ -37,14 +33,15 @@ export class MainLayout implements OnDestroy {
    public readonly menuExpanded = signal(false);
    public readonly orgExpanded = signal(false);
    public readonly userExpanded = signal(false);
-   public readonly title = signal('');
    public readonly newOrgModalOpen = signal(false);
    public readonly organizationName = signal('');
    public readonly organizationUrl = signal('');
    public readonly organizationValidations = signal<Record<string, IMessage[]>>({});
    public readonly verificationMessages = signal<IMessage[]>([]);
    public readonly loading = signal(false);
+   public readonly title = computed(() => this.siteTitle());
 
+   public readonly siteTitle: Signal<string>;
    public readonly userSession: Signal<Session>;
    public readonly userOrganizations: Signal<UserOrganization[]>;
    public readonly activeOrganization: Signal<UserOrganization>;
@@ -55,6 +52,7 @@ export class MainLayout implements OnDestroy {
    public readonly verifyEmailSentMessages: IMessage[];
 
    public USER_NOT_VERIFIED = UserValidations.USER_NOT_VERIFIED;
+   public OrganizationRoles = OrganizationRoles;
 
    private readonly openRef = viewChild('open', { read: ElementRef });
    private readonly closeRef = viewChild('close', { read: ElementRef });
@@ -66,7 +64,6 @@ export class MainLayout implements OnDestroy {
    private readonly userApi = inject(UserApi);
    private readonly sessionApi = inject(SessionApi);
    public constructor() {
-      const siteTitle = this.state.siteTitle.signal();
       this.toggleMenu = {
          true: { menu: 'chevron_backward', organization: 'keyboard_arrow_up' },
          false: { menu: 'chevron_forward', organization: 'keyboard_arrow_down' }
@@ -109,7 +106,10 @@ export class MainLayout implements OnDestroy {
          }
       ];
 
+      const initialWindowWidth = window.innerWidth;
+      this.menuExpanded.set(initialWindowWidth > 1024 && localStorage.getItem(LocalStorage.MENU_EXPANDED) == 'true');
       this.verificationMessages.set([this.verifyEmailMessage]);
+      this.siteTitle = this.state.siteTitle.signal();
       this.userSession = this.state.userSession.signal();
       this.userOrganizations = this.state.userOrganizations.signal();
       this.activeOrganization = this.state.activeOrganization.signal();
@@ -122,10 +122,6 @@ export class MainLayout implements OnDestroy {
          if (value != 'user') {
             this.userExpanded.set(false);
          }
-      });
-
-      effect(() => {
-         this.title.set(siteTitle());
       });
 
       this.state.createOrganization.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -142,8 +138,13 @@ export class MainLayout implements OnDestroy {
       Validator.cleanSignal(key, this.organizationValidations);
    }
 
+   public toggleMenuState(value: boolean): void {
+      this.menuExpanded.set(value);
+      localStorage.setItem(LocalStorage.MENU_EXPANDED, value.toString());
+   }
+
    public toggleFocusedMenu(e: AccessibleClickEvent, open: boolean): void {
-      this.menuExpanded.set(open);
+      this.toggleMenuState(open);
       if (e instanceof KeyboardEvent) {
          setTimeout(() => {
             if (open) {
@@ -159,7 +160,7 @@ export class MainLayout implements OnDestroy {
       const response = await firstValueFrom(this.organizationApi.listUserOrganizations());
       if (response.success) {
          this.state.userOrganizations.value = (response.data as GetUserOrganizationDto[]).map(
-            (organization) => new UserOrganization(organization)
+            (item) => new UserOrganization(item)
          );
       }
 
@@ -179,7 +180,7 @@ export class MainLayout implements OnDestroy {
             url: this.organizationUrl()
          };
 
-         const validations = InsertOrganizationDtoValidator.validate(data);
+         const validations = OrganizationValidator.validateInsertUpdate(data);
          if (!Validator.isValid(validations)) {
             this.organizationValidations.set(validations);
             return;
@@ -211,7 +212,7 @@ export class MainLayout implements OnDestroy {
          }
 
          this.state.siteMessage.value = { text: 'Organization created successfully', type: MessageTypes.Success };
-         this.goToOrganization(new UserOrganization(response.data as PropObject));
+         this.goToOrganization(new UserOrganization(response.data as GetUserOrganizationDto));
       } finally {
          this.loading.set(false);
       }
@@ -225,6 +226,7 @@ export class MainLayout implements OnDestroy {
    public handleNewOrgModalClose(): void {
       this.organizationName.set('');
       this.organizationUrl.set('');
+      this.organizationValidations.set({});
    }
 
    public goToOrganization(organization: UserOrganization): void {
@@ -233,7 +235,7 @@ export class MainLayout implements OnDestroy {
    }
 
    public goToOrganizations(): void {
-      this.menuExpanded.set(false);
+      this.toggleMenuState(false);
       this.orgExpanded.set(false);
       this.state.changeActiveOrganization(null);
       this.router.navigate(['']);

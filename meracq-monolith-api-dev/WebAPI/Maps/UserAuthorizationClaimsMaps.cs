@@ -1,4 +1,4 @@
-﻿using BusinessLayer.Commands;
+﻿﻿using BusinessLayer.Commands;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 
@@ -9,12 +9,10 @@ namespace WebApi.Maps
         public void Register(TypeAdapterConfig config)
         {
             config.When((srcType, destType, _) =>
-                    srcType == typeof(UserAuthorizationClaims) &&
-                    typeof(OrganizationAdminCommandsBase).IsAssignableFrom(destType))
-                .Map(nameof(OrganizationAdminCommandsBase.CommandAppUserId),
-                     (UserAuthorizationClaims src) => src.AppUserId)
-                .Map(nameof(OrganizationAdminCommandsBase.CommandOrganizationOwnerId),
-                     (UserAuthorizationClaims src) => src.OrganizationOwnerId);
+                    srcType == typeof(UserAuthorizationClaims) 
+                    && typeof(AuthorizedCommandsBase).IsAssignableFrom(destType))
+                .Map(nameof(AuthorizedCommandsBase.Claims),
+                     (UserAuthorizationClaims src) => src);
         }
     }
 }

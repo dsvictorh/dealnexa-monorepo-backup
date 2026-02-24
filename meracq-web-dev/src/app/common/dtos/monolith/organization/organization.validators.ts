@@ -9,8 +9,8 @@ export class OrganizationValidations {
    public static readonly URL_POLICY = /^([a-z0-9]+-)*[a-z0-9]+$/;
 }
 
-export class InsertOrganizationDtoValidator {
-   public static validate(dto: InsertUpdateOrganizationDto): Record<string, IMessage[]> {
+export class OrganizationValidator {
+   public static validateInsertUpdate(dto: InsertUpdateOrganizationDto): Record<string, IMessage[]> {
       const messages = Validator.createDtoMessagesStructure(dto);
 
       //Name

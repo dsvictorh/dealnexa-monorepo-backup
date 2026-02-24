@@ -1,0 +1,1 @@
+ALTER TABLE company ALTER COLUMN is_deleted SET NOT NULL;

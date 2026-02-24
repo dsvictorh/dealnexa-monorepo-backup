@@ -1,9 +1,9 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
-import { catchError, Observable, of, TimeoutError } from 'rxjs';
+import { catchError, EMPTY, Observable, of } from 'rxjs';
 
-import { Interceptor, LocalStorage, RequestHeaders } from '@meracq/common/constants';
+import { LocalStorage, RequestHeaders } from '@meracq/common/constants';
 import { MessageTypes } from '@meracq/common/enums';
 import { IApiResponse, IHttpOptions } from '@meracq/common/interfaces';
 import { State } from '@meracq/state';
@@ -22,7 +22,7 @@ export class HttpService {
          .get<IApiResponse>(`${url}${query ? '?' + query : ''}`, {
             headers: this.getHeaders(options)
          })
-         .pipe(catchError((error) => this.handleError(error, url, options)));
+         .pipe(catchError((error) => this.handleError(error, options)));
    }
 
    public post(url: string, data?: unknown, options?: IHttpOptions): Observable<IApiResponse> {
@@ -32,7 +32,7 @@ export class HttpService {
          .post<IApiResponse>(`${url}${query ? '?' + query : ''}`, data, {
             headers: this.getHeaders(options)
          })
-         .pipe(catchError((error) => this.handleError(error, url, options)));
+         .pipe(catchError((error) => this.handleError(error, options)));
    }
 
    public put(url: string, data?: unknown, options?: IHttpOptions): Observable<IApiResponse> {
@@ -42,7 +42,7 @@ export class HttpService {
          .put<IApiResponse>(`${url}${query ? '?' + query : ''}`, data, {
             headers: this.getHeaders(options)
          })
-         .pipe(catchError((error) => this.handleError(error, url, options)));
+         .pipe(catchError((error) => this.handleError(error, options)));
    }
 
    public patch(url: string, data?: unknown, options?: IHttpOptions): Observable<IApiResponse> {
@@ -52,7 +52,7 @@ export class HttpService {
          .patch<IApiResponse>(`${url}${query ? '?' + query : ''}`, data, {
             headers: this.getHeaders(options)
          })
-         .pipe(catchError((error) => this.handleError(error, url, options)));
+         .pipe(catchError((error) => this.handleError(error, options)));
    }
 
    public delete(url: string, options?: IHttpOptions): Observable<IApiResponse> {
@@ -62,68 +62,54 @@ export class HttpService {
          .delete<IApiResponse>(`${url}${query ? '?' + query : ''}`, {
             headers: this.getHeaders(options)
          })
-         .pipe(catchError((error) => this.handleError(error, url, options)));
+         .pipe(catchError((error) => this.handleError(error, options)));
    }
 
-   private handleError(response: Error, url: string, options?: IHttpOptions): Observable<IApiResponse> {
-      if (response instanceof HttpErrorResponse) {
-         if (response.status == 0) {
-            if (!options?.silentError) {
-               this.state.siteMessage.value = {
-                  text: 'Failed to connect to server',
-                  type: MessageTypes.Danger
-               };
-            }
-         } else {
-            if (response.error.data != null) {
-               console.warn(`HttpService ${response.status}: ${JSON.stringify(response.error.data, null, 3)}`);
-            }
-
-            const message = response.error.messages['global']?.[0];
-            switch (response.status) {
-               case 401:
-                  if (Interceptor.API_ORIGINS.has(url) && (options?.accessToken || options?.refreshToken)) {
-                     if (!options?.silentError) {
-                        this.state.siteMessage.value = {
-                           text: message ?? 'Your session has expired. Please log in again',
-                           type: MessageTypes.Warning
-                        };
-                     }
-
-                     this.state.logout();
-                  } else if (message != null && !options?.silentError) {
-                     this.state.siteMessage.value = {
-                        text: message,
-                        type: MessageTypes.Danger
-                     };
-                  }
-                  break;
-               default:
-                  if (message != null && !options?.silentError) {
-                     this.state.siteMessage.value = {
-                        text: message,
-                        type: MessageTypes.Danger
-                     };
-                  }
-                  break;
-            }
-
-            return of(response.error);
-         }
-      } else if (response instanceof TimeoutError && !options?.silentError) {
-         this.state.siteMessage.value = {
-            text: 'Failed to connect to server',
-            type: MessageTypes.Danger
-         };
-      } else if (!options?.silentError) {
+   private handleError(response: Error, options?: IHttpOptions): Observable<IApiResponse> {
+      if (!(response instanceof HttpErrorResponse)) {
          this.state.siteMessage.value = {
             text: 'An unexpected error occurred',
             type: MessageTypes.Danger
          };
+
+         throw response;
       }
 
-      console.error(`HttpService: ${JSON.stringify(response.message, null, 3)}`);
-      return of({ httpStatusCode: null, success: false, messages: {}, data: null });
+      if (response.status == 0) {
+         this.state.siteMessage.value = {
+            text: 'Failed to connect to server',
+            type: MessageTypes.Danger
+         };
+
+         throw response;
+      }
+
+      const fieldMessages = Object.keys(response.error?.messages ?? {});
+      if (fieldMessages.some((key) => key != 'global')) {
+         return of(response.error);
+      }
+
+      if (response.error.data != null) {
+         console.warn(`HttpService ${response.status}: ${JSON.stringify(response.error.data, null, 3)}`);
+      }
+
+      const message = response.error.messages['global']?.[0];
+      if (response.status == 401 && (options?.accessToken || options?.refreshToken)) {
+         this.state.logout();
+         this.state.siteMessage.value = {
+            text: message ?? 'Your session has expired. Please log in again',
+            type: MessageTypes.Warning
+         };
+
+         return EMPTY;
+      }
+
+      this.state.siteMessage.value = {
+         text: message ?? 'An unexpected error occurred',
+         type: MessageTypes.Danger
+      };
+
+      throw response;
    }
 
    private getHeaders(options?: IHttpOptions): Record<string, string | string[]> {

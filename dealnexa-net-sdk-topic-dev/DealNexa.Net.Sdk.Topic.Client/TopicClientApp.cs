@@ -144,7 +144,7 @@ namespace DealNexa.Net.Sdk.Topic.Client
                 foreach (var (_, consumer) in this._consumers)
                 {
                     this._logger?.LogInformation(
-                        "Consumer {clientId} listening...",
+                        "Consumer {clientId} starting...",
                         consumer.ClientId
                     );
 
@@ -182,12 +182,17 @@ namespace DealNexa.Net.Sdk.Topic.Client
                                 // Exponential backoff before retry
                                 var resume = TimeSpan.FromSeconds(Math.Pow(2, retries));
                                 this._logger?.LogWarning(
-                                    "Consumer {clientId} resuming in {resume}s... (Retry {retries})",
+                                    "Consumer {clientId} resuming in {resume}s... (Retry {retries}/{maxRetries})",
                                     consumer.ClientId,
                                     resume,
-                                    retries
+                                    retries,
+                                    Consumer.MAX_CONSUMER_FAILURES
                                 );
                                 await Task.Delay(resume, cancellationToken);
+                                this._logger?.LogInformation(
+                                    "Consumer {clientId} resumed...",
+                                    consumer.ClientId
+                                );
                             }
                         }
                     }, cancellationToken));

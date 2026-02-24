@@ -1,0 +1,33 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG BUILD_CONFIGURATION=Release
+ARG GITHUB_DN_USERNAME
+ARG GITHUB_DN_TOKEN
+ENV GITHUB_DN_USERNAME=$GITHUB_DN_USERNAME
+ENV GITHUB_DN_TOKEN=$GITHUB_DN_TOKEN
+
+WORKDIR /src
+
+RUN dotnet nuget add source "https://nuget.pkg.github.com/deal-nexa/index.json" \
+    --name github-dealnexa \
+    --username $GITHUB_DN_USERNAME \
+    --password $GITHUB_DN_TOKEN \
+    --store-password-in-clear-text
+
+COPY Payments/Payments.csproj Payments/
+RUN dotnet restore "Payments/Payments.csproj"
+
+COPY Payments/ Payments/
+WORKDIR /src/Payments
+
+RUN dotnet build "Payments.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
+FROM build AS publish
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "Payments.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0 AS final
+WORKDIR /app
+
+COPY --from=publish /app/publish .
+
+ENTRYPOINT ["dotnet", "Payments.dll"]

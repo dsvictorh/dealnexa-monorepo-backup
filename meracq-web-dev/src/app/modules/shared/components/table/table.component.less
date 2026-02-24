@@ -4,6 +4,10 @@ table {
    width: 100%;
    table-layout: fixed;
 
+   .mobile({
+      min-width: 0 !important;
+   });
+
    ::ng-deep th,
    td:not(.no-results) {
       overflow: hidden;
@@ -61,7 +65,15 @@ tbody {
    }
 
    td {
-      padding: 2rem 0.2rem;
+      padding: 2rem 2rem 2rem 0.2rem;
+
+      .laptop({
+         padding-right: 1.5rem;
+      });
+
+      .tablet({
+         padding-right: 1rem;
+      });
 
       .mobile({
          display: block;

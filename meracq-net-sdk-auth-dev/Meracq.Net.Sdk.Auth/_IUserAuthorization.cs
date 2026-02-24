@@ -20,7 +20,7 @@ namespace Meracq.Net.Sdk.Auth
         /// <param name="actionName">Target action name.</param>
         /// <param name="validationParameters">Token validation parameters used to validate the security token.</param>
         /// <param name="authorizeOrganization">Optional organization-level authorization attribute.</param>
-        /// <param name="authorizeCompany">Optional company-level authorization attribute.</param>
+        /// <param name="authorizeOrganizationCompany">Optional organization-company-level authorization attribute.</param>
         /// <param name="authorizeDeal">Optional deal-level authorization attribute.</param>
         /// <param name="authorize">Optional user authorization attribute.</param>
         /// <returns>
@@ -38,7 +38,7 @@ namespace Meracq.Net.Sdk.Auth
             string actionName,
             TokenValidationParameters validationParameters,
             AuthorizeOrganizationAttribute? authorizeOrganization = null,
-            AuthorizeCompanyAttribute? authorizeCompany = null,
+            AuthorizeOrganizationCompanyAttribute? authorizeOrganizationCompany = null,
             AuthorizeDealAttribute? authorizeDeal = null,
             AuthorizeAttribute? authorize = null);
     }

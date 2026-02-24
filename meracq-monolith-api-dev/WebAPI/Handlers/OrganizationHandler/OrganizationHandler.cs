@@ -4,9 +4,9 @@ using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using WebApi.DataTransferObjects;
 using WebApi.Extensions;
+using WebApi.Utils;
 
 namespace WebApi.Handlers
 {
@@ -25,19 +25,28 @@ namespace WebApi.Handlers
         {
             var command = claims.Adapt<ListUserOrganizations>();
 
-            var serviceResponse = await this._organizationService.ListUserOrganizations(command);
-            serviceResponse.AdaptResponse<ListResult<UserOrganizationResult>, List<GetUserOrganizationDto>>(response);
+            var organizations = await this._organizationService.ListUserOrganizations(command);
+            response.Data = organizations.Adapt<List<GetUserOrganizationDto>>();
 
             return response;
         }
-        
+
         public async Task<ActionResult<ApiResponse>> HandleInsertOrganization(ApiResponse response, UserAuthorizationClaims claims, InsertUpdateOrganizationDto data)
         {
             var command = claims.Adapt<InsertOrganization>();
             data.Adapt(command);
 
-            var serviceResponse = await this._organizationService.InsertOrganization(command);
-            serviceResponse.AdaptResponse<UserOrganizationResult, GetUserOrganizationDto>(response);
+            var organizationUrlExists = await this._organizationService.OrganizationExists(o => o.Url == command.Url);
+            if (organizationUrlExists)
+            {
+                var (urlKey, urlLabel) = ValidationField.Set(nameof(command.Url));
+                response.Messages[urlKey] = [$"{nameof(OrganizationResult).ResultLabel()} with {urlLabel.ToLower()} {command.Url} already exists in the system"];
+                response.Success = false;
+                return response;
+            }
+
+            var organization = await this._organizationService.InsertOrganization(command);
+            response.Data = organization.Adapt<GetOrganizationDto>();
 
             return response;
         }
@@ -47,14 +56,18 @@ namespace WebApi.Handlers
             var command = claims.Adapt<UpdateOrganization>();
             data.Adapt(command);
 
-            var serviceResponse = await this._organizationService.UpdateOrganization(command);
-            //TODO: create a better mapping structure for status codes to not explicitly ask for codes
-            if (serviceResponse.StatusCode == HttpStatusCode.NotFound)
+            var organizationUrlExists = await this._organizationService.OrganizationExists(o => o.Url == command.Url && o.Id != claims.OrganizationId);
+            if (organizationUrlExists)
             {
-                return HttpErrors.NotFound(serviceResponse.Messages);
+                var (urlKey, urlLabel) = ValidationField.Set(nameof(data.Url), toCapital: false);
+                response.Messages[urlKey] = [$"{nameof(OrganizationResult).ResultLabel()} with {urlLabel} {data.Url} already exists in the system"];
+                response.Success = false;
+                return response;
             }
 
-            serviceResponse.AdaptResponse<UserOrganizationResult, GetUserOrganizationDto>(response);
+            var organization = await this._organizationService.UpdateOrganization(command);
+            response.Data = organization.Adapt<GetOrganizationDto>();
+
             return response;
         }
     }

@@ -26,26 +26,26 @@
     /// based on the required company role.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-    public class AuthorizeCompanyAttribute : Attribute
+    public class AuthorizeOrganizationCompanyAttribute : Attribute
     {
         /// <summary>
         /// Minimum company rank required.
         /// </summary>
-        public CompanyRoles CompanyRole { get; }
+        public OrganizationCompanyRoles OrganizationCompanyRole { get; }
 
         /// <summary>
         /// Minimum organization rank required.
         /// </summary>
         public OrganizationRoles OrganizationRole { get; }
 
-        /// <param name="companyRole">Minimum company rank required.</param>
+        /// <param name="organizationCompanyRole">Minimum company rank required.</param>
         /// <param name="organizationRole">Minimum organization rank required.</param>
-        public AuthorizeCompanyAttribute(
-            CompanyRoles companyRole = CompanyRoles.None,
+        public AuthorizeOrganizationCompanyAttribute(
+            OrganizationCompanyRoles organizationCompanyRole = OrganizationCompanyRoles.None,
             OrganizationRoles organizationRole = OrganizationRoles.Admin
         )
         {
-            this.CompanyRole = companyRole;
+            this.OrganizationCompanyRole = organizationCompanyRole;
             this.OrganizationRole = organizationRole;
         }
     }
@@ -65,7 +65,7 @@
         /// <summary>
         /// Minimum company rank required.
         /// </summary>
-        public CompanyRoles CompanyRole { get; }
+        public OrganizationCompanyRoles OrganizationCompanyRole { get; }
 
         /// <summary>
         /// Minimum organization rank required.
@@ -77,12 +77,12 @@
         /// <param name="organizationRole">Minimum organization rank required.</param>
         public AuthorizeDealAttribute(
             DealPermissions dealPermission = DealPermissions.None,
-            CompanyRoles companyRole = CompanyRoles.Write,
+            OrganizationCompanyRoles companyRole = OrganizationCompanyRoles.Write,
             OrganizationRoles organizationRole = OrganizationRoles.Admin
         )
         {
             this.DealPermission = dealPermission;
-            this.CompanyRole = companyRole;
+            this.OrganizationCompanyRole = companyRole;
             this.OrganizationRole = organizationRole;
         }
     }

@@ -51,15 +51,23 @@ builder.Services.AddSingleton<IResponseManager, ResponseManager>();
 //HANDLERS
 builder.Services.AddScoped<ISessionHandler, SessionHandler>();
 builder.Services.AddScoped<IUserHandler, UserHandler>();
+builder.Services.AddScoped<IPaymentHandler, PaymentHandler>();
 
 //PRODUCERS
 builder.Services.AddTopicClientProducer<UserIdentifier>(appName);
 builder.Services.AddTopicClientProducer<MfaInfo>(appName);
 builder.Services.AddTopicClientProducer<UserCredentials>(appName);
 builder.Services.AddTopicClientProducer<UserRegistration>(appName);
-builder.Services.AddTopicClientProducer<UserAccount>(appName);
+builder.Services.AddTopicClientProducer<UserUpdate>(appName);
 builder.Services.AddTopicClientProducer<UserTokens>(appName);
 builder.Services.AddTopicClientProducer<UserPassword>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodCreate>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodList>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodDelete>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodSetDefault>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodReplace>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodEdit>(appName);
+builder.Services.AddTopicClientProducer<WebhookReceive>(appName);
 
 //CONSUMERS
 builder.Services.AddTopicClientConsumer<GatewayResponse>(TopicClient.APP_KEY, appName, false, GatewayTopics.GATEWAY_RESPOND);

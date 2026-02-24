@@ -4,21 +4,24 @@ using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using WebApi.DataTransferObjects;
 using WebApi.Extensions;
+using WebApi.Utils;
 
 namespace WebApi.Handlers
 {
     public class OrganizationMemberHandler : IOrganizationMemberHandler
     {
         private readonly IOrganizationMemberService _organizationMemberService;
+        private readonly IAppUserService _appUserService;
 
         public OrganizationMemberHandler(
-           IOrganizationMemberService organizationMemberService
+           IOrganizationMemberService organizationMemberService,
+           IAppUserService appUserService
         )
         {
             this._organizationMemberService = organizationMemberService;
+            this._appUserService = appUserService;
         }
 
         public async Task<ActionResult<ApiResponse>> HandleListOrganizationMembers(ApiResponse response, UserAuthorizationClaims claims, FilterOrganizationMemberDto data)
@@ -26,9 +29,8 @@ namespace WebApi.Handlers
             var command = claims.Adapt<ListPaginatedOrganizationMembers>();
             data.Adapt(command);
 
-
-            var serviceResponse = await this._organizationMemberService.ListPaginatedOrganizationMembers(command);
-            serviceResponse.AdaptResponse<PaginatedResult<OrganizationMemberResult>, GetPaginatedDto<GetOrganizationMemberDto>>(response);
+            var organizationMembers = await this._organizationMemberService.ListPaginatedOrganizationMembers(command);
+            response.Data = organizationMembers.Adapt<GetPaginatedDto<GetOrganizationMemberDto>>();
 
             return response;
         }
@@ -38,8 +40,29 @@ namespace WebApi.Handlers
             var command = claims.Adapt<InsertOrganizationMember>();
             data.Adapt(command);
 
-            var serviceResponse = await this._organizationMemberService.InsertOrganizationMember(command);
-            serviceResponse.AdaptResponse<OrganizationMemberResult, GetOrganizationMemberDto>(response);
+            var getAppUser = data.Adapt<GetAppUser>();
+            var appUser = await this._appUserService.GetAppUser(getAppUser);
+            if (appUser == null)
+            {
+                var (appUserKey, appUserLabel) = ValidationField.Set(nameof(data.AppUserId), ["App", "Id"]);
+                response.Messages[appUserKey] = [$"{appUserLabel} does not exist in the system"];
+                response.Success = false;
+                return response;
+            }
+
+            var organizationMemberExists = await this._organizationMemberService.OrganizationMemberExists(om => om.OrganizationId == command.OrganizationId && om.AppUserId == appUser.Id);
+            if (organizationMemberExists)
+            {
+                var (appUserKey, appUserLabel) = ValidationField.Set(nameof(data.AppUserId), ["App", "Id"]);
+                response.Messages[appUserKey] = [$"{appUserLabel} is already a member in this {nameof(OrganizationResult).ResultLabel(false)}"];
+                response.Success = false;
+                return response;
+            }
+
+            var organizationMember = await this._organizationMemberService.InsertOrganizationMember(command);
+            organizationMember.AppUser = appUser;
+
+            response.Data = organizationMember.Adapt<GetOrganizationMemberDto>();
 
             return response;
         }
@@ -50,19 +73,15 @@ namespace WebApi.Handlers
             data.Adapt(command);
             command.OrganizationMemberId = organizationMemberId;
 
-            var serviceResponse = await this._organizationMemberService.UpdateOrganizationMember(command);
-            //TODO: create a better mapping structure for status codes to not explicitly ask for codes
-            if (serviceResponse.StatusCode == HttpStatusCode.NotFound)
+            var organizationMember = await this._organizationMemberService.UpdateOrganizationMember(command, response.Messages);
+            if (organizationMember == null)
             {
-                return HttpErrors.NotFound(serviceResponse.Messages);
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(OrganizationMemberResult).ResultLabel()} does not exist in the system");
             }
 
-            if (serviceResponse.StatusCode == HttpStatusCode.Forbidden)
-            {
-                return HttpErrors.Forbidden(serviceResponse.Messages);
-            }
-
-            serviceResponse.AdaptResponse<OrganizationMemberResult, GetOrganizationMemberDto>(response);
+            response.Data = organizationMember.Adapt<GetOrganizationMemberDto>();
             return response;
         }
 
@@ -71,19 +90,15 @@ namespace WebApi.Handlers
             var command = claims.Adapt<DeleteOrganizationMember>();
             command.OrganizationMemberId = organizationMemberId;
 
-            var serviceResponse = await this._organizationMemberService.DeleteOrganizationMember(command);
-            //TODO: create a better mapping structure for status codes to not explicitly ask for codes
-            if (serviceResponse.StatusCode == HttpStatusCode.NotFound)
+            var organizationMember = await this._organizationMemberService.DeleteOrganizationMember(command, response.Messages);
+            if (organizationMember == null)
             {
-                return HttpErrors.NotFound(serviceResponse.Messages);
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(OrganizationMemberResult).ResultLabel()} does not exist in the system");
             }
 
-            if (serviceResponse.StatusCode == HttpStatusCode.Forbidden)
-            {
-                return HttpErrors.Forbidden(serviceResponse.Messages);
-            }
-
-            serviceResponse.AdaptResponse<OrganizationMemberResult, GetOrganizationMemberDto>(response);
+            response.Data = organizationMember.Adapt<GetOrganizationMemberDto>();
             return response;
         }
     }

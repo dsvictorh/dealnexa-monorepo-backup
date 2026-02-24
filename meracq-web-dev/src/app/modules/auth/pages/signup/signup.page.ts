@@ -4,8 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { UserApi } from '@meracq/apis';
-import { TokenDataDto, UserRegistrationDtoValidator } from '@meracq/common/dtos';
-import { MessageTypes } from '@meracq/common/enums';
+import { TokenDataDto, UserValidations, UserValidator } from '@meracq/common/dtos';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
 import { State } from '@meracq/state';
@@ -26,19 +25,11 @@ export class SignupPage {
    public readonly loading = signal(false);
    public readonly validations = signal<Record<string, IMessage[]>>({});
 
-   public readonly passwordStrengthMessage: IMessage[];
+   public readonly passwordStrengthMessages = [UserValidations.PASSWORD_STRENGTH_MESSAGE];
 
    private readonly userApi = inject(UserApi);
    private readonly router = inject(Router);
    private readonly state = inject(State);
-   public constructor() {
-      this.passwordStrengthMessage = [
-         {
-            text: 'Use 8 to 72 characters with a mix of letters, numbers & symbols',
-            type: MessageTypes.Neutral
-         }
-      ];
-   }
 
    public cleanValidation(key: string): void {
       Validator.cleanSignal(key, this.validations);
@@ -59,7 +50,7 @@ export class SignupPage {
          };
 
          const validations: Record<string, IMessage[]> = {
-            ...UserRegistrationDtoValidator.validate(data),
+            ...UserValidator.validateUserRegistration(data),
             confirmPassword: [],
             agree: []
          };

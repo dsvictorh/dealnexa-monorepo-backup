@@ -9,7 +9,7 @@ namespace WebApi.Controllers
 {
 
     [ApiController]
-    [Route("organizations/{organizationId:int}/organization-members")]
+    [Route("organizations/{organizationId:int}/members")]
     [AuthorizeOrganization(OrganizationRoles.Admin)]
     public class OrganizationMemberController : ControllerBase
     {
@@ -43,7 +43,7 @@ namespace WebApi.Controllers
         public async Task<ActionResult<ApiResponse>> InsertOrganizationMember(InsertOrganizationMemberDto data)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationMemberValidator.ValidateInsertOrganizationMember(data, response.Messages);
+            response.Success = OrganizationMemberValidator.ValidateInsert(data, response.Messages);
             
             if (!response.Success)
             {
@@ -60,7 +60,7 @@ namespace WebApi.Controllers
         public async Task<ActionResult<ApiResponse>> UpdateOrganizationMember(UpdateOrganizationMemberDto data, int organizationMemberId)
         {
             var response = new ApiResponse();
-            response.Success = OrganizationMemberValidator.ValidateUpdateOrganizationMember(data, response.Messages);
+            response.Success = OrganizationMemberValidator.ValidateUpdate(data, response.Messages);
             
             if (!response.Success)
             {

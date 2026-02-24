@@ -25,11 +25,11 @@ To implement this functionality into your API and API Gateway projects follow th
 
     ```
 3. Use authorization and checks functionality:
-    - Inject `IUserAuthorization` in your `controller` or `middleware` of choice to validate for user tokens using the `Authorize` function which expected an `Authorization` header with a bearer token and the following controller attributes:
+    - Inject `IUserAuthorization` in your `controller` or `middleware` of choice to validate for user tokens using the `AuthorizeController` function which expected an `Authorization` header with a bearer token and the following controller attributes:
 
-        - **AuthorizeOrganization**: Expects an `organizationId` route parameter with an int64 value and can specify a minimum organization role rank.
-        - **AuthorizeCompany**: Expects a `companyId` route parameter with an int64 value and can specify a minimum organization role rank and a minimum company role rank.
-        - **AuthorizeDeal**: Expects a `dealId` route parameter with an int64 value and can specify a deal permission, a minimum organization role rank and a minimum company role rank.
+        - **AuthorizeOrganization**: Expects an `organizationId` route parameter with an int value and can specify a minimum organization role rank.
+        - **AuthorizeOrganzationCompany**: Expects a `companyId` route parameter with an int value and can specify a minimum organization role rank and a minimum company role rank.
+        - **AuthorizeDeal**: Expects a `dealId` route parameter with an int64 value and can specify a minimum organization role rank, a minimum company role rank and a specific deal permission.
         - **Authorize**: Expects user to be logged in.
 
     or

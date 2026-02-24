@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, untracked } from '@angular/core';
 
 import { firstValueFrom } from 'rxjs';
 
-import { CompanyApi } from '@meracq/apis';
+import { OrganizationCompanyApi } from '@meracq/apis';
 import { Pagination } from '@meracq/common/constants';
-import { GetCompanyDto, GetPaginatedDto, InsertUpdateCompanyDtoValidator } from '@meracq/common/dtos';
+import { GetOrganizationCompanyDto, GetPaginatedDto, OrganizationCompanyValidator } from '@meracq/common/dtos';
 import { MessageTypes } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
-import { Company, Page } from '@meracq/models';
+import { OrganizationCompany, Page } from '@meracq/models';
 import { State } from '@meracq/state';
 
 @Component({
@@ -19,13 +19,12 @@ import { State } from '@meracq/state';
    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CompaniesPage implements OnInit {
-   public readonly companies = signal<Company[]>([]);
-   public readonly company = signal<Company>(null);
+   public readonly companies = signal<OrganizationCompany[]>([]);
+   public readonly company = signal<OrganizationCompany>(null);
    public readonly companySearch = signal('');
-   public readonly companyDelete = signal<Company>(null);
+   public readonly companyDelete = signal<OrganizationCompany>(null);
    public readonly companyDeleteConfirm = signal('');
    public readonly companyName = signal('');
-   public readonly companyUrl = signal('');
    public readonly companyValidations = signal<Record<string, IMessage[]>>({});
    public readonly page = signal<Page>(new Page(Pagination.DEFAULT_PAGE));
    public readonly createUpdateCompanyModalOpen = signal(false);
@@ -35,7 +34,7 @@ export class CompaniesPage implements OnInit {
    public readonly organizationId: number;
 
    private readonly state = inject(State);
-   private readonly organizationCompanyApi = inject(CompanyApi);
+   private readonly organizationCompanyApi = inject(OrganizationCompanyApi);
    public constructor() {
       this.organizationId = this.state.activeOrganization.value.id;
    }
@@ -47,17 +46,20 @@ export class CompaniesPage implements OnInit {
    public async searchCompanies(): Promise<void> {
       try {
          this.loading.set(true);
+
+         const search = untracked(this.companySearch);
+         const page = untracked(this.page);
          const response = await firstValueFrom(
-            this.organizationCompanyApi.listCompanies(this.organizationId, {
-               search: this.companySearch(),
-               page: this.page().current,
-               size: this.page().size
+            this.organizationCompanyApi.listOrganizationCompanies(this.organizationId, {
+               search,
+               page: page.current,
+               size: page.size
             })
          );
 
          if (response.success) {
-            const paginatedResult = response.data as GetPaginatedDto<GetCompanyDto>;
-            this.companies.set(paginatedResult.items.map((item) => new Company(item)));
+            const paginatedResult = response.data as GetPaginatedDto<GetOrganizationCompanyDto>;
+            this.companies.set(paginatedResult.items.map((item) => new OrganizationCompany(item)));
             this.page.set(new Page(paginatedResult.page));
          }
       } finally {
@@ -70,17 +72,16 @@ export class CompaniesPage implements OnInit {
       this.searchCompanies();
    }
 
-   public openCreateUpdateCompanyModal(organizationCompany?: Company): void {
-      const company = organizationCompany ?? new Company();
+   public openCreateUpdateCompanyModal(organizationCompany?: OrganizationCompany): void {
+      const company = organizationCompany ?? new OrganizationCompany();
 
       this.company.set(company);
       this.companyName.set(company.name);
-      this.companyUrl.set(company.url);
 
       this.createUpdateCompanyModalOpen.set(true);
    }
 
-   public openDeleteCompanyModal(organizationCompany: Company): void {
+   public openDeleteCompanyModal(organizationCompany: OrganizationCompany): void {
       this.companyDelete.set(organizationCompany);
       this.deleteCompanyModalOpen.set(true);
    }
@@ -88,7 +89,7 @@ export class CompaniesPage implements OnInit {
    public handleCreateUpdateCompanyModalClose(): void {
       this.company.set(null);
       this.companyName.set('');
-      this.companyUrl.set('');
+      this.companyValidations.set({});
    }
 
    public handleDeleteCompanyModalClose(): void {
@@ -125,7 +126,9 @@ export class CompaniesPage implements OnInit {
       try {
          this.loading.set(true);
 
-         const response = await firstValueFrom(this.organizationCompanyApi.deleteCompany(this.companyDelete().id));
+         const response = await firstValueFrom(
+            this.organizationCompanyApi.deleteOrganizationCompany(this.organizationId, this.companyDelete().id)
+         );
 
          if (response.success) {
             this.searchCompanies();
@@ -142,18 +145,17 @@ export class CompaniesPage implements OnInit {
 
    private async createCompany(): Promise<boolean> {
       const data = {
-         name: this.companyName(),
-         url: this.companyUrl()
+         name: this.companyName()
       };
 
-      const validations = InsertUpdateCompanyDtoValidator.validate(data);
+      const validations = OrganizationCompanyValidator.validateInsertUpdate(data);
       if (!Validator.isValid(validations)) {
          this.companyValidations.set(validations);
          return false;
       }
 
       const response = await firstValueFrom(
-         this.organizationCompanyApi.insertCompany(this.state.activeOrganization.value.id, data)
+         this.organizationCompanyApi.insertOrganizationCompany(this.state.activeOrganization.value.id, data)
       );
 
       if (!response.success) {
@@ -175,17 +177,18 @@ export class CompaniesPage implements OnInit {
 
    private async updateCompany(): Promise<boolean> {
       const data = {
-         name: this.companyName(),
-         url: this.companyUrl()
+         name: this.companyName()
       };
 
-      const validations = InsertUpdateCompanyDtoValidator.validate(data);
+      const validations = OrganizationCompanyValidator.validateInsertUpdate(data);
       if (!Validator.isValid(validations)) {
          this.companyValidations.set(validations);
          return false;
       }
 
-      const response = await firstValueFrom(this.organizationCompanyApi.updateCompany(this.company().id, data));
+      const response = await firstValueFrom(
+         this.organizationCompanyApi.updateOrganizationCompany(this.organizationId, this.company().id, data)
+      );
 
       if (!response.success) {
          this.companyValidations.set(Validator.responseToMessages(response.messages));

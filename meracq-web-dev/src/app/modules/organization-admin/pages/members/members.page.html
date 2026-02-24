@@ -12,7 +12,7 @@
    <meracq-textbox
       ariaLabel="Search"
       autocomplete="off"
-      defer="input"
+      deference="input"
       icon="search"
       id="filter-members-search"
       name="search"
@@ -20,54 +20,57 @@
       type="search"
       [readOnly]="loading()"
       [(value)]="memberSearch"
-      (execute)="searchMembers()" />
+      (undefered)="searchMembers()" />
 </meracq-panel-controls>
 <meracq-panel type="slim">
-   <meracq-table columnIcon="person" dataKey="id" [data]="members()">
-      <meracq-table-column
-         header="Member Name"
-         key="appUser.authName"
-         mobileHeader="Name" />
-      <meracq-table-column
-         header="Username"
-         key="appUser.username"
-         mobileHeader="Username" />
-      <meracq-table-column
-         header="Email"
-         key="appUser.authEmail"
-         mobileHeader="Email"
-         [proportion]="1.5" />
-      <meracq-table-column header="Role" mobileHeader="Role" [proportion]="0.5">
-         <span *cellTemplate="let member = row">
-            @let isMemberOwner = member | isMemberOwner: organizationOwnerId;
-            @if (!isMemberOwner) {
-               {{ member.organizationRole.name }}
-            } @else {
-               Owner
-            }
-         </span>
-      </meracq-table-column>
-      <meracq-table-column header="Active" mobileHeader="Active" [proportion]="0.5">
-         <span *cellTemplate="let member = row">
-            {{ !member.isSuspended ? 'Yes' : 'No' }}
-         </span>
-      </meracq-table-column>
-      <meracq-table-column [proportion]="1.2">
-         <meracq-button-line *cellTemplate="let member = row">
-            @let isMemberOwner = member | isMemberOwner: organizationOwnerId;
-            @if (!isMemberOwner) {
-               <meracq-button (clicked)="openCreateUpdateMemberModal(member)">
-                  Edit
-               </meracq-button>
-            }
-            @if (!isMemberOwner) {
-               <meracq-button color="danger" (clicked)="openDeleteMemberModal(member)">
-                  Delete
-               </meracq-button>
-            }
-         </meracq-button-line>
-      </meracq-table-column>
-   </meracq-table>
+   <meracq-panel-scrollable-area>
+      <meracq-table columnIcon="person" dataKey="id" [data]="members()">
+         <meracq-table-column
+            header="Member Name"
+            key="appUser.authName"
+            mobileHeader="Name"
+            [proportion]="1.25" />
+         <meracq-table-column
+            header="Username"
+            key="appUser.username"
+            mobileHeader="Username" />
+         <meracq-table-column
+            header="Email"
+            key="appUser.authEmail"
+            mobileHeader="Email"
+            [proportion]="1.5" />
+         <meracq-table-column header="Role" mobileHeader="Role" [proportion]="0.5">
+            <span *cellTemplate="let member = row">
+               @let isMemberOwner = member | isMemberOwner: organizationOwnerId;
+               @if (!isMemberOwner) {
+                  {{ member.organizationRole.name }}
+               } @else {
+                  Owner
+               }
+            </span>
+         </meracq-table-column>
+         <meracq-table-column header="Active" mobileHeader="Active" [proportion]="0.5">
+            <span *cellTemplate="let member = row">
+               {{ !member.isSuspended ? 'Yes' : 'No' }}
+            </span>
+         </meracq-table-column>
+         <meracq-table-column [proportion]="1.5">
+            <meracq-button-line *cellTemplate="let member = row" position="end">
+               @let isMemberOwner = member | isMemberOwner: organizationOwnerId;
+               @if (!isMemberOwner) {
+                  <meracq-button (clicked)="openCreateUpdateMemberModal(member)">
+                     Edit
+                  </meracq-button>
+               }
+               @if (!isMemberOwner) {
+                  <meracq-button color="danger" (clicked)="openDeleteMemberModal(member)">
+                     Delete
+                  </meracq-button>
+               }
+            </meracq-button-line>
+         </meracq-table-column>
+      </meracq-table>
+   </meracq-panel-scrollable-area>
    <meracq-pagination
       [disabled]="loading()"
       [page]="page()"
@@ -113,7 +116,7 @@
             Suspended
          </meracq-checkbox>
       }
-      <meracq-button-line [stretchedButtons]="true">
+      <meracq-button-line position="stretch">
          <meracq-button
             size="large"
             variation="secondary"
@@ -142,9 +145,9 @@
    <p class="modal-message">
       Deleting a member cannot be undone. Are you sure you want to continue?
    </p>
-   <meracq-button-line [stretchedButtons]="true">
+   <meracq-button-line position="stretch">
       <meracq-button
-         size="medium"
+         size="large"
          variation="secondary"
          [disabled]="loading()"
          [fullWidth]="true"
@@ -153,7 +156,7 @@
       </meracq-button>
       <meracq-button
          color="danger"
-         size="medium"
+         size="large"
          variation="primary"
          [fullWidth]="true"
          [loading]="loading()"

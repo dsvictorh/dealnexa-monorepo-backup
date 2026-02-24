@@ -4,7 +4,6 @@ using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using WebApi.DataTransferObjects;
 using WebApi.Extensions;
 
@@ -25,8 +24,49 @@ namespace WebApi.Handlers
         {
             var command = data.Adapt<ListPaginatedAppUsers>();
 
-            var serviceResponse = await this._appUserService.ListPaginatedAppUsers(command);
-            serviceResponse.AdaptResponse<PaginatedResult<AppUserResult>, GetPaginatedDto<GetAppUserDto>>(response);
+            var appUsers = await this._appUserService.ListPaginatedAppUsers(command);
+            response.Data = appUsers.Adapt<GetPaginatedDto<GetAppUserDto>>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleGetAppUser(ApiResponse response, UserAuthorizationClaims claims)
+        {
+            var command = claims.Adapt<GetAppUser>();
+
+            var appUser = await this._appUserService.GetAppUser(command);
+            if (appUser == null)
+            {
+                return HttpErrors.NotFound($"{nameof(AppUserResult).ResultLabel()} does not exist in the system");
+            }
+
+            response.Data = appUser.Adapt<GetAppUserDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleUpdateAppUserInfo(ApiResponse response, UserAuthorizationClaims claims)
+        {
+            var command = claims.Adapt<UpdateAppUserInfo>();
+
+            var appUser = await this._appUserService.UpdateAppUserInfo(command);
+            response.Data = appUser.Adapt<GetAppUserDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleUpdateAppUserUsername(ApiResponse response, UserAuthorizationClaims claims, UpdateAppUserUsernameDto data)
+        {
+            var command = claims.Adapt<UpdateAppUserUsername>();
+            command.Username = data.Username;
+
+            var appUser = await this._appUserService.UpdateAppUserUsername(command);
+            if (appUser == null)
+            {
+                return HttpErrors.NotFound($"{nameof(AppUserResult).ResultLabel()} does not exist in the system");
+            }
+
+            response.Data = appUser.Adapt<GetAppUserDto>();
 
             return response;
         }

@@ -14,12 +14,6 @@ public partial class MeracqOrganizationAuthDb : DbContext
 
     public virtual DbSet<AppUser> AppUser { get; set; }
 
-    public virtual DbSet<Company> Company { get; set; }
-
-    public virtual DbSet<CompanyMember> CompanyMember { get; set; }
-
-    public virtual DbSet<CompanyTeam> CompanyTeam { get; set; }
-
     public virtual DbSet<Deal> Deal { get; set; }
 
     public virtual DbSet<DealPermission> DealPermission { get; set; }
@@ -29,6 +23,12 @@ public partial class MeracqOrganizationAuthDb : DbContext
     public virtual DbSet<DealUserPermission> DealUserPermission { get; set; }
 
     public virtual DbSet<Organization> Organization { get; set; }
+
+    public virtual DbSet<OrganizationCompany> OrganizationCompany { get; set; }
+
+    public virtual DbSet<OrganizationCompanyMember> OrganizationCompanyMember { get; set; }
+
+    public virtual DbSet<OrganizationCompanyTeam> OrganizationCompanyTeam { get; set; }
 
     public virtual DbSet<OrganizationMember> OrganizationMember { get; set; }
 
@@ -63,72 +63,6 @@ public partial class MeracqOrganizationAuthDb : DbContext
                 .HasColumnName("username");
         });
 
-        modelBuilder.Entity<Company>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("pk_company");
-
-            entity.ToTable("company");
-
-            entity.HasIndex(e => new { e.Url, e.OrganizationId }, "ux_company_url_organization_id").IsUnique();
-
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.IsDeleted).HasColumnName("is_deleted");
-            entity.Property(e => e.Name)
-                .HasMaxLength(50)
-                .HasColumnName("name");
-            entity.Property(e => e.OrganizationId).HasColumnName("organization_id");
-            entity.Property(e => e.Url)
-                .HasMaxLength(50)
-                .HasColumnName("url");
-
-            entity.HasOne(d => d.Organization).WithMany(p => p.Company)
-                .HasForeignKey(d => d.OrganizationId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("fk_company_organization");
-        });
-
-        modelBuilder.Entity<CompanyMember>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("pk_company_member");
-
-            entity.ToTable("company_member");
-
-            entity.HasIndex(e => new { e.CompanyId, e.OrganizationMemberId }, "ux_company_member_organization_member_id_company_role_id").IsUnique();
-
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.CompanyId).HasColumnName("company_id");
-            entity.Property(e => e.CompanyRoleId).HasColumnName("company_role_id");
-            entity.Property(e => e.OrganizationMemberId).HasColumnName("organization_member_id");
-
-            entity.HasOne(d => d.Company).WithMany(p => p.CompanyMember)
-                .HasForeignKey(d => d.CompanyId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("fk_company_member_company");
-
-            entity.HasOne(d => d.OrganizationMember).WithMany(p => p.CompanyMember)
-                .HasForeignKey(d => d.OrganizationMemberId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("fk_company_member_organization_member");
-        });
-
-        modelBuilder.Entity<CompanyTeam>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("pk_company_team");
-
-            entity.ToTable("company_team");
-
-            entity.HasIndex(e => new { e.CompanyId, e.OrganizationTeamId }, "ux_company_team_company_id_organization_team_id").IsUnique();
-
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.CompanyId).HasColumnName("company_id");
-            entity.Property(e => e.OrganizationTeamId).HasColumnName("organization_team_id");
-
-            entity.HasOne(d => d.Company).WithMany(p => p.CompanyTeam)
-                .HasForeignKey(d => d.CompanyId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("fk_company_team_company");
-        });
-
         modelBuilder.Entity<Deal>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("pk_deal");
@@ -136,19 +70,35 @@ public partial class MeracqOrganizationAuthDb : DbContext
             entity.ToTable("deal");
 
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.CompanyId).HasColumnName("company_id");
-            entity.Property(e => e.IsDeleted)
-                .HasDefaultValue(false)
-                .HasColumnName("is_deleted");
+            entity.Property(e => e.CreatedOn)
+                .HasDefaultValueSql("now()")
+                .HasColumnName("created_on");
+            entity.Property(e => e.DealIndustryId).HasColumnName("deal_industry_id");
+            entity.Property(e => e.DealPriorityId).HasColumnName("deal_priority_id");
+            entity.Property(e => e.DealProgressId)
+                .HasDefaultValue(1)
+                .HasColumnName("deal_progress_id");
+            entity.Property(e => e.DealStatusId)
+                .HasDefaultValue(1)
+                .HasColumnName("deal_status_id");
+            entity.Property(e => e.EvRangeHigh).HasColumnName("ev_range_high");
+            entity.Property(e => e.EvRangeLow).HasColumnName("ev_range_low");
             entity.Property(e => e.Name)
                 .HasMaxLength(50)
                 .HasColumnName("name");
+            entity.Property(e => e.OrganizationCompanyId).HasColumnName("organization_company_id");
             entity.Property(e => e.OrganizationMemberId).HasColumnName("organization_member_id");
+            entity.Property(e => e.SellerName)
+                .HasMaxLength(50)
+                .HasColumnName("seller_name");
+            entity.Property(e => e.TargetCloseDate)
+                .HasDefaultValueSql("now()")
+                .HasColumnName("target_close_date");
 
-            entity.HasOne(d => d.Company).WithMany(p => p.Deal)
-                .HasForeignKey(d => d.CompanyId)
+            entity.HasOne(d => d.OrganizationCompany).WithMany(p => p.Deal)
+                .HasForeignKey(d => d.OrganizationCompanyId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("fk_deal_company");
+                .HasConstraintName("fk_deal_organization_company");
 
             entity.HasOne(d => d.OrganizationMember).WithMany(p => p.Deal)
                 .HasForeignKey(d => d.OrganizationMemberId)
@@ -230,9 +180,9 @@ public partial class MeracqOrganizationAuthDb : DbContext
                 .HasDefaultValue(1)
                 .HasColumnName("active_seats");
             entity.Property(e => e.AppUserId).HasColumnName("app_user_id");
-            entity.Property(e => e.CreatedAt)
+            entity.Property(e => e.CreatedOn)
                 .HasDefaultValueSql("now()")
-                .HasColumnName("created_at");
+                .HasColumnName("created_on");
             entity.Property(e => e.InactiveSeats).HasColumnName("inactive_seats");
             entity.Property(e => e.IsDeleted).HasColumnName("is_deleted");
             entity.Property(e => e.Name)
@@ -246,6 +196,67 @@ public partial class MeracqOrganizationAuthDb : DbContext
                 .HasForeignKey(d => d.AppUserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_organization_app_user");
+        });
+
+        modelBuilder.Entity<OrganizationCompany>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_company");
+
+            entity.ToTable("organization_company");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.IsDeleted).HasColumnName("is_deleted");
+            entity.Property(e => e.Name)
+                .HasMaxLength(50)
+                .HasColumnName("name");
+            entity.Property(e => e.OrganizationId).HasColumnName("organization_id");
+
+            entity.HasOne(d => d.Organization).WithMany(p => p.OrganizationCompany)
+                .HasForeignKey(d => d.OrganizationId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_company_organization");
+        });
+
+        modelBuilder.Entity<OrganizationCompanyMember>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_company_member");
+
+            entity.ToTable("organization_company_member");
+
+            entity.HasIndex(e => new { e.OrganizationCompanyId, e.OrganizationMemberId }, "ux_company_member_organization_member_id_company_role_id").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.OrganizationCompanyId).HasColumnName("organization_company_id");
+            entity.Property(e => e.OrganizationCompanyRoleId).HasColumnName("organization_company_role_id");
+            entity.Property(e => e.OrganizationMemberId).HasColumnName("organization_member_id");
+
+            entity.HasOne(d => d.OrganizationCompany).WithMany(p => p.OrganizationCompanyMember)
+                .HasForeignKey(d => d.OrganizationCompanyId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_organization_company_member_organization_company");
+
+            entity.HasOne(d => d.OrganizationMember).WithMany(p => p.OrganizationCompanyMember)
+                .HasForeignKey(d => d.OrganizationMemberId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_company_member_organization_member");
+        });
+
+        modelBuilder.Entity<OrganizationCompanyTeam>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_company_team");
+
+            entity.ToTable("organization_company_team");
+
+            entity.HasIndex(e => new { e.OrganizationCompanyId, e.OrganizationTeamId }, "ux_company_team_company_id_organization_team_id").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.OrganizationCompanyId).HasColumnName("organization_company_id");
+            entity.Property(e => e.OrganizationTeamId).HasColumnName("organization_team_id");
+
+            entity.HasOne(d => d.OrganizationCompany).WithMany(p => p.OrganizationCompanyTeam)
+                .HasForeignKey(d => d.OrganizationCompanyId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_organization_company_team_organization_company");
         });
 
         modelBuilder.Entity<OrganizationMember>(entity =>
@@ -282,7 +293,7 @@ public partial class MeracqOrganizationAuthDb : DbContext
             entity.HasIndex(e => new { e.OrganizationTeamId, e.OrganizationMemberId }, "ux_organization_team_member_organization_team_id_organization_m").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.CompanyRoleId).HasColumnName("company_role_id");
+            entity.Property(e => e.OrganizationCompanyRoleId).HasColumnName("organization_company_role_id");
             entity.Property(e => e.OrganizationMemberId).HasColumnName("organization_member_id");
             entity.Property(e => e.OrganizationTeamId).HasColumnName("organization_team_id");
 

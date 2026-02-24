@@ -21,6 +21,7 @@ export class TableComponent {
 
    public readonly imageIcon = computed(() => typeof this.columnIcon() === 'function');
    public readonly icon = computed(() => this.columnIcon() as string);
+   public readonly style = computed(() => `min-width: ${this.columns().length * 12}rem`);
 
    public readonly columns = contentChildren(TableColumnComponent);
    public readonly noResults = contentChild(TableNoResultsDirective);

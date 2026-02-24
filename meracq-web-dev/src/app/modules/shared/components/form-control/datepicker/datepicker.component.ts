@@ -6,6 +6,7 @@ import {
    ElementRef,
    inject,
    input,
+   OnDestroy,
    signal,
    viewChild
 } from '@angular/core';
@@ -26,7 +27,7 @@ import { FormControlBase } from '../form-control.base';
    styleUrl: './datepicker.component.less',
    changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DatepickerComponent extends FormControlBase<Date> {
+export class DatepickerComponent extends FormControlBase<Date> implements OnDestroy {
    public readonly placeholder = input<string>();
 
    public readonly inputValue = signal('');
@@ -128,6 +129,11 @@ export class DatepickerComponent extends FormControlBase<Date> {
 
          (this[this.activeView()]() as ElementRef)?.nativeElement.focus();
       });
+   }
+
+   public ngOnDestroy(): void {
+      this.unsubscribe.next();
+      this.unsubscribe.complete();
    }
 
    public override getEventValue(e: Event): Date {

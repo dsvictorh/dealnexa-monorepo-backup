@@ -1,8 +1,6 @@
 ﻿using BusinessLayer.Commands;
 using BusinessLayer.Constants;
-using BusinessLayer.Extensions;
 using BusinessLayer.Results;
-using BusinessLayer.Utils;
 using DataLayer.Constants;
 using DataLayer.Database.Entities;
 using DataLayer.Extensions;
@@ -10,7 +8,7 @@ using DataLayer.Repositories;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.EntityFrameworkCore;
-using System.Net;
+using System.Linq.Expressions;
 
 namespace BusinessLayer.Services
 {
@@ -22,109 +20,97 @@ namespace BusinessLayer.Services
         {
             this._context = context;
         }
-
-        public async Task<ServiceResponse<PaginatedResult<OrganizationMemberResult>>> ListPaginatedOrganizationMembers(ListPaginatedOrganizationMembers command)
+        public async Task<bool> OrganizationMemberExists(Expression<Func<OrganizationMember, bool>> query)
         {
-            var response = new ServiceResponse<PaginatedResult<OrganizationMemberResult>>();
+            return await this._context.OrganizationMember.Query.AnyAsync(query);
+        }
+
+        public async Task<PaginatedResult<OrganizationMemberResult>> ListPaginatedOrganizationMembers(ListPaginatedOrganizationMembers command)
+        {
             var search = command.Search?.ToLower();
 
             var (items, page) = await this._context.OrganizationMember.Query
                     .Include(om => om.AppUser)
                     .Include(om => om.OrganizationRole)
                     .Where(om => om.OrganizationId == command.OrganizationId
-                        && (string.IsNullOrEmpty(search) 
-                        || (om.AppUser.Username.ToLower().Contains(search)
-                            || om.AppUser.AuthName.ToLower().Contains(search)
-                            || om.AppUser.AuthEmail.ToLower().Contains(search))))
+                        && (!command.IsSuspended.HasValue
+                            || om.IsSuspended == command.IsSuspended)
+                        && (string.IsNullOrEmpty(search)
+                            || (om.AppUser.Username.ToLower().Contains(search)
+                                || om.AppUser.AuthName.ToLower().Contains(search)
+                                || om.AppUser.AuthEmail.ToLower().Contains(search)))
+                        && (!command.ExcludedCompanyId.HasValue
+                            || !this._context.OrganizationCompanyMember.Query.Any(ocm => ocm.OrganizationMemberId == om.Id
+                                && ocm.OrganizationCompanyId == command.ExcludedCompanyId))
+                    )
                     .OrderBy(om => om.AppUser.AuthName)
                     .ThenBy(om => om.AppUser.Username)
                     .ThenBy(om => om.AppUser.AuthEmail)
                     .AsNoTracking()
                     .ToPaginatedResultAsync(command.Page, command.Size);
 
-            response.Value = new PaginatedResult<OrganizationMemberResult>
+            var result = new PaginatedResult<OrganizationMemberResult>
             {
                 Items = items.Select(om => om.Adapt<OrganizationMemberResult>()).ToList(),
                 Page = page
             };
-            return response;
+
+            return result;
         }
 
-        public async Task<ServiceResponse<OrganizationMemberResult>> InsertOrganizationMember(InsertOrganizationMember command)
+        public async Task<OrganizationMemberResult?> GetOrganizationMember(GetOrganizationMember command)
         {
-            var response = new ServiceResponse<OrganizationMemberResult>();
+            var organizationMember = await this._context.OrganizationMember.Query
+                .AsNoTracking()
+                .FirstOrDefaultAsync(ot => ot.Id == command.OrganizationMemberId 
+                    && ot.OrganizationId == command.OrganizationId);
 
-            var appUser = await this._context.AppUser.Query.FirstOrDefaultAsync(au => au.Id == command.AppUserId);
-            if (appUser == null)
+            if (organizationMember == null)
             {
-                var (appUserKey, appUserLabel) = ValidationField.Set(nameof(command.AppUserId), "Id");
-                response.Messages[appUserKey] = [$"{nameof(AppUser).SplitPascalCase()} does not exist in the system"];
-                response.Success = false;
-                return response;
+                return null;
             }
 
-            if (!await this._context.Organization.Query.AnyAsync(o => o.Id == command.OrganizationId))
-            {
-                var (organizationKey, organizationLabel) = ValidationField.Set(nameof(command.OrganizationId), "Id");
-                response.Messages[organizationKey] = [$"{nameof(Organization)} does not exist in the system"];
-                response.Success = false;
-                return response;
-            }
+            var result = organizationMember.Adapt<OrganizationMemberResult>();
+            return result;
+        }
 
-            if (await this._context.OrganizationMember.Query
-                .AnyAsync(om => om.OrganizationId == command.OrganizationId
-                    && om.AppUserId == command.AppUserId)
-            )
-            {
-                var (appUserKey, appUserLabel) = ValidationField.Set(nameof(command.AppUserId), "Id");
-                response.Messages[appUserKey] = [$"{nameof(OrganizationMember).SplitPascalCase()} already exists in this organization"];
-                response.Success = false;
-                return response;
-            }
-
+        public async Task<OrganizationMemberResult> InsertOrganizationMember(InsertOrganizationMember command)
+        {
             var organizationMember = command.Adapt<OrganizationMember>();
 
             this._context.OrganizationMember.Insert(organizationMember);
             await this._context.SaveChangesAsync();
 
             organizationMember.OrganizationRole = EntityValues.OrganizationRoles[organizationMember.OrganizationRoleId];
-            organizationMember.AppUser = appUser;
-            response.Value = organizationMember.Adapt<OrganizationMemberResult>();
-            return response;
+
+            var result = organizationMember.Adapt<OrganizationMemberResult>();
+            return result;
         }
 
-        public async Task<ServiceResponse<OrganizationMemberResult>> UpdateOrganizationMember(UpdateOrganizationMember command)
+        public async Task<OrganizationMemberResult?> UpdateOrganizationMember(UpdateOrganizationMember command, Dictionary<string, List<string>> forbiddenOperationMessages)
         {
-            var response = new ServiceResponse<OrganizationMemberResult>();
-
-            if (command.OrganizationMemberId == command.CommandOrganizationOwnerId)
-            {
-                response.StatusCode = HttpStatusCode.Forbidden;
-                response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["Owner cannot be updated in the organization"]);
-                return response;
-            }
-
             var organizationMember = await this._context.OrganizationMember.Query
                 .Include(om => om.AppUser)
-                .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId && om.OrganizationId == command.OrganizationId);
+                .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId
+                    && om.OrganizationId == command.Claims.OrganizationId);
 
             if (organizationMember == null)
             {
-                response.StatusCode = HttpStatusCode.NotFound;
-                response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, [$"{nameof(OrganizationMember).SplitPascalCase()} does not exist in the system"]);
-                return response;
+                return null;
             }
 
-            if (command.CommandAppUserId != command.CommandOrganizationOwnerId
-                && organizationMember.AppUserId != command.CommandAppUserId
+            if (organizationMember.AppUserId == command.Claims.OrganizationAppUserId)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization owner cannot be modified"]);
+                return null;
+            }
+
+            if (command.Claims.AppUserId != command.Claims.OrganizationAppUserId
+                && organizationMember.AppUserId != command.Claims.AppUserId
                 && organizationMember.OrganizationRoleId == (int)OrganizationRoles.Admin)
             {
-                response.StatusCode = HttpStatusCode.Forbidden;
-                response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["You cannot update the information from another admin"]);
-                return response;
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["You cannot update the information from another admin"]);
+                return null;
             }
 
             command.Adapt(organizationMember);
@@ -132,50 +118,43 @@ namespace BusinessLayer.Services
             await this._context.SaveChangesAsync();
 
             organizationMember.OrganizationRole = EntityValues.OrganizationRoles[organizationMember.OrganizationRoleId];
-            response.Value = organizationMember.Adapt<OrganizationMemberResult>();
-            return response;
+
+            var result = organizationMember.Adapt<OrganizationMemberResult>();
+            return result;
         }
 
-        public async Task<ServiceResponse<OrganizationMemberResult>> DeleteOrganizationMember(DeleteOrganizationMember command)
+        public async Task<OrganizationMemberResult?> DeleteOrganizationMember(DeleteOrganizationMember command, Dictionary<string, List<string>> forbiddenOperationMessages)
         {
-            var response = new ServiceResponse<OrganizationMemberResult>();
-
             var organizationMember = await this._context.OrganizationMember.Query
                 .Include(om => om.AppUser)
                 .Include(om => om.OrganizationRole)
-                .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId && om.OrganizationId == command.OrganizationId);
+                .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId
+                    && om.OrganizationId == command.Claims.OrganizationId);
 
             if (organizationMember == null)
             {
-                response.StatusCode = HttpStatusCode.NotFound;
-                response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, [$"{nameof(OrganizationMember).SplitPascalCase()} does not exist in the system"]);
-                return response;
+                return null;
             }
 
-            if (organizationMember.AppUserId == command.CommandOrganizationOwnerId)
+            if (organizationMember.AppUserId == command.Claims.OrganizationAppUserId)
             {
-                response.StatusCode = HttpStatusCode.Forbidden;
-                response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["Owner cannot be removed from an organization"]);
-                return response;
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Owner cannot be removed from an organization"]);
+                return null;
             }
 
-            if (command.CommandAppUserId != command.CommandOrganizationOwnerId
-                && organizationMember.AppUserId != command.CommandAppUserId
+            if (command.Claims.AppUserId != command.Claims.OrganizationAppUserId
+                && organizationMember.AppUserId != command.Claims.AppUserId
                 && organizationMember.OrganizationRoleId == (int)OrganizationRoles.Admin)
             {
-                response.StatusCode = HttpStatusCode.Forbidden;
-                response.Success = false;
-                response.Messages.Add(Messages.GLOBAL_ERROR_KEY, ["You cannot remove another admin"]);
-                return response;
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["You cannot remove another admin"]);
+                return null;
             }
 
             this._context.OrganizationMember.Delete(organizationMember);
             await this._context.SaveChangesAsync();
 
-            response.Value = organizationMember.Adapt<OrganizationMemberResult>();
-            return response;
+            var result = organizationMember.Adapt<OrganizationMemberResult>();
+            return result;
         }
     }
 }

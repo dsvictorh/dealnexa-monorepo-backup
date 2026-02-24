@@ -1,11 +1,9 @@
 ﻿using BusinessLayer.Commands;
 using BusinessLayer.Results;
 using BusinessLayer.Services;
-using DataLayer.Database.Entities;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using WebApi.DataTransferObjects;
 using WebApi.Extensions;
 
@@ -27,8 +25,8 @@ namespace WebApi.Handlers
             var command = claims.Adapt<ListPaginatedOrganizationTeam>();
             data.Adapt(command);
 
-            var serviceResponse = await this._organizationTeamService.ListPaginatedOrganizationTeams(command);
-            serviceResponse.AdaptResponse<PaginatedResult<OrganizationTeamResult>, GetPaginatedDto<GetOrganizationTeamDto>>(response);
+            var organizationTeams = await this._organizationTeamService.ListPaginatedOrganizationTeams(command);
+            response.Data = organizationTeams.Adapt<GetPaginatedDto<GetOrganizationTeamDto>>();
 
             return response;
         }
@@ -38,8 +36,8 @@ namespace WebApi.Handlers
             var command = claims.Adapt<InsertOrganizationTeam>();
             data.Adapt(command);
 
-            var serviceResponse = await this._organizationTeamService.InsertOrganizationTeam(command);
-            serviceResponse.AdaptResponse<OrganizationTeamResult, GetOrganizationTeamDto>(response);
+            var organizationTeam = await this._organizationTeamService.InsertOrganizationTeam(command);
+            response.Data = organizationTeam.Adapt<GetOrganizationTeamDto>();
 
             return response;
         }
@@ -50,14 +48,14 @@ namespace WebApi.Handlers
             data.Adapt(command);
             command.OrganizationTeamId = organizationTeamId;
 
-            var serviceResponse = await this._organizationTeamService.UpdateOrganizationTeam(command);
-
-            if (serviceResponse.StatusCode == HttpStatusCode.NotFound)
+            var organizationTeam = await this._organizationTeamService.UpdateOrganizationTeam(command);
+            if (organizationTeam == null)
             {
-                return HttpErrors.NotFound(serviceResponse.Messages);
+                return HttpErrors.NotFound($"{nameof(OrganizationTeamResult).ResultLabel()} does not exist in this {nameof(OrganizationResult).ResultLabel(false)}");
             }
 
-            serviceResponse.AdaptResponse<OrganizationTeamResult, GetOrganizationTeamDto>(response);
+            response.Data = organizationTeam.Adapt<GetOrganizationTeamDto>();
+
             return response;
         }
 
@@ -66,14 +64,13 @@ namespace WebApi.Handlers
             var command = claims.Adapt<DeleteOrganizationTeam>();
             command.OrganizationTeamId = organizationTeamId;
 
-            var serviceResponse = await this._organizationTeamService.DeleteOrganizationTeam(command);
-
-            if (serviceResponse.StatusCode == HttpStatusCode.NotFound)
+            var organizationTeam = await this._organizationTeamService.DeleteOrganizationTeam(command);
+            if (organizationTeam == null)
             {
-                return HttpErrors.NotFound(serviceResponse.Messages);
+                return HttpErrors.NotFound($"{nameof(OrganizationTeamResult).ResultLabel()} does not exist in this {nameof(OrganizationResult).ResultLabel(false)}");
             }
 
-            serviceResponse.AdaptResponse<OrganizationTeamResult, GetOrganizationTeamDto>(response);
+            response.Data = organizationTeam.Adapt<GetOrganizationTeamDto>();
 
             return response;
         }

@@ -1,34 +1,36 @@
-@let isFirstPage = this.currentPage() == 1;
-@let isLastPage = this.currentPage() == this.pages();
+@let isFirstPage = currentPage() == 1;
+@let isLastPage = currentPage() == pages();
 
 @if (!isLastPage) {
    <meracq-button [disabled]="disabled()" (clicked)="increase()">Load More</meracq-button>
 }
 
-<ul>
-   <li
-      [accessibleClick]="!disabled() && !isFirstPage"
-      (accessibleClick)="handlePageClick(1)">
-      <meracq-icon icon="first_page" />
-   </li>
-   <li [accessibleClick]="!disabled() && !isFirstPage" (accessibleClick)="decrease()">
-      <meracq-icon icon="chevron_left" />
-   </li>
-   @for (page of displayedPages(); track page) {
+@if (pages() > 1) {
+   <ul>
       <li
-         class="page"
-         [accessibleClick]="!disabled()"
-         [class.active]="page == currentPage()"
-         (accessibleClick)="handlePageClick(page)">
-         {{ page }}
+         [accessibleClick]="!disabled() && !isFirstPage"
+         (accessibleClick)="handlePageClick(1)">
+         <meracq-icon icon="first_page" />
       </li>
-   }
-   <li [accessibleClick]="!disabled() && !isLastPage" (accessibleClick)="increase()">
-      <meracq-icon icon="chevron_right" />
-   </li>
-   <li
-      [accessibleClick]="!disabled() && !isLastPage"
-      (accessibleClick)="handlePageClick(this.pages())">
-      <meracq-icon icon="last_page" />
-   </li>
-</ul>
+      <li [accessibleClick]="!disabled() && !isFirstPage" (accessibleClick)="decrease()">
+         <meracq-icon icon="chevron_left" />
+      </li>
+      @for (page of displayedPages(); track page) {
+         <li
+            class="page"
+            [accessibleClick]="!disabled()"
+            [class.active]="page == currentPage()"
+            (accessibleClick)="handlePageClick(page)">
+            {{ page }}
+         </li>
+      }
+      <li [accessibleClick]="!disabled() && !isLastPage" (accessibleClick)="increase()">
+         <meracq-icon icon="chevron_right" />
+      </li>
+      <li
+         [accessibleClick]="!disabled() && !isLastPage"
+         (accessibleClick)="handlePageClick(pages())">
+         <meracq-icon icon="last_page" />
+      </li>
+   </ul>
+}

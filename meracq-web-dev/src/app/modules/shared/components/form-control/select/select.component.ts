@@ -6,6 +6,7 @@ import {
    ElementRef,
    inject,
    input,
+   OnDestroy,
    signal,
    viewChild
 } from '@angular/core';
@@ -27,7 +28,7 @@ import { FormControlBase } from '../form-control.base';
    changeDetection: ChangeDetectionStrategy.OnPush
 })
 //eslint-disable-next-line @typescript-eslint/no-explicit-any -- Using any for freeform dropdown control
-export class SelectComponent extends FormControlBase<any> {
+export class SelectComponent extends FormControlBase<any> implements OnDestroy {
    public readonly options = input.required<unknown[]>();
    public readonly labelKey = input<string>();
    public readonly inputKey = input<string>();
@@ -38,7 +39,7 @@ export class SelectComponent extends FormControlBase<any> {
    public readonly selectedIndex = signal<number>(null);
    public readonly open = signal(false);
    public readonly caret = computed(() => (this.open() ? 'keyboard_arrow_up' : 'keyboard_arrow_down'));
-   public readonly labels = computed(() => this.options().map((option) => getProperty(option, this.labelKey())));
+   public readonly labels = computed(() => this.options().map((item) => getProperty(item, this.labelKey())));
 
    public readonly itemsRef = viewChild<ElementRef>('items');
 
@@ -64,6 +65,11 @@ export class SelectComponent extends FormControlBase<any> {
       });
 
       effect(() => this.scrollToSelectedOption());
+   }
+
+   public ngOnDestroy(): void {
+      this.unsubscribe.next();
+      this.unsubscribe.complete();
    }
 
    //eslint-disable-next-line @typescript-eslint/no-explicit-any -- Using any for freeform dropdown control

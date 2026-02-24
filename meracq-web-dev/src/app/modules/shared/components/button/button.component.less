@@ -10,6 +10,7 @@
    padding: 0;
    border: none;
    color: inherit;
+   line-height: 1;
    .transition(~'background-color 0.15s linear, border-color 0.15s linear, transform 0.2s ease-out');
 
    &:not(.flat) {
@@ -21,7 +22,7 @@
       });
 
       &.large {
-         padding: 1.3rem 2.8rem;
+         padding: 1.6rem 2.8rem;
       }
 
       &.medium,
@@ -33,11 +34,11 @@
       }
 
       &.medium {
-         padding: 0.9rem 2.8rem;
+         padding: 1.2rem 2.8rem;
       }
 
       &.small {
-         padding: 0.8rem 2.4rem;
+         padding: 0.9rem 2.4rem;
       }
    }
 
@@ -46,7 +47,7 @@
 
       meracq-icon {
          font-size: 2.2rem;
-         margin-top: -0.3rem;
+         margin-top: -0.5rem;
       }
    }
 
@@ -55,7 +56,7 @@
 
       meracq-icon {
          font-size: 1.8rem;
-         margin-top: -0.2rem;
+         margin-top: -0.5rem;
       }
    }
 
@@ -64,7 +65,7 @@
 
       meracq-icon {
          font-size: 1.5rem;
-         margin-top: -0.1rem;
+         margin-top: -0.15rem;
       }
    }
 
@@ -75,8 +76,16 @@
    &.loading {
       cursor: progress;
 
-      i {
-         .svg('loading', 2rem);
+      &.large i {
+         .svg('loading', 1.6rem);
+      }
+
+      &.medium i {
+         .svg('loading', 1.4rem);
+      }
+
+      &.small i {
+         .svg('loading', 1.2rem);
       }
    }
 
@@ -118,8 +127,16 @@
             }
          }
 
-         i {
-            .svg('loading', 2rem, @color: var(--color-white));
+         &.large i {
+            .svg('loading', 1.6rem, @color: var(--color-white));
+         }
+
+         &.medium i {
+            .svg('loading', 1.4rem, @color: var(--color-white));
+         }
+
+         &.small i {
+            .svg('loading', 1.2rem, @color: var(--color-white));
          }
       }
 

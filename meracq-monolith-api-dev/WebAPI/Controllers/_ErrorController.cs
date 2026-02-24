@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿using BusinessLayer.Constants;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using System.Net;
-using BusinessLayer.Constants;
+using WebApi.Configurations;
 
 namespace WebApi.Controllers
 {
@@ -9,11 +11,16 @@ namespace WebApi.Controllers
     [ApiController]
     public class ErrorController : ControllerBase
     {
-        private readonly IWebHostEnvironment _env;
+        private readonly ILogger<ErrorController> _logger;
+        private readonly App _app;
 
-        public ErrorController(IWebHostEnvironment env)
+        public ErrorController(
+            ILogger<ErrorController> logger,
+            IOptions<App> app
+        )
         {
-            this._env = env;
+            this._logger = logger;
+            this._app = app.Value;
         }
 
         [Route("{statusCode}")]
@@ -22,6 +29,8 @@ namespace WebApi.Controllers
         {
             var exceptionFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
             var statusFeature = HttpContext.Features.Get<IStatusCodeReExecuteFeature>();
+
+            Console.WriteLine("WOrked!");
 
             if (exceptionFeature == null && statusFeature == null)
             {
@@ -37,21 +46,29 @@ namespace WebApi.Controllers
             switch (response.StatusCode)
             {
                 case HttpStatusCode.InternalServerError:
-                    response.Messages[Messages.GLOBAL_ERROR_KEY] = ["An unexpected error has happened on the server"];
+                    response.Messages[Messages.GLOBAL_ERROR_KEY] = ["An unexpected error has occurred on the server"];
 
-                    if (this._env.IsDevelopment())
+                    var exception = exceptionFeature?.Error;
+                    if (exception != null)
                     {
-                        Exception? ex = exceptionFeature?.Error;
-                        if (ex != null)
+                        var data = new
                         {
-                            response.Data = new
-                            {
-                                ex.Message,
-                                ex.StackTrace,
-                                InnerException = ex.InnerException?.Message,
-                                ex.Source,
-                                ex.HResult
-                            };
+                            exception.Message,
+                            exception.StackTrace,
+                            InnerException = exception.InnerException?.Message,
+                            exception.Source,
+                            exception.HResult
+                        };
+
+                        this._logger.LogCritical(
+                            "Uncaught exception on {appName}: {data}",
+                            this._app.AppName,
+                            data
+                        );
+
+                        if (this._app.AppEnvironment == "development")
+                        {
+                            response.Data = data;
                         }
                     }
                     break;
@@ -62,6 +79,7 @@ namespace WebApi.Controllers
                 StatusCode = (int)statusCode
             };
 
+                        Console.WriteLine("Wiritng result!");
             return result;
         }
     }

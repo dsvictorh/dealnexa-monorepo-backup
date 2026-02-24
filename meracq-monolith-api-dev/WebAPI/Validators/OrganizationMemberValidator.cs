@@ -1,4 +1,4 @@
-﻿using BusinessLayer.Utils;
+﻿using WebApi.Utils;
 using Meracq.Net.Sdk.Auth;
 using WebApi.DataTransferObjects;
 
@@ -6,63 +6,63 @@ namespace WebApi.Validators
 {
     public class OrganizationMemberValidator : Validator
     {
-        public static bool ValidateInsertOrganizationMember(InsertOrganizationMemberDto dto, Dictionary<string, List<string>> errors)
+        public static bool ValidateInsert(InsertOrganizationMemberDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {
 
                 //App User
-                var (userIdKey, userIdLabel) = ValidationField.Set(nameof(dto.AppUserId), "Id");
+                var (appUserKey, appUserLabel) = ValidationField.Set(nameof(dto.AppUserId), ["Id"]);
                 _ = Check(
-                        userIdKey,
+                        appUserKey,
                         dto,
                         errors,
-                        $"{userIdLabel} is required",
+                        $"{appUserLabel} is required",
                         (dto) => dto.AppUserId.HasValue
                     );
 
                 //Organization Role
-                var (roleIdKey, roleIdLabel) = ValidationField.Set(nameof(dto.OrganizationRoleId), "Id");
+                var (organizationRoleKey, organizationRoleLabel) = ValidationField.Set(nameof(dto.OrganizationRoleId), ["Id"]);
                 _ = Check(
-                        roleIdKey,
+                        organizationRoleKey,
                         dto,
                         errors,
-                        $"{roleIdLabel} is required",
+                        $"{organizationRoleLabel} is required",
                         (dto) => dto.OrganizationRoleId.HasValue
                     ) &&
                     Check(
-                        roleIdKey,
+                        organizationRoleKey,
                         dto,
                         errors,
-                        $"{roleIdLabel} is not a valid option",
+                        $"{organizationRoleLabel} is not a valid option",
                         (dto) => Enum.IsDefined(typeof(OrganizationRoles), dto.OrganizationRoleId!)
                     );
             });
         }
 
-        public static bool ValidateUpdateOrganizationMember(UpdateOrganizationMemberDto dto, Dictionary<string, List<string>> errors)
+        public static bool ValidateUpdate(UpdateOrganizationMemberDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Organization Role
-                var (roleIdKey, roleIdLabel) = ValidationField.Set(nameof(dto.OrganizationRoleId), "Id");
+                var (organizationRoleKey, organizationRoleLabel) = ValidationField.Set(nameof(dto.OrganizationRoleId), ["Id"]);
                 _ = Check(
-                        roleIdKey,
+                        organizationRoleKey,
                         dto,
                         errors,
-                        $"{roleIdLabel} is required",
+                        $"{organizationRoleLabel} is required",
                         (dto) => dto.OrganizationRoleId.HasValue
                     ) &&
                     Check(
-                        roleIdKey,
+                        organizationRoleKey,
                         dto,
                         errors,
-                        $"{roleIdLabel} is not a valid option",
+                        $"{organizationRoleLabel} is not a valid option",
                         (dto) => Enum.IsDefined(typeof(OrganizationRoles), dto.OrganizationRoleId!)
                     );
 
-                //Is Suspended
-                var (suspendedKey, suspendedLabel) = ValidationField.Set(nameof(dto.IsSuspended), "Is");
+                //Suspended
+                var (suspendedKey, suspendedLabel) = ValidationField.Set(nameof(dto.IsSuspended), ["Id"]);
                 _ = Check(
                         suspendedKey,
                         dto,

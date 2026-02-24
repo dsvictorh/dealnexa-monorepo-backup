@@ -11,7 +11,7 @@ public partial class OrganizationTeamMember
 
     public int OrganizationMemberId { get; set; }
 
-    public int CompanyRoleId { get; set; }
+    public int OrganizationCompanyRoleId { get; set; }
 
     public virtual OrganizationMember OrganizationMember { get; set; } = null!;
 }

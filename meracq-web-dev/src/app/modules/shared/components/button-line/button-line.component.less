@@ -3,17 +3,30 @@
 :host {
    display: flex;
    gap: 4rem;
-   justify-content: center;
 
    .mobile({
       margin-top: 4rem;
-      gap: 1rem;
+      gap: 2rem;
       flex-direction: column;
    });
 
-   &.strecthed-buttons {
+   &.stretch {
+      gap: 2rem;
+
       ::ng-deep meracq-button {
          flex-grow: 1;
       }
+   }
+
+   &.start {
+      justify-content: flex-start;
+   }
+
+   &.end {
+      justify-content: flex-end;
+   }
+
+   &.center {
+      justify-content: center;
    }
 }

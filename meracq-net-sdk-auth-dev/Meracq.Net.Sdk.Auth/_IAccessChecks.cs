@@ -1,4 +1,6 @@
-﻿namespace Meracq.Net.Sdk.Auth
+﻿using Meracq.Net.Sdk.Auth.Database.Entities;
+
+namespace Meracq.Net.Sdk.Auth
 {
     /// <summary>
     /// Defines the contract for access control checks for organizations, companies, and deals
@@ -18,7 +20,7 @@
 
         /// <summary>
         /// Determines whether a user has access to an organization based on
-        /// ownership or organization membership roleId rank.
+        /// ownership or organization membership.
         /// </summary>
         /// <param name="organizationId">Organization identifier.</param>
         /// <param name="appUserId">User unique id.</param>
@@ -26,33 +28,35 @@
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        Task<(bool valid, int? organizationOwnerId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId);
+        Task<(bool valid, int? organizationAppUserId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId);
 
         /// <summary>
-        /// Determines whether a user has access to a company through organization
-        /// ownership, organization admin membership, company team membership roleId rank, or direct company
-        /// membership roleId rank.
+        /// Determines whether a user has access to an organization company through organization
+        /// ownership, organization membership, company team membership, or direct company membership.
         /// </summary>
-        /// <param name="companyId">Company identifier.</param>
+        /// <param name="organizationId">Organization identifier.</param>
+        /// <param name="organizationCompanyId">Company identifier.</param>
         /// <param name="appUserId">User unique id.</param>
         /// <param name="organizationRoleId">Minimum organization rank required.</param>
-        /// <param name="companyRoleId">Minimum company rank required.</param>
+        /// <param name="organizationCompanyRoleId">Minimum company rank required.</param>
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        Task<(bool valid, int? organizationId, int? organizationOwnerId)> AccessCompany(int companyId, int appUserId, int organizationRoleId, int companyRoleId);
+        Task<(bool valid, int? organizationAppUserId)> AccessOrganizationCompany(int organizationId, int organizationCompanyId, int appUserId, int organizationRoleId, int organizationCompanyRoleId);
 
         /// <summary>
-        /// Determines whether a user has access to a specific action inside a deal.
+        /// Determines whether a user has access to deal through organization
+        /// ownership, organization membership, company team membership, direct company membership,}
+        /// deal ownership or specific deal permission.
         /// </summary>
         /// <param name="dealId">Deal identifier.</param>
         /// <param name="appUserId">User unique id.</param>
         /// <param name="organizationRoleId">Minimum organization rank required.</param>
-        /// <param name="companyRoleId">Minimum company rank required.</param>
+        /// <param name="organizationCompanyRoleId">Minimum company rank required.</param>
         /// <param name="dealPermissionId">Deal permission id.</param>
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        Task<(bool valid, int? organizationId, int? companyId, int? organizationOwnerId)> AccessDeal(long dealId, int appUserId, int organizationRoleId, int companyRoleId, int dealPermissionId);
+        Task<(bool valid, int? organizationId, int? organizationCompanyId, int? organizationAppUserId)> AccessDeal(long dealId, int appUserId, int organizationRoleId, int organizationCompanyRoleId, int dealPermissionId);
     }
 }

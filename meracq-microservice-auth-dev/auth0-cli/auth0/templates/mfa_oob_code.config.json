@@ -1,0 +1,7 @@
+{
+  "template": "mfa_oob_code",
+  "from": "ENV:AUTH0_EMAIL_TEMPLATE_FROM",
+  "subject": "{{ friendly_name }} - 2Factor Authentication",
+  "syntax": "liquid",
+  "enabled": true
+}

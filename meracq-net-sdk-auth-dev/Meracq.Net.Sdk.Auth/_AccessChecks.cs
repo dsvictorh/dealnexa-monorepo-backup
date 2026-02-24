@@ -40,11 +40,11 @@ namespace Meracq.Net.Sdk.Auth
             }
 
             this._logger.LogInformation(
-                "External user id {authId} not registered in the system. Creating user registry...",
+                "External user id {accountId} not registered in the system. Creating user registry...",
                 authId
             );
 
-            //Get up to 40 characters from the authName property for the username
+            //Get up to 40 characters from the fullName property for the username
             var nameChunks = authName
                 .Split(" ")
                 .Select(nc => nc.Substring(0, Math.Min(nc.Length, 10)))
@@ -80,7 +80,7 @@ namespace Meracq.Net.Sdk.Auth
 
         /// <summary>
         /// Determines whether a user has access to an organization based on
-        /// ownership or organization membership roleId rank.
+        /// ownership or organization membership.
         /// </summary>
         /// <param name="organizationId">Organization identifier.</param>
         /// <param name="appUserId">User unique id.</param>
@@ -88,23 +88,23 @@ namespace Meracq.Net.Sdk.Auth
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        public async Task<(bool valid, int? organizationOwnerId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId)
+        public async Task<(bool valid, int? organizationAppUserId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId)
         {
             var organization = await this._database.Organization
                 .AsNoTracking()
                 .FirstOrDefaultAsync(o => o.Id == organizationId
                     && !o.IsDeleted
-                    && (
+                    &&
+                    (
                         // User is the organizaton owner
                         o.AppUserId == appUserId
 
                         // As organization member user is role of similar or greater rank
                         || this._database.OrganizationMember.Any(om =>
-                            om.OrganizationId == o.Id
-                            && om.AppUserId == appUserId
-                            && om.OrganizationRoleId <= organizationRoleId
-                            && !om.IsSuspended
-                        )
+                                    om.OrganizationId == o.Id
+                                    && om.AppUserId == appUserId
+                                    && om.OrganizationRoleId <= organizationRoleId
+                                    && !om.IsSuspended)
                     )
                 );
 
@@ -112,132 +112,131 @@ namespace Meracq.Net.Sdk.Auth
         }
 
         /// <summary>
-        /// Determines whether a user has access to a company through organization
-        /// ownership, organization admin membership, company team membership roleId rank, or direct company
-        /// membership roleId rank.
+        /// Determines whether a user has access to an organization company through organization
+        /// ownership, organization membership, company team membership, or direct company membership.
         /// </summary>
-        /// <param name="companyId">Company identifier.</param>
+        /// <param name="organizationId">Organization identifier.</param>
+        /// <param name="organizationCompanyId">Company identifier.</param>
         /// <param name="appUserId">User unique id.</param>
         /// <param name="organizationRoleId">Minimum organization rank required.</param>
-        /// <param name="companyRoleId">Minimum company rank required.</param>
+        /// <param name="organizationCompanyRoleId">Minimum company rank required.</param>
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        public async Task<(bool valid, int? organizationId, int? organizationOwnerId)> AccessCompany(int companyId, int appUserId, int organizationRoleId, int companyRoleId)
+        public async Task<(bool valid, int? organizationAppUserId)> AccessOrganizationCompany(int organizationId, int organizationCompanyId, int appUserId, int organizationRoleId, int organizationCompanyRoleId)
         {
             //This complex check for permissions results in a low weight query regardless of the subqueries because of indexes in these tables
-            var company = await this._database.Company
+            var company = await this._database.OrganizationCompany
                 .AsNoTracking()
-                .Include(c => c.Organization)
-                .FirstOrDefaultAsync(c => c.Id == companyId
-                    && !c.IsDeleted
-                    && !c.Organization.IsDeleted
-                    && (
+                .Include(oc => oc.Organization)
+                .FirstOrDefaultAsync(oc => oc.Id == organizationCompanyId
+                    && !oc.IsDeleted
+                    && oc.OrganizationId == organizationId
+                    && !oc.Organization.IsDeleted
+                    &&
+                    (
                         // User is the organizaton owner
-                        c.Organization.AppUserId == appUserId
+                        oc.Organization.AppUserId == appUserId
 
                         // User is an organization member
                         || this._database.OrganizationMember.Any(om =>
-                            om.OrganizationId == c.OrganizationId
+                            om.OrganizationId == oc.OrganizationId
                             && om.AppUserId == appUserId
                             && !om.IsSuspended
-                            && (
-                                // As organization member user is role of similar or greater rank
+                            &&
+                            (
+                                // As organization member user is role of similar or greater rank or role is not specified
                                 om.OrganizationRoleId <= organizationRoleId
 
                                 // As team member of team assigned to company user is role of similar or greater rank
-                                || this._database.CompanyTeam.Any(ct => ct.CompanyId == c.Id
-                                    && this._database.OrganizationTeamMember.Any(otm =>
-                                        otm.OrganizationTeamId == ct.OrganizationTeamId
-                                        && otm.OrganizationMemberId == om.Id
-                                        && otm.CompanyRoleId <= companyRoleId
-                                    )
-                                )
+                                || this._database.OrganizationCompanyTeam.Any(oct => oct.OrganizationCompanyId == oc.Id
+                                        && this._database.OrganizationTeamMember.Any(otm =>
+                                            otm.OrganizationTeamId == oct.OrganizationTeamId
+                                            && otm.OrganizationMemberId == om.Id
+                                            && otm.OrganizationCompanyRoleId <= organizationCompanyRoleId))
 
                                 // As member assigned to company user is role of similar or greater rank
-                                || this._database.CompanyMember.Any(cm =>
-                                    cm.CompanyId == c.Id
-                                    && cm.OrganizationMemberId == om.Id
-                                    && cm.CompanyRoleId <= companyRoleId
-                                )
-                            )
-                        )
+                                || this._database.OrganizationCompanyMember.Any(ocm =>
+                                    ocm.OrganizationCompanyId == oc.Id
+                                    && ocm.OrganizationMemberId == om.Id
+                                    && ocm.OrganizationCompanyRoleId <= organizationCompanyRoleId)
+
+                            ))
                     )
                 );
 
-            return (company != null, company?.OrganizationId, company?.Organization.AppUserId);
+            return (company != null, company?.Organization.AppUserId);
         }
 
         /// <summary>
-        /// Determines whether a user has access to a specific action inside a deal.
+        /// Determines whether a user has access to deal through organization
+        /// ownership, organization membership, company team membership, direct company membership,}
+        /// deal ownership or specific deal permission.
         /// </summary>
         /// <param name="dealId">Deal identifier.</param>
         /// <param name="appUserId">User unique id.</param>
         /// <param name="organizationRoleId">Minimum organization rank required.</param>
-        /// <param name="companyRoleId">Minimum company rank required.</param>
+        /// <param name="organizationCompanyRoleId">Minimum company rank required.</param>
         /// <param name="dealPermissionId">Deal permission id.</param>
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        public async Task<(bool valid, int? organizationId, int? companyId, int? organizationOwnerId)> AccessDeal(long dealId, int appUserId, int organizationRoleId, int companyRoleId, int dealPermissionId)
+        public async Task<(bool valid, int? organizationId, int? organizationCompanyId, int? organizationAppUserId)> AccessDeal(long dealId, int appUserId, int organizationRoleId, int organizationCompanyRoleId, int dealPermissionId)
         {
             //This complex check for permissions results in a low weight query regardless of the subqueries because of indexes in these tables
             var deal = await this._database.Deal
-                .Include(d => d.Company)
-                .ThenInclude(c => c.Organization)
+                .Include(d => d.OrganizationCompany)
+                .ThenInclude(oc => oc.Organization)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(d => d.Id == dealId
-                    && !d.Company.IsDeleted
-                    && !d.Company.Organization.IsDeleted
-                    && (
+                    && !d.OrganizationCompany.IsDeleted
+                    && !d.OrganizationCompany.Organization.IsDeleted
+                    &&
+                    (
                         // User is the organizaton owner
-                        d.Company.Organization.AppUserId == appUserId
+                        d.OrganizationCompany.Organization.AppUserId == appUserId
 
                         // User is an organization member
                         || this._database.OrganizationMember.Any(om =>
-                            om.OrganizationId == d.Company.OrganizationId
-                            && om.AppUserId == appUserId
-                            && !om.IsSuspended
-                            && (
-                                // As organization member user is role of similar or greater rank
-                                om.OrganizationRoleId <= organizationRoleId
+                                om.OrganizationId == d.OrganizationCompany.OrganizationId
+                                && om.AppUserId == appUserId
+                                && !om.IsSuspended
+                                &&
+                                (
+                                    // As organization member user is role of similar or greater rank or role
+                                    om.OrganizationRoleId <= organizationRoleId
 
-                                // User is deal owner
-                                || d.OrganizationMemberId == om.Id
+                                    // User is deal owner
+                                    || d.OrganizationMemberId == om.Id
 
-                                // As team member of team assigned to company user is role of similar or greater rank
-                                || this._database.CompanyTeam.Any(ct =>
-                                    ct.CompanyId == d.CompanyId
-                                    && this._database.OrganizationTeamMember.Any(otm =>
-                                        otm.OrganizationTeamId == ct.OrganizationTeamId
-                                        && otm.OrganizationMemberId == om.Id
-                                        && otm.CompanyRoleId <= companyRoleId
-                                    )
-                                )
+                                    // As team member of team assigned to company user is role of similar or greater rank or role is not specified
+                                    || this._database.OrganizationCompanyTeam.Any(oct =>
+                                        oct.OrganizationCompanyId == d.OrganizationCompanyId
+                                        && this._database.OrganizationTeamMember.Any(otm =>
+                                            otm.OrganizationTeamId == oct.OrganizationTeamId
+                                            && otm.OrganizationMemberId == om.Id
+                                            && (organizationCompanyRoleId == 0
+                                                || otm.OrganizationCompanyRoleId <= organizationCompanyRoleId)))
 
-                                // As member assigned to company user is role of similar or greater rank
-                                || this._database.CompanyMember.Any(cm =>
-                                    cm.CompanyId == d.CompanyId
-                                    && cm.OrganizationMemberId == om.Id
-                                    && cm.CompanyRoleId <= companyRoleId
-                                )
-                            )
-                        )
+                                    // As member assigned to company user is role of similar or greater rank or role is not specified
+                                    || this._database.OrganizationCompanyMember.Any(ocm =>
+                                        ocm.OrganizationCompanyId == d.OrganizationCompanyId
+                                        && ocm.OrganizationMemberId == om.Id
+                                        && (organizationCompanyRoleId == 0
+                                            || ocm.OrganizationCompanyRoleId <= organizationCompanyRoleId))
+                                ))
 
                         // User is a deal user
-                        || (this._database.DealUser.Any(du => du.DealId == dealId
+                        || this._database.DealUser.Any(du => du.DealId == dealId
                                 && du.AppUserId == appUserId
-                                // As user assigned to deal user has exact permission or no permission is specified
+                                // As user assigned to deal user has exact permission
                                 && this._database.DealUserPermission.Any(dup =>
                                     dup.DealUserId == du.Id
-                                    && (dealPermissionId == 0 || dup.DealPermissionId == dealPermissionId)
-                                )
-                            )
-                        )
+                                    && dup.DealPermissionId == dealPermissionId))
                     )
                 );
 
-            return (deal != null, deal?.Company.OrganizationId, deal?.CompanyId, deal?.Company.Organization.AppUserId);
+            return (deal != null, deal?.OrganizationCompany.OrganizationId, deal?.OrganizationCompanyId, deal?.OrganizationCompany.Organization.AppUserId);
         }
     }
 }

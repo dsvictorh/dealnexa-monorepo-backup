@@ -1,5 +1,11 @@
 ﻿namespace WebApi.DataTransferObjects
 {
+    public class FilterAppUserDto : ListPaginatedDto
+    {
+        public string? Search { get; set; }
+        public int? ExcludedOrganizationId { get; set; }
+    }
+
     public class GetAppUserDto
     {
         public int Id { get; set; }
@@ -9,9 +15,8 @@
         public string AuthEmail { get; set; } = null!;
     }
 
-    public class FilterAppUserDto : ListPaginatedDto
+    public class UpdateAppUserUsernameDto
     {
-        public string? Search { get; set; }
-        public int? ExcludedOrganizationId { get; set; }
+        public string Username { get; set; } = null!;
     }
 }

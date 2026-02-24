@@ -17,3 +17,7 @@ export type GetAppUserDto = {
    authName: string;
    authEmail: string;
 };
+
+export type UpdateAppUserUsernameDto = {
+   username: string;
+};

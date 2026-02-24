@@ -2,8 +2,10 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { CompaniesPage } from './pages/companies/companies.page';
+import { CompanyPage } from './pages/company/company.page';
 import { MembersPage } from './pages/members/members.page';
 import { SettingsPage } from './pages/settings/settings.page';
+import { TeamsPage } from './pages/teams/teams.page';
 
 const routes: Routes = [
    {
@@ -17,9 +19,18 @@ const routes: Routes = [
       component: MembersPage
    },
    {
+      path: 'teams',
+      data: { title: 'Organization Teams' },
+      component: TeamsPage
+   },
+   {
       path: 'companies',
       data: { title: 'Portfolio Companies' },
       component: CompaniesPage
+   },
+   {
+      path: 'companies/:organizationCompanyId',
+      component: CompanyPage
    },
    {
       path: 'settings',

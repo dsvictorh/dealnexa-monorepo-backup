@@ -11,7 +11,7 @@ using Mapster;
 namespace Auth.Handlers
 {
     [Topic(ConsumerTopics.USER_UPDATE)]
-    public class UserUpdateHandler : TopicHandlerBase<UserAccount>
+    public class UserUpdateHandler : TopicHandlerBase<UserUpdate>
     {
         private readonly ITopicClientApp _topicClientApp;
         private readonly IManagementApiService _managementApiService;
@@ -25,7 +25,7 @@ namespace Auth.Handlers
             this._managementApiService = managementApiService;
         }
 
-        public override async Task Handle(ConsumeResult<string, Event<UserAccount>> result, CancellationToken cancellationToken)
+        public override async Task Handle(ConsumeResult<string, Event<UserUpdate>> result, CancellationToken cancellationToken)
         {
             var correlationId = result.Message.Value.CorrelationId;
             var respondToGateway = result.Message.Value.RespondToGateway;

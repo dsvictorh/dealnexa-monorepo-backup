@@ -1,13 +1,17 @@
 ﻿using BusinessLayer.Commands;
 using BusinessLayer.Results;
+using DataLayer.Database.Entities;
+using System.Linq.Expressions;
 
 namespace BusinessLayer.Services
 {
     public interface IOrganizationTeamService
     {
-        Task<ServiceResponse<PaginatedResult<OrganizationTeamResult>>> ListPaginatedOrganizationTeams(ListPaginatedOrganizationTeam command);
-        Task<ServiceResponse<OrganizationTeamResult>> InsertOrganizationTeam(InsertOrganizationTeam command);
-        Task<ServiceResponse<OrganizationTeamResult>> UpdateOrganizationTeam(UpdateOrganizationTeam command);
-        Task<ServiceResponse<OrganizationTeamResult>> DeleteOrganizationTeam(DeleteOrganizationTeam command);
+        Task<bool> OrganizationTeamExists(Expression<Func<OrganizationTeam, bool>> query);
+        Task<PaginatedResult<OrganizationTeamResult>> ListPaginatedOrganizationTeams(ListPaginatedOrganizationTeam command);
+        Task<OrganizationTeamResult?> GetOrganizationTeam(GetOrganizationTeam command);
+        Task<OrganizationTeamResult> InsertOrganizationTeam(InsertOrganizationTeam command);
+        Task<OrganizationTeamResult?> UpdateOrganizationTeam(UpdateOrganizationTeam command);
+        Task<OrganizationTeamResult?> DeleteOrganizationTeam(DeleteOrganizationTeam command);
     }
 }

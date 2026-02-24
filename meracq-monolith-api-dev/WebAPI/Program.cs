@@ -46,7 +46,9 @@ builder.Services.AddOrganizationAuthorization("Name=MeracqMonolithDb");
 
 //HANDLERS
 builder.Services.AddScoped<IAppUserHandler, AppUserHandler>();
-builder.Services.AddScoped<ICompanyHandler, CompanyHandler>();
+builder.Services.AddScoped<IOrganizationCompanyHandler, OrganizationCompanyHandler>();
+builder.Services.AddScoped<IOrganizationCompanyMemberHandler, OrganizationCompanyMemberHandler>();
+builder.Services.AddScoped<IOrganizationCompanyTeamHandler, OrganizationCompanyTeamHandler>();
 builder.Services.AddScoped<IOrganizationHandler, OrganizationHandler>();
 builder.Services.AddScoped<IOrganizationMemberHandler, OrganizationMemberHandler>();
 builder.Services.AddScoped<IOrganizationTeamHandler, OrganizationTeamHandler>();
@@ -62,6 +64,8 @@ app.UseCors(options =>
 
 app.UseExceptionHandler("/errors/500");
 app.UseStatusCodePagesWithReExecute("/errors/{0}");
+
+app.UseRouting(); 
 
 app.UseMiddleware<AuthorizeMiddleware>();
 app.MapControllers();

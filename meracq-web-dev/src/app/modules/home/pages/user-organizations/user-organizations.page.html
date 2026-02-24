@@ -16,8 +16,8 @@
 <meracq-panel type="slim">
    <meracq-table columnIcon="domain" [data]="organizations()">
       <meracq-table-column header="Organization Name" key="name" mobileHeader="Name" />
-      <meracq-table-column [proportion]="0.1">
-         <meracq-button-line *cellTemplate="let organization = row">
+      <meracq-table-column [proportion]="0.5">
+         <meracq-button-line *cellTemplate="let organization = row" position="end">
             <meracq-button (clicked)="goToOrganization(organization)">
                Select
             </meracq-button>

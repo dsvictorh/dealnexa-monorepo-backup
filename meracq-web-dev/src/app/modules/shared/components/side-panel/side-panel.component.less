@@ -1,0 +1,48 @@
+@import '@meracq/functions';
+
+.modal {
+   position: fixed;
+   top: 0;
+   left: 0;
+   height: 100%;
+   width: 100%;
+   box-sizing: border-box;
+   justify-content: flex-end;
+   display: flex;
+   flex-wrap: wrap;
+   z-index: 80;
+}
+
+.safewall {
+   width: min(97%, 57rem);
+   padding-left: 7rem;
+   animation: slide-in 0.5s ease-out forwards;
+   position: absolute;
+   height: 100%;
+
+   .tablet({
+      padding-left: 4rem;
+   });
+
+   .mobile({
+      padding-left: 0;
+   });
+
+   &.closing {
+      animation: slide-out 0.5s ease-in forwards;
+   }
+}
+
+meracq-panel {
+   height: 100%;
+   overflow-y: auto;
+}
+
+meracq-icon {
+   position: absolute;
+   top: 4.5rem;
+   right: 4.5rem;
+   font-size: 3rem;
+   font-weight: 200;
+   cursor: pointer;
+}

@@ -19,7 +19,7 @@
          [accessibleClick]="true"
          [ngClass]="{ safe: !transparent() }"
          (accessibleClick)="$event.stopPropagation()">
-         <meracq-panel>
+         <meracq-panel type="spaced">
             <ng-content />
          </meracq-panel>
       </div>

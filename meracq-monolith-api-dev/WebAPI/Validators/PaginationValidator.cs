@@ -1,4 +1,4 @@
-﻿using BusinessLayer.Utils;
+﻿using WebApi.Utils;
 using WebApi.DataTransferObjects;
 
 namespace WebApi.Validators
@@ -16,7 +16,7 @@ namespace WebApi.Validators
                         dto,
                         errors,
                         $"{pageLabel} has to be greater than 0",
-                        (dto) => dto.Page > 0
+                        (dto) => !dto.Page.HasValue || dto.Page > 0
                     );
 
                 //Size
@@ -26,7 +26,7 @@ namespace WebApi.Validators
                         dto,
                         errors,
                         $"{sizeLabel} has to be greater than 0",
-                        (dto) => dto.Size > 0
+                        (dto) => !dto.Size.HasValue || dto.Size > 0
                     );
             });
         }

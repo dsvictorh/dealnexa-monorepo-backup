@@ -27,6 +27,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         private readonly ConcurrentDictionary<Task, byte>? _concurrencyBag;
         private readonly Dictionary<string, Func<ConsumeResult<string, T>, CancellationToken, Task>> _topicHandlers;
         private KafkaException? _consumeException;
+        private bool _consuming;
 
         /// <param name="appKey">Application key used to append to consumer group id.</param>
         /// <param name="appName">Application name used to append to consumer client id.</param>
@@ -45,6 +46,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
             {
                 consumerSchemaType = type.GetGenericArguments()[0];
                 this.GroupId += $".{consumerSchemaType.Name}";
+                this.ClientId += $".{consumerSchemaType.Name}";
             }
 
             this._logger = logger;
@@ -66,7 +68,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
                 // due to brokers being down
                 if (error.Code == ErrorCode.Local_AllBrokersDown)
                 {
-                    this._consumeException = new KafkaException(error);
+                    Interlocked.Exchange(ref this._consumeException, new KafkaException(error));
                 }
             })
             .Build();
@@ -103,6 +105,13 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
             }
 
             this._consumer.Subscribe(approvedTopics);
+
+            this._logger?.LogInformation(
+                "Consumer '{clientId}' registered topics: {topics}...",
+                this.ClientId,
+                string.Join(",", approvedTopics)
+            );
+            this._consuming = false;
         }
 
         /// <summary>
@@ -114,33 +123,36 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
         public void Consume(CancellationToken cancellationToken = default)
         {
             this._consumeException = null;
-
-            // Try to connect to the brokers to consume for a span of 5 seconds
             ConsumeResult<string, T> consumeResult;
-            var timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCancellation.CancelAfter(TimeSpan.FromSeconds(5));
 
             try
             {
-                consumeResult = this._consumer.Consume(timeoutCancellation.Token);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                // If the operation was cancelled due to the upper cancellation token being requested
-                // this is expected behavior and not an error
-                return;
-            }
-            catch (OperationCanceledException)
-            {
+                consumeResult = this._consumer.Consume(cancellationToken);
+
                 // If another type of action cancels the operation and it's related 
                 // to the consumeException variable which is set by consumer inner issues
                 // like brokers not being available to connect this needs to be sent upwards
                 // to the retry structure
-                if (this._consumeException != null)
+                var consumeException = Interlocked.Exchange(ref this._consumeException, null);
+                if (consumeException != null)
                 {
-                    throw this._consumeException;
+                    this._consuming = false;
+                    throw consumeException;
                 }
 
+                if (!this._consuming)
+                {
+                    this._consuming = true;
+                    this._logger?.LogInformation(
+                        "Consumer '{clientId}' listening...",
+                        this.ClientId
+                    );
+                }
+            }
+            catch (OperationCanceledException ocex) when (ocex.CancellationToken == cancellationToken)
+            {
+                // If the operation was cancelled due to the upper cancellation token being requested
+                // this is expected behavior and not an error
                 return;
             }
 
@@ -243,7 +255,7 @@ namespace DealNexa.Net.Sdk.Topic.Client.ClientConsumer
 
             if (concurrencyBagHasFaultedTasks)
             {
-                throw new InvalidOperationException($"Consumer '{this.ClientId}' has failed inner tasks.");
+                throw new InvalidOperationException($"Consumer '{this.ClientId}' has failed inner tasks on concurrency bag.");
             }
         }
 

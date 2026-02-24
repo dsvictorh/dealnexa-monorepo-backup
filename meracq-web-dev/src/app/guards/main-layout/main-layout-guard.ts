@@ -25,16 +25,21 @@ export const mainLayoutGuard: CanActivateFn = async (route, routerState) => {
    }
 
    if (state.userSession.value?.emailVerified) {
-      const response = await firstValueFrom(organizationApi.listUserOrganizations(true));
+      try {
+         const response = await firstValueFrom(organizationApi.listUserOrganizations());
 
-      if (!response.success) {
+         if (!response.success) {
+            state.changeActiveOrganization(null);
+            return router.createUrlTree(['']);
+         }
+
+         state.userOrganizations.value = (response.data as GetUserOrganizationDto[]).map(
+            (item) => new UserOrganization(item)
+         );
+      } catch {
          state.changeActiveOrganization(null);
          return router.createUrlTree(['']);
       }
-
-      state.userOrganizations.value = (response.data as GetUserOrganizationDto[]).map(
-         (item) => new UserOrganization(item)
-      );
    }
 
    return true;

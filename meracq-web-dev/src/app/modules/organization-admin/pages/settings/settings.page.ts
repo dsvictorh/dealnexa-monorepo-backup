@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { OrganizationApi } from '@meracq/apis';
-import { GetUserOrganizationDto, InsertUpdateCompanyDtoValidator } from '@meracq/common/dtos';
+import { GetUserOrganizationDto, OrganizationCompanyValidator } from '@meracq/common/dtos';
 import { MessageTypes } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
@@ -37,7 +37,7 @@ export class SettingsPage {
    }
 
    private async reloadOrganizations(): Promise<void> {
-      const response = await firstValueFrom(this.organizationApi.listUserOrganizations(true));
+      const response = await firstValueFrom(this.organizationApi.listUserOrganizations());
       if (response.success) {
          const organizations = (response.data as GetUserOrganizationDto[]).map((o) => new UserOrganization(o));
          this.state.userOrganizations.value = organizations;
@@ -57,7 +57,7 @@ export class SettingsPage {
             url: this.organizationUrl()
          };
 
-         const validations = InsertUpdateCompanyDtoValidator.validate(dto);
+         const validations = OrganizationCompanyValidator.validateInsertUpdate(dto);
          if (!Validator.isValid(validations)) {
             this.organizationValidations.set(validations);
             return;

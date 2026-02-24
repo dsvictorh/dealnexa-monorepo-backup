@@ -36,9 +36,7 @@ export class UserOrganizationsPage implements OnInit {
 
       const response = await firstValueFrom(this.organizationApi.listUserOrganizations());
       if (response.success) {
-         const organizations = (response.data as GetUserOrganizationDto[]).map(
-            (organization) => new UserOrganization(organization)
-         );
+         const organizations = (response.data as GetUserOrganizationDto[]).map((item) => new UserOrganization(item));
 
          this.organizations.set(organizations);
          this.state.userOrganizations.value = organizations;

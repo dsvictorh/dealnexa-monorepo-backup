@@ -6,13 +6,13 @@
       class="toggle"
       [accessibleClick]="true"
       [icon]="toggleMenu[menuExpanded().toString()].menu"
-      (accessibleClick)="menuExpanded.set(!menuExpanded())" />
+      (accessibleClick)="toggleMenuState(!menuExpanded())" />
    <meracq-icon
       #close
       class="close"
       icon="close"
       [accessibleClick]="true"
-      (accessibleClick)="menuExpanded.set(false)" />
+      (accessibleClick)="toggleFocusedMenu($event, false)" />
    <figure class="logo"></figure>
    @if (activeOrganization() != null) {
       @let url = activeOrganization().url;
@@ -28,34 +28,50 @@
                <span>Overview</span>
             </a>
          </li>
-      </ul>
-      <hr />
-      <ul>
          <li>
-            <a
-               routerLinkActive="active"
-               [routerLink]="`/organization/${url}/admin/members`">
-               <meracq-icon icon="person" />
-               <span>Members</span>
-            </a>
-         </li>
-         <li>
-            <a
-               routerLinkActive="active"
-               [routerLink]="`/organization/${url}/admin/companies`">
-               <meracq-icon icon="card_travel" />
-               <span>Portfolio Companies</span>
-            </a>
-         </li>
-         <li>
-            <a
-               routerLinkActive="active"
-               [routerLink]="`/organization/${url}/admin/settings`">
-               <meracq-icon icon="settings" />
-               <span>Settings</span>
+            <a routerLinkActive="active" [routerLink]="`/organization/${url}/workspace`">
+               <meracq-icon icon="local_atm" />
+               <span>Transaction Workspace</span>
             </a>
          </li>
       </ul>
+      @if (activeOrganization().organizationRole == OrganizationRoles.Admin) {
+         <hr />
+         <ul>
+            <li>
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="`/organization/${url}/admin/companies`">
+                  <meracq-icon icon="card_travel" />
+                  <span>Portfolio Companies</span>
+               </a>
+            </li>
+            <li>
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="`/organization/${url}/admin/members`">
+                  <meracq-icon icon="person" />
+                  <span>Members</span>
+               </a>
+            </li>
+            <li>
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="`/organization/${url}/admin/teams`">
+                  <meracq-icon icon="group" />
+                  <span>Teams</span>
+               </a>
+            </li>
+            <li>
+               <a
+                  routerLinkActive="active"
+                  [routerLink]="`/organization/${url}/admin/settings`">
+                  <meracq-icon icon="settings" />
+                  <span>Settings</span>
+               </a>
+            </li>
+         </ul>
+      }
    } @else {
       <div class="no-organization">
          <h4>No organization chosen</h4>
@@ -179,7 +195,7 @@
             [required]="true"
             [(value)]="organizationUrl"
             (input)="cleanValidation('url')" />
-         <meracq-button-line [stretchedButtons]="true">
+         <meracq-button-line position="stretch">
             <meracq-button
                size="large"
                variation="secondary"

@@ -10,9 +10,7 @@ namespace ApiGateway.Maps
         {
             config.NewConfig<UserAuthorizationClaims, UserIdentifier>()
                   .Map(dest => dest.UserId,
-                       src => src.AuthId)
-                  .Map(dest => dest.Email,
-                       src => src.AuthEmail);
+                       src => src.AuthId);
         }
     }
 }

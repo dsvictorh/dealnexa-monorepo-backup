@@ -54,9 +54,9 @@ namespace Auth.Constants
             [HttpStatusCode.Conflict] = new()
             {
                 ["auth0_idp_error"] = (
-                    nameof(UserAccount.Email).ToCamelCase(),
+                    nameof(UserUpdate.Email).ToCamelCase(),
                     [
-                        $"{nameof(UserAccount.Email).SplitPascalCase()} is already registered in the system"
+                        $"{nameof(UserUpdate.Email).SplitPascalCase()} is already registered in the system"
                     ]
                 )
             }

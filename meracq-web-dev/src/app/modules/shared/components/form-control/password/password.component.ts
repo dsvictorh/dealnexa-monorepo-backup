@@ -17,10 +17,12 @@ export class PasswordComponent {
    public readonly confirm = input<string>();
    public readonly passwordMessages = input<IMessage[]>();
    public readonly confirmMessages = input<IMessage[]>();
+   public readonly deference = input<string>();
    public readonly passwordChange = output<string>();
    public readonly confirmChange = output<string>();
    public readonly passwordInput = output<InputEvent>();
    public readonly confirmInput = output<InputEvent>();
+   public readonly undefered = output<void>();
 
    public readonly passwordVisible = signal(false);
    public readonly confirmId = computed(() => `confirm-${this.id()}`);

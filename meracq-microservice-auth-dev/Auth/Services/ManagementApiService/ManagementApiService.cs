@@ -44,7 +44,7 @@ namespace Auth.Services
                 request.VerifyEmail = true;
                 request.Connection = this._auth0.Realm;
 
-                var user = await client.Users.CreateAsync(request, cancellationToken);
+                await client.Users.CreateAsync(request, cancellationToken);
             }
             catch (ErrorApiException eaex)
             {
@@ -54,18 +54,16 @@ namespace Auth.Services
             return response;
         }
 
-        public async Task<Auth0ServiceResponse<UserAccountDto>> UpdateUser(UserAccount data, CancellationToken cancellationToken)
+        public async Task<Auth0ServiceResponse> UpdateUser(UserUpdate data, CancellationToken cancellationToken)
         {
-            var response = new Auth0ServiceResponse<UserAccountDto>();
+            var response = new Auth0ServiceResponse();
 
             try
             {
                 var client = await _managementApiClientAgent.Client;
                 var request = data.Adapt<UserUpdateRequest>();
 
-                var user = await client.Users.UpdateAsync(data.UserId, request, cancellationToken);
-
-                response.Data = user.Adapt<UserAccountDto>();
+                await client.Users.UpdateAsync(data.UserId, request, cancellationToken);
             }
             catch (ErrorApiException eaex)
             {

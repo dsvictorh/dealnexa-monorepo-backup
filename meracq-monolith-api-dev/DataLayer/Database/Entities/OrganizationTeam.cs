@@ -11,9 +11,9 @@ public partial class OrganizationTeam
 
     public int OrganizationId { get; set; }
 
-    public virtual ICollection<CompanyTeam> CompanyTeam { get; set; } = new List<CompanyTeam>();
-
     public virtual Organization Organization { get; set; } = null!;
+
+    public virtual ICollection<OrganizationCompanyTeam> OrganizationCompanyTeam { get; set; } = new List<OrganizationCompanyTeam>();
 
     public virtual ICollection<OrganizationTeamMember> OrganizationTeamMember { get; set; } = new List<OrganizationTeamMember>();
 }

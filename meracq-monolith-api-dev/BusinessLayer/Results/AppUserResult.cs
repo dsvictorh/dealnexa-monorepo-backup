@@ -1,6 +1,6 @@
 ﻿namespace BusinessLayer.Results
 {
-    public class AppUserResult : Result
+    public class AppUserResult
     {
         public required int Id { get; set; }
         public required string Username { get; set; }

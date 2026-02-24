@@ -1,0 +1,21 @@
+ALTER TABLE company RENAME TO organization_company;
+
+ALTER TABLE company_role RENAME TO organization_company_role;
+
+ALTER TABLE company_member RENAME TO organization_company_member;
+ALTER TABLE organization_company_member RENAME CONSTRAINT fk_company_member_company TO fk_organization_company_member_organization_company;
+ALTER TABLE organization_company_member RENAME CONSTRAINT fk_company_member_company_role TO fk_organization_company_member_organization_company_role;
+ALTER TABLE organization_company_member RENAME COLUMN company_id TO organization_company_id;
+ALTER TABLE organization_company_member RENAME COLUMN company_role_id TO organization_company_role_id;
+
+ALTER TABLE company_team RENAME TO organization_company_team;
+ALTER TABLE organization_company_team RENAME CONSTRAINT fk_company_team_company TO fk_organization_company_team_organization_company;
+ALTER TABLE organization_company_team RENAME COLUMN company_id TO organization_company_id;
+
+ALTER TABLE deal RENAME CONSTRAINT fk_deal_company TO fk_deal_organization_company;
+ALTER TABLE deal RENAME COLUMN company_id TO organization_company_id;
+
+ALTER TABLE organization_team_member RENAME CONSTRAINT fk_organization_team_member_company_role TO fk_organization_team_member_organization_company_role;
+ALTER TABLE organization_team_member RENAME COLUMN company_role_id TO organization_company_role_id;
+
+ALTER TABLE deal ALTER COLUMN target_close_date DROP DEFAULT

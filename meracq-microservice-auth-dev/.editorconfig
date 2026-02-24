@@ -24,6 +24,10 @@ dotnet_diagnostic.IDE0090.severity = none
 dotnet_diagnostic.IDE1005.severity = none
 # CA1873: Avoid potentially expensive logging
 dotnet_diagnostic.CA1873.severity = none
+# CA1862: Use the 'StringComparison' method overloads to perform case-insensitive string comparisons
+dotnet_diagnostic.CA1862.severity = none
+#ASP0018 Unused route parameter
+dotnet_diagnostic.ASP0018.severity = none
 
 [*.json]
 indent_style = space

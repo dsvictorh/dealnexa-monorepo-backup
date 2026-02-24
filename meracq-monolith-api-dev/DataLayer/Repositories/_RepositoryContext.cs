@@ -11,25 +11,27 @@ namespace DataLayer.Repositories
         private readonly MeracqMonolithDb _database;
 
         public IRepository<AppUser> AppUser { get; }
-        public IRepository<Company> Company { get; }
-        public IRepository<CompanyMember> CompanyMember { get; }
-        public IRepository<CompanyTeam> CompanyTeam { get; }
         public IRepository<Deal> Deal { get; }
         public IRepository<DealUser> DealUser { get; }
+        public IRepository<DealUserPermission> DealUserPermission { get; }
         public IRepository<Organization> Organization { get; }
         public IRepository<OrganizationMember> OrganizationMember { get; }
         public IRepository<OrganizationTeam> OrganizationTeam { get; }
         public IRepository<OrganizationTeamMember> OrganizationTeamMember { get; }
+        public IRepository<OrganizationCompany> OrganizationCompany { get; }
+        public IRepository<OrganizationCompanyMember> OrganizationCompanyMember { get; }
+        public IRepository<OrganizationCompanyTeam> OrganizationCompanyTeam { get; }
 
         public RepositoryContext(MeracqMonolithDb database)
         {
             this._database = database;
             this.AppUser = new AppUserRepository(database);
-            this.CompanyMember = new CompanyMemberRepository(database);
-            this.Company = new CompanyRepository(database);
-            this.CompanyTeam = new CompanyTeamRepository(database);
+            this.OrganizationCompanyMember = new OrganizationCompanyMemberRepository(database);
+            this.OrganizationCompany = new OrganizationCompanyRepository(database);
+            this.OrganizationCompanyTeam = new OrganizationCompanyTeamRepository(database);
             this.Deal = new DealRepository(database);
             this.DealUser = new DealUserRepository(database);
+            this.DealUserPermission = new DealUserPermissionRepository(database);
             this.Organization = new OrganizationRepository(database);
             this.OrganizationMember = new OrganizationMemberRepository(database);
             this.OrganizationTeam = new OrganizationTeamRepository(database);

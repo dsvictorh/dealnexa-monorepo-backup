@@ -1,5 +1,4 @@
-﻿using Meracq.Net.Sdk.Auth.Database.Entities;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
@@ -40,7 +39,7 @@ namespace Meracq.Net.Sdk.Auth
         /// <param name="actionName">Target action name.</param>
         /// <param name="validationParameters">Token validation parameters used to validate the security token.</param>
         /// <param name="authorizeOrganization">Optional organization-level authorization attribute.</param>
-        /// <param name="authorizeCompany">Optional company-level authorization attribute.</param>
+        /// <param name="authorizeOrganizationCompany">Optional company-level authorization attribute.</param>
         /// <param name="authorizeDeal">Optional deal-level authorization attribute.</param>
         /// <param name="authorize">Optional user authorization attribute.</param>
         /// <returns>
@@ -58,12 +57,12 @@ namespace Meracq.Net.Sdk.Auth
             string actionName,
             TokenValidationParameters validationParameters,
             AuthorizeOrganizationAttribute? authorizeOrganization = null,
-            AuthorizeCompanyAttribute? authorizeCompany = null,
+            AuthorizeOrganizationCompanyAttribute? authorizeOrganizationCompany = null,
             AuthorizeDealAttribute? authorizeDeal = null,
             AuthorizeAttribute? authorize = null)
         {
             if (authorizeOrganization == null
-                && authorizeCompany == null
+                && authorizeOrganizationCompany == null
                 && authorizeDeal == null
                 && authorize == null)
             {
@@ -113,9 +112,20 @@ namespace Meracq.Net.Sdk.Auth
                 var authId = (string)claimsDictionary[ClaimTypes.NameIdentifier];
                 var authName = (string)claimsDictionary["name"];
                 var authEmail = (string)claimsDictionary[ClaimTypes.Email];
-                var authEmailVerified = (bool)claimsDictionary["email_verified"];
-                var appUserId = await this._accessChecks.AccessAppUser(authId, authName, authEmail);
+                var authVerified = (bool)claimsDictionary["email_verified"];
 
+                //Validate verified user
+                var allowUnverified = authorize?.AllowUnverified ?? false;
+                if (!allowUnverified && !authVerified)
+                {
+                    return (null, new UserAuthorizationError
+                    {
+                        StatusCode = HttpStatusCode.Forbidden,
+                        UserMessage = "You need to verify your email to perform this action"
+                    });
+                }
+
+                var appUserId = await this._accessChecks.AccessAppUser(authId, authName, authEmail);
                 if (!appUserId.HasValue)
                 {
                     return (null, new UserAuthorizationError
@@ -128,36 +138,25 @@ namespace Meracq.Net.Sdk.Auth
 
                 var claims = new UserAuthorizationClaims
                 {
-                    AppUserId = appUserId.Value,
                     AuthId = authId,
                     AuthName = authName,
                     AuthEmail = authEmail,
-                    AuthEmailVerified = authEmailVerified
+                    AuthVerified = authVerified,
+                    AppUserId = appUserId.Value
                 };
-
-                //Validate verified user
-                var allowUnverified = authorize?.AllowUnverified ?? false;
-                if (!allowUnverified && !claims.AuthEmailVerified)
-                {
-                    return (null, new UserAuthorizationError
-                    {
-                        StatusCode = HttpStatusCode.Forbidden,
-                        UserMessage = "You need to verify your email to perform this action"
-                    });
-                }
 
                 //Validate user deal access
                 if (authorizeDeal != null)
                 {
                     //Validate the presence and format of dealId in route parameters 
-                    var routeHasDealId = routeValues.TryGetValue("companyId", out var dealIdValue);
+                    var routeHasDealId = routeValues.TryGetValue("organizationCompanyId", out var dealIdValue);
                     if (!routeHasDealId || !long.TryParse(dealIdValue?.ToString() ?? string.Empty, out var dealId))
                     {
                         throw new ArgumentException($"Misconfigured controller: action {controllerName}.{actionName} requires route value 'dealId' of type long in order to use {nameof(AuthorizeDealAttribute)}");
                     }
 
                     //Check if user has the appropriate deal access to perform the action
-                    var (valid, organizationId, companyId, organizationOwnerId) = await this._accessChecks.AccessDeal(dealId, claims.AppUserId, (int)authorizeDeal.OrganizationRole, (int)authorizeDeal.CompanyRole, (int)authorizeDeal.DealPermission);
+                    var (valid, organizationId, organizationCompanyId, organizationAppUserId) = await this._accessChecks.AccessDeal(dealId, claims.AppUserId, (int)authorizeDeal.OrganizationRole, (int)authorizeDeal.OrganizationCompanyRole, (int)authorizeDeal.DealPermission);
                     if (!valid)
                     {
                         return (null, new UserAuthorizationError
@@ -167,23 +166,30 @@ namespace Meracq.Net.Sdk.Auth
                         });
                     }
 
-                    claims.OrganizationOwnerId = organizationOwnerId;
+                    claims.OrganizationAppUserId = organizationAppUserId;
                     claims.OrganizationId = organizationId;
-                    claims.CompanyId = companyId;
+                    claims.OrganizationCompanyId = organizationCompanyId;
                     claims.DealId = dealId;
                 }
                 //Validate user company access
-                else if (authorizeCompany != null)
+                else if (authorizeOrganizationCompany != null)
                 {
-                    //Validate the presence and format of companyId in route parameters 
-                    var routeHasCompanyId = routeValues.TryGetValue("companyId", out var companyIdValue);
-                    if (!routeHasCompanyId || !int.TryParse(companyIdValue?.ToString() ?? string.Empty, out var companyId))
+                    //Validate the presence and format of organizationId in route parameters 
+                    var routeHasOrganizationId = routeValues.TryGetValue("organizationId", out var organizationIdValue);
+                    if (!routeHasOrganizationId || !int.TryParse(organizationIdValue?.ToString() ?? string.Empty, out var organizationId))
                     {
-                        throw new ArgumentException($"Misconfigured controller: action {controllerName}.{actionName} requires route value 'companyId' of type long in order to use {nameof(AuthorizeCompanyAttribute)}");
+                        throw new ArgumentException($"Misconfigured controller: action {controllerName}.{actionName} requires route value 'organizationId' of type long in order to use {nameof(AuthorizeOrganizationCompanyAttribute)}");
+                    }
+
+                    //Validate the presence and format of organizationCompanyId in route parameters 
+                    var routeHasCompanyId = routeValues.TryGetValue("organizationCompanyId", out var organizationCompanyIdValue);
+                    if (!routeHasCompanyId || !int.TryParse(organizationCompanyIdValue?.ToString() ?? string.Empty, out var organizationCompanyId))
+                    {
+                        throw new ArgumentException($"Misconfigured controller: action {controllerName}.{actionName} requires route value 'organizationCompanyId' of type long in order to use {nameof(AuthorizeOrganizationCompanyAttribute)}");
                     }
 
                     //Check if user has the appropriate company access to perform the action
-                    var (valid, organizationId, organizationOwnerId) = await this._accessChecks.AccessCompany(companyId, claims.AppUserId, (int)authorizeCompany.OrganizationRole, (int)authorizeCompany.CompanyRole);
+                    var (valid, organizationAppUserId) = await this._accessChecks.AccessOrganizationCompany(organizationId, organizationCompanyId, claims.AppUserId, (int)authorizeOrganizationCompany.OrganizationRole, (int)authorizeOrganizationCompany.OrganizationCompanyRole);
                     if (!valid)
                     {
                         return (null, new UserAuthorizationError
@@ -193,9 +199,9 @@ namespace Meracq.Net.Sdk.Auth
                         });
                     }
 
-                    claims.OrganizationOwnerId = organizationOwnerId;
+                    claims.OrganizationAppUserId = organizationAppUserId;
                     claims.OrganizationId = organizationId;
-                    claims.CompanyId = companyId;
+                    claims.OrganizationCompanyId = organizationCompanyId;
                 }
                 //Validate user organization access
                 else if (authorizeOrganization != null)
@@ -208,7 +214,7 @@ namespace Meracq.Net.Sdk.Auth
                     }
 
                     //Check if user has the appropriate organization access to perform the action
-                    var (valid, organizationOwnerId) = await this._accessChecks.AccessOrganization(organizationId, claims.AppUserId, (int)authorizeOrganization.OrganizationRole);
+                    var (valid, organizationAppUserId) = await this._accessChecks.AccessOrganization(organizationId, claims.AppUserId, (int)authorizeOrganization.OrganizationRole);
                     if (!valid)
                     {
                         return (null, new UserAuthorizationError
@@ -218,7 +224,7 @@ namespace Meracq.Net.Sdk.Auth
                         });
                     }
 
-                    claims.OrganizationOwnerId = organizationOwnerId;
+                    claims.OrganizationAppUserId = organizationAppUserId;
                     claims.OrganizationId = organizationId;
                 }
 

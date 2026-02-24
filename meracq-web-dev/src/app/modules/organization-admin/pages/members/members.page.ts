@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal, untracked } from '@angular/core';
 
 import { firstValueFrom } from 'rxjs';
 
@@ -8,8 +8,7 @@ import {
    GetAppUserDto,
    GetOrganizationMemberDto,
    GetPaginatedDto,
-   InsertOrganizationMemberDtoValidator,
-   UpdateOrganizationMemberDtoValidator
+   OrganizationMemberValidator
 } from '@meracq/common/dtos';
 import { MessageTypes, organizationRoleOptions, OrganizationRoles } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
@@ -79,11 +78,14 @@ export class MembersPage implements OnInit {
    public async searchMembers(): Promise<void> {
       try {
          this.loading.set(true);
+
+         const search = untracked(this.memberSearch);
+         const page = untracked(this.page);
          const response = await firstValueFrom(
             this.organizationMemberApi.listOrganizationMembers(this.organizationId, {
-               search: this.memberSearch(),
-               page: this.page().current,
-               size: this.page().size
+               search: search,
+               page: page.current,
+               size: page.size
             })
          );
 
@@ -125,6 +127,7 @@ export class MembersPage implements OnInit {
       this.memberAppUser.set(null);
       this.memberOrganizationRoleId.set(null);
       this.memberIsSuspended.set(null);
+      this.memberValidations.set({});
    }
 
    public handleDeleteMemberModalClose(): void {
@@ -184,14 +187,14 @@ export class MembersPage implements OnInit {
          organizationRoleId: this.memberOrganizationRoleId()
       };
 
-      const validations = InsertOrganizationMemberDtoValidator.validate(data);
+      const validations = OrganizationMemberValidator.validateInsert(data);
       if (!Validator.isValid(validations)) {
          this.memberValidations.set(validations);
          return false;
       }
 
       const response = await firstValueFrom(
-         this.organizationMemberApi.insertOrganizationMember(this.state.activeOrganization.value.id, data)
+         this.organizationMemberApi.insertOrganizationMember(this.organizationId, data)
       );
 
       if (!response.success) {
@@ -213,11 +216,11 @@ export class MembersPage implements OnInit {
 
    private async updateMember(): Promise<boolean> {
       const data = {
-         isSuspended: this.memberIsSuspended(),
-         organizationRoleId: this.memberOrganizationRoleId()
+         organizationRoleId: this.memberOrganizationRoleId(),
+         isSuspended: this.memberIsSuspended()
       };
 
-      const validations = UpdateOrganizationMemberDtoValidator.validate(data);
+      const validations = OrganizationMemberValidator.validateUpdate(data);
       if (!Validator.isValid(validations)) {
          this.memberValidations.set(validations);
          return false;

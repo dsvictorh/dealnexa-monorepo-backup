@@ -5,13 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { SessionApi } from '@meracq/apis';
 import { FollowupCodes } from '@meracq/common/constants';
-import {
-   FollowupDto,
-   MfaInfoDto,
-   MfaInfoDtoValidator,
-   TokenDataDto,
-   UserCredentialsDtoValidator
-} from '@meracq/common/dtos';
+import { FollowupDto, MfaInfoDto, SessionValidator, TokenDataDto, UserValidator } from '@meracq/common/dtos';
 import { MessageTypes } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
@@ -60,7 +54,7 @@ export class LoginPage {
             password: this.password()
          };
 
-         const validations = UserCredentialsDtoValidator.validate(data);
+         const validations = UserValidator.validateUserCredentials(data);
          if (!Validator.isValid(validations)) {
             this.validations.set(validations);
             return;
@@ -96,7 +90,7 @@ export class LoginPage {
          this.loading.set(true);
 
          const data = this.mfaInfo();
-         const validations: Record<string, IMessage[]> = MfaInfoDtoValidator.validate(data);
+         const validations: Record<string, IMessage[]> = SessionValidator.validateMfaInfo(data);
 
          if (!Validator.isValid(validations)) {
             this.validations.set(validations);
@@ -135,6 +129,7 @@ export class LoginPage {
    public backToLogIn(): void {
       this.password.set('');
       this.mfaInfo.set(null);
+      this.validations.set({});
       this.clearResendTimer();
    }
 

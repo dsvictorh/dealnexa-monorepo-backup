@@ -17,13 +17,13 @@ public partial class Organization
 
     public int InactiveSeats { get; set; }
 
-    public DateTime? CreatedAt { get; set; }
+    public DateTime CreatedOn { get; set; }
 
     public bool IsDeleted { get; set; }
 
     public virtual AppUser AppUser { get; set; } = null!;
 
-    public virtual ICollection<Company> Company { get; set; } = new List<Company>();
+    public virtual ICollection<OrganizationCompany> OrganizationCompany { get; set; } = new List<OrganizationCompany>();
 
     public virtual ICollection<OrganizationMember> OrganizationMember { get; set; } = new List<OrganizationMember>();
 }

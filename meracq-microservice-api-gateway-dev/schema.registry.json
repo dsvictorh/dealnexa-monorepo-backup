@@ -18,11 +18,10 @@
       "fullName": "string",
       "password": "string"
    },
-   "userAccount": {
+   "userUpdate": {
       "userId": "string",
       "email": "string",
-      "fullName": "string",
-      "emailVerified": "bool"
+      "fullName": "string"
    },
    "userCredentials": {
       "email": "string",
@@ -38,5 +37,36 @@
    "userPassword": {
       "userId": "string",
       "password": "string"
+   },
+   "paymentMethodCreate": {
+      "organizationId": "number",
+      "email": "string",
+      "paymentMethodId": "string"
+   },
+   "paymentMethodList": {
+      "organizationId": "number"
+   },
+   "paymentMethodDelete": {
+      "organizationId": "number",
+      "paymentMethodId": "string"
+   },
+   "paymentMethodSetDefault": {
+      "organizationId": "number",
+      "paymentMethodId": "string"
+   },
+   "paymentMethodReplace": {
+      "organizationId": "number",
+      "oldPaymentMethodId": "string",
+      "newPaymentMethodId": "string"
+   },
+   "paymentMethodEdit": {
+      "organizationId": "number",
+      "paymentMethodId": "string",
+      "expMonth": "number",
+      "expYear": "number"
+   },
+   "webhookReceive": {
+      "json": "string",
+      "signature": "string"
    }
 }

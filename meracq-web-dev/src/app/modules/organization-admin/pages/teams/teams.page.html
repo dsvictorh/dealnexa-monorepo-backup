@@ -1,0 +1,104 @@
+@let messages = teamValidations();
+@let isNewTeam = team()?.id == null;
+
+<meracq-panel-controls>
+   <meracq-button
+      iconLeft="add"
+      size="large"
+      variation="primary"
+      (clicked)="openCreateUpdateTeamModal()">
+      Add Team
+   </meracq-button>
+   <meracq-textbox
+      ariaLabel="Search"
+      autocomplete="off"
+      deference="input"
+      icon="search"
+      id="filter-teams-search"
+      name="search"
+      placeholder="Find Teams..."
+      type="search"
+      [readOnly]="loading()"
+      [(value)]="teamSearch"
+      (undefered)="searchTeams()" />
+</meracq-panel-controls>
+<meracq-panel type="slim">
+   <meracq-table columnIcon="group" dataKey="id" [data]="teams()">
+      <meracq-table-column header="Team Name" key="name" mobileHeader="Name" />
+      <meracq-table-column>
+         <meracq-button-line *cellTemplate="let team = row" position="end">
+            <meracq-button [link]="'/members'"> Members </meracq-button>
+            <meracq-button (clicked)="openCreateUpdateTeamModal(team)">
+               Edit
+            </meracq-button>
+            <meracq-button color="danger" (clicked)="openDeleteTeamModal(team)">
+               Delete
+            </meracq-button>
+         </meracq-button-line>
+      </meracq-table-column>
+   </meracq-table>
+   <meracq-pagination
+      [disabled]="loading()"
+      [page]="page()"
+      (pageChange)="handlePageChange($event)" />
+</meracq-panel>
+<meracq-modal
+   size="small"
+   [(open)]="createUpdateTeamModalOpen"
+   (close)="handleCreateUpdateTeamModalClose()">
+   <h3>{{ isNewTeam ? 'New' : 'Edit' }} Team</h3>
+   <meracq-form (formSubmit)="handleCreateUpdateTeamModalSubmit()">
+      <meracq-textbox
+         id="create-update-team-name"
+         label="Name"
+         name="name"
+         type="text"
+         [messages]="messages['name']"
+         [(value)]="teamName" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="createUpdateTeamModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            {{ isNewTeam ? 'Create' : 'Update' }}
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-modal>
+<meracq-modal
+   size="none"
+   [closeOnClickOutside]="false"
+   [transparent]="true"
+   [(open)]="deleteTeamModalOpen"
+   (close)="handleDeleteTeamModalClose()">
+   <p>Deleting a team cannot be undone. Are you sure you want to continue?</p>
+   <meracq-button-line position="stretch">
+      <meracq-button
+         size="large"
+         variation="secondary"
+         [disabled]="loading()"
+         [fullWidth]="true"
+         (clicked)="deleteTeamModalOpen.set(false)">
+         Cancel
+      </meracq-button>
+      <meracq-button
+         color="danger"
+         size="large"
+         variation="primary"
+         [fullWidth]="true"
+         [loading]="loading()"
+         (clicked)="deleteTeam()">
+         Delete
+      </meracq-button>
+   </meracq-button-line>
+</meracq-modal>

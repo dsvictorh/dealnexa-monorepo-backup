@@ -51,7 +51,7 @@ namespace Auth
             }
 
             var apiError = exception.ApiError;
-            var code = apiError?.Error;
+            var code = apiError?.ErrorCode ?? apiError?.Error;
             var message = apiError?.Message;
 
             if (!respondToGateway)

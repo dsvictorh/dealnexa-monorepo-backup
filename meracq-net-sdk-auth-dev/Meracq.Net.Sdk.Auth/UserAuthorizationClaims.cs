@@ -7,35 +7,34 @@
     public class UserAuthorizationClaims
     {
         /// <summary>
-        /// User's unique numeric id.
-        /// </summary>
-        public required int AppUserId { get; init; }
-
-        /// <summary>
-        /// User's external identifier.
+        /// User's external account id.
         /// </summary>
         public required string AuthId { get; init; }
 
         /// <summary>
-        /// User's external name.
+        /// User's external account name.
         /// </summary>
         public required string AuthName { get; init; }
 
         /// <summary>
-        /// User's external email address.
+        /// User's external account email.
         /// </summary>
         public required string AuthEmail { get; init; }
 
+        /// <summary>
+        /// User's external account verified status.
+        /// </summary>
+        public required bool AuthVerified { get; init; }
 
         /// <summary>
-        /// Value indicating whether the user's email address is verified.
+        /// App user's id.
         /// </summary>
-        public required bool AuthEmailVerified { get; init; }
+        public required int AppUserId { get; init; }
 
         /// <summary>
-        /// Organization's owner id
+        /// Organization owner's id
         /// </summary>
-        public int? OrganizationOwnerId { get; internal set; }
+        public int? OrganizationAppUserId { get; internal set; }
 
         /// <summary>
         /// Organization identifier associated with the
@@ -44,10 +43,10 @@
         public int? OrganizationId { get; internal set; }
 
         /// <summary>
-        /// Company identifier associated with the
+        /// Organization company identifier associated with the
         /// current authorization context, if applicable.
         /// </summary>
-        public int? CompanyId { get; internal set; }
+        public int? OrganizationCompanyId { get; internal set; }
 
         /// <summary>
         /// Deal identifier associated with the

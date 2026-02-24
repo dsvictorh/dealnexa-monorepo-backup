@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { firstValueFrom } from 'rxjs';
 
 import { UserApi } from '@meracq/apis';
-import { UserIdentifierDtoValidator } from '@meracq/common/dtos';
+import { UserValidator } from '@meracq/common/dtos';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
 
@@ -33,7 +33,7 @@ export class ForgotPasswordPage {
 
          const data = { email: this.email() };
 
-         const validations = UserIdentifierDtoValidator.validateEmail(data);
+         const validations = UserValidator.validateUserIdentifierEmail(data);
          if (!Validator.isValid(validations)) {
             this.validations.set(validations);
             return;

@@ -1,10 +1,10 @@
-import { Directive, ElementRef, inject, input, OnDestroy, OnInit, output, Renderer2 } from '@angular/core';
+import { Directive, effect, ElementRef, inject, input, OnDestroy, output, Renderer2 } from '@angular/core';
 
 @Directive({
    selector: '[defer]',
    standalone: false
 })
-export class DeferDirective implements OnInit, OnDestroy {
+export class DeferDirective implements OnDestroy {
    public readonly defer = input.required<string>();
 
    public readonly execute = output<void>();
@@ -16,14 +16,20 @@ export class DeferDirective implements OnInit, OnDestroy {
    private readonly renderer = inject(Renderer2);
    public constructor() {
       this.deferenceTimeout = null;
-   }
 
-   public ngOnInit(): void {
-      this.eventListener = this.renderer.listen(this.elementRef.nativeElement, this.defer(), () => this.reset());
+      effect(() => {
+         if (!this.defer()) {
+            this.eventListener?.();
+            this.eventListener = null;
+            return;
+         }
+
+         this.eventListener = this.renderer.listen(this.elementRef.nativeElement, this.defer(), () => this.reset());
+      });
    }
 
    public ngOnDestroy(): void {
-      this.eventListener();
+      this.eventListener?.();
       clearTimeout(this.deferenceTimeout);
    }
 

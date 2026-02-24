@@ -4,36 +4,36 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace DataLayer.Repositories
 {
-    internal class DealUserRepository : IRepository<DealUser>
+    internal class DealRepository : IRepository<Deal>
     {
         private readonly MeracqMonolithDb _database;
 
-        public DealUserRepository(MeracqMonolithDb database)
+        public DealRepository(MeracqMonolithDb database)
         {
             this._database = database;
         }
 
-        public IQueryable<DealUser> Query
+        public IQueryable<Deal> Query
         {
             get
             {
-                return this._database.DealUser;
+                return this._database.Deal;
             }
         }
 
-        public EntityEntry<DealUser> Delete(DealUser entity)
+        public EntityEntry<Deal> Delete(Deal entity)
         {
-            return this._database.DealUser.Remove(entity);
+            return this._database.Deal.Remove(entity);
         }
 
-        public EntityEntry<DealUser> Insert(DealUser entity)
+        public EntityEntry<Deal> Insert(Deal entity)
         {
-            return this._database.DealUser.Add(entity);
+            return this._database.Deal.Add(entity);
         }
 
-        public EntityEntry<DealUser> Update(DealUser entity)
+        public EntityEntry<Deal> Update(Deal entity)
         {
-            return this._database.DealUser.Update(entity);
+            return this._database.Deal.Update(entity);
         }
     }
 }

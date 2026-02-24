@@ -43,8 +43,8 @@ namespace ApiGateway.Workers
                 {
                     this._logger.LogError(
                         kex, 
-                        "Consumer '{groupdId}' failed.",
-                        this._clientConsumer.GroupId
+                        "Consumer '{clientId}' failed.",
+                        this._clientConsumer.ClientId
                      );
                 }
             }

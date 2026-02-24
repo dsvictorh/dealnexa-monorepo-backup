@@ -1,1 +1,6 @@
+@if (scrollableArea() != null) {
+   <div class="scrollable-area" (wheel)="handleWheel($event)">
+      <ng-content select="meracq-panel-scrollable-area" />
+   </div>
+}
 <ng-content />

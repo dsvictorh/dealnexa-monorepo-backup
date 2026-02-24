@@ -67,7 +67,7 @@ namespace ApiGateway.Controllers
 
                         if (this._app.AppEnvironment == "development")
                         {
-                            response.Data = exception;
+                            response.Data = data;
                         }
                     }
                     break;

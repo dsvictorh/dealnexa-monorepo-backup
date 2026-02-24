@@ -1,0 +1,29 @@
+:host {
+   display: inline-block;
+   padding: 1rem;
+   border-radius: 0.5rem;
+   font-weight: 600;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+
+   &.neutral {
+      background: var(--color-gray-4);
+   }
+
+   &.info {
+      background: var(--color-blue-1);
+   }
+
+   &.success {
+      background: var(--color-green-4);
+   }
+
+   &.warning {
+      background: var(--color-yellow-4);
+   }
+
+   &.danger {
+      background: var(--color-red-5);
+   }
+}

@@ -7,4 +7,4 @@
     -NoPluralize `
     -NoOnConfiguring `
     -Project Meracq.Net.Sdk.Auth `
-    -Tables app_user,company,company_team,company_member,deal,deal_user,deal_user_permission,deal_permission,organization,organization_member,organization_team_member
+    -Tables app_user,organization_company,organization_company_team,organization_company_member,deal,deal_user,deal_user_permission,deal_permission,organization,organization_member,organization_team_member

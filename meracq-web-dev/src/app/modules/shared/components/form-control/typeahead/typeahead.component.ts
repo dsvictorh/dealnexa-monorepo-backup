@@ -5,6 +5,7 @@ import {
    ElementRef,
    inject,
    input,
+   OnDestroy,
    signal,
    viewChild
 } from '@angular/core';
@@ -25,13 +26,14 @@ import { FormControlBase } from '../form-control.base';
    changeDetection: ChangeDetectionStrategy.OnPush
 })
 //eslint-disable-next-line @typescript-eslint/no-explicit-any -- Using any for freeform typeahead control
-export class TypeaheadComponent extends FormControlBase<any> {
+export class TypeaheadComponent extends FormControlBase<any> implements OnDestroy {
    public readonly searchFunction = input.required<(search: string) => Promise<unknown[]>>();
    public readonly placeholder = input<string>();
    public readonly labelKey = input<string>();
    public readonly postLabelKey = input<string>();
    public readonly descriptionKey = input<string>();
    public readonly outputKey = input<string>();
+   public override readonly deference = input<string>('input');
 
    public readonly search = signal('');
    public readonly searching = signal(false);
@@ -60,6 +62,11 @@ export class TypeaheadComponent extends FormControlBase<any> {
       });
    }
 
+   public ngOnDestroy(): void {
+      this.unsubscribe.next();
+      this.unsubscribe.complete();
+   }
+
    //eslint-disable-next-line @typescript-eslint/no-explicit-any -- Using any for freeform typeahead control
    public override getEventValue(e: Event): any {
       return (e.target as HTMLInputElement).value;
@@ -78,6 +85,10 @@ export class TypeaheadComponent extends FormControlBase<any> {
    public override handleInput(e: Event): void {
       this.search.set(this.getEventValue(e));
       this.input.emit(e as InputEvent);
+
+      if (!this.deference()) {
+         this.handleSearch();
+      }
    }
 
    public override handleChange(e: Event): void {
@@ -91,8 +102,13 @@ export class TypeaheadComponent extends FormControlBase<any> {
       (e.target as HTMLInputElement).blur();
    }
 
+   public handleExecute(): void {
+      this.undefered.emit();
+      this.handleSearch();
+   }
+
    public async handleSearch(): Promise<void> {
-      if (this.search() == '') {
+      if (this.search() == '' || this.disabled() || this.readOnly()) {
          this.setOptions();
          return;
       }

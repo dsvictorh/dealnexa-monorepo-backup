@@ -1,0 +1,31 @@
+@if (active()) {
+   <!-- 
+      eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
+      @angular-eslint/template/interactive-supports-focus 
+      -- click event meant only to be able to close by clicking outside, other meassures enabled for closing wiht accessibilty 
+   -->
+   <div
+      accessibleRole="dialog"
+      class="modal"
+      [cdkTrapFocus]="true"
+      [cdkTrapFocusAutoCapture]="true"
+      (click)="onClickOutside()">
+      <!-- 
+         eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
+         @angular-eslint/template/interactive-supports-focus 
+         -- click event meant only to stop propagation of non-accessible click
+      -->
+      <div
+         class="safewall"
+         [ngClass]="{ closing: !open() }"
+         (click)="$event.stopPropagation()">
+         <meracq-panel variation="straight">
+            <meracq-icon
+               icon="close"
+               [accessibleClick]="true"
+               (accessibleClick)="onClickOutside()" />
+            <ng-content />
+         </meracq-panel>
+      </div>
+   </div>
+}

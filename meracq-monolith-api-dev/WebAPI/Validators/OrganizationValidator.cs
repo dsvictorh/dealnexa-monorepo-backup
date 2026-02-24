@@ -1,4 +1,4 @@
-﻿using BusinessLayer.Utils;
+﻿using WebApi.Utils;
 using WebApi.DataTransferObjects;
 
 using Validations = WebApi.Constants.OrganizationValidations;
@@ -7,7 +7,7 @@ namespace WebApi.Validators
 {
     public class OrganizationValidator : Validator
     {
-        public static bool ValidateInsertUpdateOrganization(InsertUpdateOrganizationDto dto, Dictionary<string, List<string>> errors)
+        public static bool ValidateInsertUpdate(InsertUpdateOrganizationDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {

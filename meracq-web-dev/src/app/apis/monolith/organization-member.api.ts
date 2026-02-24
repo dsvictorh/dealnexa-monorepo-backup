@@ -18,7 +18,7 @@ export class OrganizationMemberApi {
    private readonly httpService = inject(HttpService);
 
    private readonly _baseUrl = (organizationId: number): string =>
-      `${environment.api}/organizations/${organizationId}/organization-members`;
+      `${environment.api}/organizations/${organizationId}/members`;
 
    public listOrganizationMembers(
       organizationId: number,

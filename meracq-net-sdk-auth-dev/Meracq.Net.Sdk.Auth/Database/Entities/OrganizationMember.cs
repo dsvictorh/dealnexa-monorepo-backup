@@ -17,11 +17,11 @@ public partial class OrganizationMember
 
     public virtual AppUser AppUser { get; set; } = null!;
 
-    public virtual ICollection<CompanyMember> CompanyMember { get; set; } = new List<CompanyMember>();
-
     public virtual ICollection<Deal> Deal { get; set; } = new List<Deal>();
 
     public virtual Organization Organization { get; set; } = null!;
+
+    public virtual ICollection<OrganizationCompanyMember> OrganizationCompanyMember { get; set; } = new List<OrganizationCompanyMember>();
 
     public virtual ICollection<OrganizationTeamMember> OrganizationTeamMember { get; set; } = new List<OrganizationTeamMember>();
 }

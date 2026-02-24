@@ -4,8 +4,8 @@ import { Validator } from '@meracq/common/utils';
 
 import { InsertOrganizationMemberDto, UpdateOrganizationMemberDto } from './organization-member.dtos';
 
-export class InsertOrganizationMemberDtoValidator {
-   public static validate(dto: InsertOrganizationMemberDto): Record<string, IMessage[]> {
+export class OrganizationMemberValidator {
+   public static validateInsert(dto: InsertOrganizationMemberDto): Record<string, IMessage[]> {
       const messages = Validator.createDtoMessagesStructure(dto);
 
       //Internal Username
@@ -27,10 +27,8 @@ export class InsertOrganizationMemberDtoValidator {
 
       return messages;
    }
-}
 
-export class UpdateOrganizationMemberDtoValidator {
-   public static validate(dto: UpdateOrganizationMemberDto): Record<string, IMessage[]> {
+   public static validateUpdate(dto: UpdateOrganizationMemberDto): Record<string, IMessage[]> {
       const messages = Validator.createDtoMessagesStructure(dto);
 
       //Organization Role

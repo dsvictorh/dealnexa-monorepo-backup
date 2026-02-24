@@ -11,8 +11,12 @@
       }
    });
 
-   &.normal {
+   &.spaced {
       padding: 4.5rem;
+   }
+
+   &.normal {
+      padding: 3rem;
    }
 
    &.slim {
@@ -25,5 +29,15 @@
 
    &.semicurved {
       border-radius: 0.4rem;
+   }
+
+   .scrollable-area {
+      padding-bottom: 1rem;
+      overflow-x: auto;
+
+      .mobile({
+         overflow: hidden;
+         padding-bottom: 0;
+      });
    }
 }

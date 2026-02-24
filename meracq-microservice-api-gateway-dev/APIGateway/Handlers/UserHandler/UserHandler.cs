@@ -14,14 +14,14 @@ namespace ApiGateway.Handlers
     {
         private readonly IClientProducer<Event<UserIdentifier>> _userIdentifierProducer;
         private readonly IClientProducer<Event<UserRegistration>> _userRegistrationProducer;
-        private readonly IClientProducer<Event<UserAccount>> _userAccountProducer;
+        private readonly IClientProducer<Event<UserUpdate>> _userAccountProducer;
         private readonly IClientProducer<Event<UserPassword>> _userPasswordProducer;
         private readonly IResponseManager _responseManager;
 
         public UserHandler(
             IClientProducer<Event<UserIdentifier>> userIdentifierProducer,
             IClientProducer<Event<UserRegistration>> userRegistrationProducer,
-            IClientProducer<Event<UserAccount>> userAccountProducer,
+            IClientProducer<Event<UserUpdate>> userAccountProducer,
             IClientProducer<Event<UserPassword>> userPasswordProducer,
             IResponseManager responseManager
         )
@@ -52,10 +52,29 @@ namespace ApiGateway.Handlers
             return HttpResponses.Response(response);
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleUpdateUser(ApiResponse response, UserAuthorizationClaims claims, UserUpdateDto data, CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse>> HandleResetUserPassword(ApiResponse response, UserIdentifierDto data, CancellationToken cancellationToken)
         {
-            var payload = claims.Adapt<UserAccount>();
-            data.Adapt(payload);
+            var payload = data.Adapt<UserIdentifier>();
+
+            var e = Event.StartCorrelation(payload, respondToGateway: true);
+            this._responseManager.WaitForResponse(
+                 e.CorrelationId,
+                 TimeSpan.FromSeconds(10),
+                 cancellationToken
+             );
+
+            await this._userIdentifierProducer.PostEventAsync(UserTopics.USER_RESET_PASSWORD, e, cancellationToken: cancellationToken);
+
+            var gatewayResponse = await this._responseManager.GetResponse(e.CorrelationId, nameof(this.HandleResetUserPassword));
+            gatewayResponse.Adapt(response);
+
+            return HttpResponses.Response(response);
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleUpdateUser(ApiResponse response, UserUpdateDto data, string userId, CancellationToken cancellationToken)
+        {
+            var payload = data.Adapt<UserUpdate>();
+            payload.UserId = userId;
 
             var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
@@ -72,10 +91,10 @@ namespace ApiGateway.Handlers
             return HttpResponses.Response(response);
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleUpdateUserPassword(ApiResponse response, UserAuthorizationClaims claims, UserPasswordDto data, CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse>> HandleUpdateUserPassword(ApiResponse response, UserPasswordDto data, string userId, CancellationToken cancellationToken)
         {
-            var payload = claims.Adapt<UserPassword>();
-            data.Adapt(payload);
+            var payload = data.Adapt<UserPassword>();
+            payload.UserId = userId;
 
             var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
@@ -92,9 +111,12 @@ namespace ApiGateway.Handlers
             return HttpResponses.Response(response);
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleVerifyUser(ApiResponse response, UserAuthorizationClaims claims, CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse>> HandleVerifyUser(ApiResponse response, string userId, CancellationToken cancellationToken)
         {
-            var payload = claims.Adapt<UserIdentifier>();
+            var payload = new UserIdentifier
+            {
+                UserId = userId,
+            };
 
             var e = Event.StartCorrelation(payload, respondToGateway: true);
             this._responseManager.WaitForResponse(
@@ -106,25 +128,6 @@ namespace ApiGateway.Handlers
             await this._userIdentifierProducer.PostEventAsync(UserTopics.USER_VERIFY, e, cancellationToken: cancellationToken);
 
             var gatewayResponse = await this._responseManager.GetResponse(e.CorrelationId, nameof(this.HandleVerifyUser));
-            gatewayResponse.Adapt(response);
-
-            return HttpResponses.Response(response);
-        }
-
-        public async Task<ActionResult<ApiResponse>> HandleResetUserPassword(ApiResponse response, UserIdentifierDto data, CancellationToken cancellationToken)
-        {
-            var payload = data.Adapt<UserIdentifier>();
-
-            var e = Event.StartCorrelation(payload, respondToGateway: true);
-            this._responseManager.WaitForResponse(
-                 e.CorrelationId,
-                 TimeSpan.FromSeconds(10),
-                 cancellationToken
-             );
-
-            await this._userIdentifierProducer.PostEventAsync(UserTopics.USER_RESET_PASSWORD, e, cancellationToken: cancellationToken);
-
-            var gatewayResponse = await this._responseManager.GetResponse(e.CorrelationId, nameof(this.HandleResetUserPassword));
             gatewayResponse.Adapt(response);
 
             return HttpResponses.Response(response);

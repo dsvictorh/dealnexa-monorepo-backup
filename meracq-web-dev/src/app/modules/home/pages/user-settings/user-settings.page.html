@@ -1,6 +1,14 @@
 @let profileMessages = profileValidations();
 @let passwordMessages = passwordValidations();
+@let usernameMessages = accountValidations();
+@let passwordValidationMessages =
+   passwordMessages['password']?.length > 0
+      ? passwordMessages['password']
+      : passwordStrengthMessages;
 
+@if (!isSynced()) {
+   <meracq-snackbar class="verify" [messages]="[syncProfileMessage]" [slim]="true" />
+}
 <meracq-panel-grid [columns]="1">
    <meracq-panel>
       <meracq-form (formSubmit)="handleProfileSubmit()">
@@ -23,10 +31,35 @@
             (input)="cleanProfileValidation('email')" />
          <meracq-button
             class="save-profile"
+            size="large"
             type="submit"
             variation="primary"
+            [disabled]="accountLoading() || passwordLoading()"
             [fullWidth]="true"
             [loading]="profileLoading()">
+            Save Changes
+         </meracq-button>
+      </meracq-form>
+   </meracq-panel>
+
+   <meracq-panel>
+      <meracq-form (formSubmit)="handleAccountSubmit()">
+         <h2>My Account</h2>
+         <meracq-textbox
+            id="username"
+            label="Username"
+            name="username"
+            type="text"
+            [messages]="usernameMessages['username']"
+            [(value)]="username"
+            (input)="cleanAccountValidation('username')" />
+         <meracq-button
+            class="save-account"
+            type="submit"
+            variation="primary"
+            [disabled]="profileLoading() || passwordLoading()"
+            [fullWidth]="true"
+            [loading]="accountLoading()">
             Save Changes
          </meracq-button>
       </meracq-form>
@@ -39,20 +72,18 @@
             id="password"
             label="New Password"
             name="password"
-            [passwordMessages]="passwordMessages['password']"
+            [confirmMessages]="passwordMessages['confirmPassword']"
+            [passwordMessages]="passwordValidationMessages"
+            [(confirm)]="confirmPassword"
             [(password)]="password"
+            (confirmInput)="cleanPasswordValidation('confirmPassword')"
             (passwordInput)="cleanPasswordValidation('password')" />
-         <meracq-password
-            id="confirmPassword"
-            label="Confirm New Password"
-            name="confirmPassword"
-            [passwordMessages]="passwordMessages['confirmPassword']"
-            [(password)]="confirmPassword"
-            (passwordInput)="cleanPasswordValidation('confirmPassword')" />
          <meracq-button
             class="change-password"
+            size="large"
             type="submit"
             variation="primary"
+            [disabled]="profileLoading() || accountLoading()"
             [fullWidth]="true"
             [loading]="passwordLoading()">
             Change Password

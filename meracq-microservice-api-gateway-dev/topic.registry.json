@@ -18,7 +18,7 @@
       "schema": "userRegistration"
    },
    "user.update": {
-      "schema": "userAccount"
+      "schema": "userUpdate"
    },
    "user.update-password": {
       "schema": "userPassword"
@@ -28,5 +28,26 @@
    },
    "user.reset-password": {
       "schema": "userIdentifier"
+   },
+   "payment.method.create": {
+      "schema": "paymentMethodCreate"
+   },
+   "payment.method.list": {
+      "schema": "paymentMethodList"
+   },
+   "payment.method.delete": {
+      "schema": "paymentMethodDelete"
+   },
+   "payment.method.set-default": {
+      "schema": "paymentMethodSetDefault"
+   },
+   "payment.method.replace": {
+      "schema": "paymentMethodReplace"
+   },
+   "payment.method.edit": {
+      "schema": "paymentMethodEdit"
+   },
+   "payment.webhook.receive": {
+      "schema": "webhookReceive"
    }
 }
