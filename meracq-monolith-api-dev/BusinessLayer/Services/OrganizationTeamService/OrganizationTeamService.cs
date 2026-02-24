@@ -29,7 +29,7 @@ namespace BusinessLayer.Services
             var search = command.Search?.ToLower();
 
             var (items, page) = await _context.OrganizationTeam.Query
-                .Where(ot => ot.OrganizationId == command.OrganizationId
+                .Where(ot => ot.OrganizationId == command.Claims.OrganizationId
                     && (string.IsNullOrEmpty(search)
                         || ot.Name.ToLower().Contains(search))
                     && (!command.ExcludedCompanyId.HasValue

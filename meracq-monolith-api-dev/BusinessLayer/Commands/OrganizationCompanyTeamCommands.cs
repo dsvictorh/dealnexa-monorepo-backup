@@ -1,17 +1,12 @@
 ﻿namespace BusinessLayer.Commands
 {
-    public class ListOrganizationCompanyTeams
-    {
-        public required int OrganizationCompanyId { get; set; }
-    }
-
-    public class InsertOrganizationCompanyTeam
+    public class InsertOrganizationCompanyTeam : AuthorizeCommand
     {
         public required int OrganizationTeamId { get; set; }
         public required int OrganizationCompanyId { get; set; }
     }
 
-    public class DeleteOrganizationCompanyTeam : AuthorizedCommandsBase
+    public class DeleteOrganizationCompanyTeam : AuthorizeCommand
     {
         public required int OrganizationCompanyTeamId { get; set; }
     }

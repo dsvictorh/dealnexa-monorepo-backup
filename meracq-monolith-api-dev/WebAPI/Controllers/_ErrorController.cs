@@ -7,8 +7,9 @@ using WebApi.Configurations;
 
 namespace WebApi.Controllers
 {
-    [Route("errors")]
+
     [ApiController]
+    [Route("errors")]
     public class ErrorController : ControllerBase
     {
         private readonly ILogger<ErrorController> _logger;
@@ -29,8 +30,6 @@ namespace WebApi.Controllers
         {
             var exceptionFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
             var statusFeature = HttpContext.Features.Get<IStatusCodeReExecuteFeature>();
-
-            Console.WriteLine("WOrked!");
 
             if (exceptionFeature == null && statusFeature == null)
             {
@@ -79,7 +78,6 @@ namespace WebApi.Controllers
                 StatusCode = (int)statusCode
             };
 
-                        Console.WriteLine("Wiritng result!");
             return result;
         }
     }

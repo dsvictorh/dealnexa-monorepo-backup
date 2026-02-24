@@ -1,13 +1,10 @@
 ﻿namespace BusinessLayer.Commands
 {
-    public class ListPaginatedOrganizationMembers : PaginationCommandsBase
+    public class ListPaginatedOrganizationMembers : ListAuthorizedPaginatedCommand
     {
-        public required string? Search { get; set; }
         public required bool? IsSuspended { get; set; }
         public required int? ExcludedCompanyId { get; set; }
-        //TODO: Esteban add ExcludedOrganizationTeamId here and modify the logic to allow for this optional filter just like I did with company
-        //looking into OrganizationTeamMember table instead of CompanyMember
-        public required int OrganizationId { get; set; }
+        public required int? ExcludedOrganizationTeamId { get; set; }
     }
 
     public class GetOrganizationMember
@@ -24,14 +21,14 @@
 
     }
 
-    public class UpdateOrganizationMember : AuthorizedCommandsBase
+    public class UpdateOrganizationMember : AuthorizeCommand
     {
         public required int OrganizationMemberId { get; set; }
         public required int OrganizationRoleId { get; set; }
         public required bool IsSuspended { get; set; }
     }
 
-    public class DeleteOrganizationMember : AuthorizedCommandsBase
+    public class DeleteOrganizationMember : AuthorizeCommand
     {
         public required int OrganizationMemberId { get; set; }
     }

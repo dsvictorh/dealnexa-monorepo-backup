@@ -1,4 +1,5 @@
 ﻿using BusinessLayer.Commands;
+using BusinessLayer.Constants;
 using BusinessLayer.Results;
 using DataLayer.Constants;
 using DataLayer.Database.Entities;
@@ -24,7 +25,7 @@ namespace BusinessLayer.Services
             return await this._context.OrganizationCompanyMember.Query.AnyAsync(query);
         }
 
-        public async Task<PaginatedResult<OrganizationCompanyMemberResult>> ListPaginatedOrganizationCompanyMembers(ListPaginatedOrganizationCompanyMembers command)
+        public async Task<PaginatedResult<OrganizationCompanyMemberResult>> ListPaginatedOrganizationCompanyMembers(ListAuthorizedPaginatedCommand command)
         {
             var search = command.Search?.ToLower();
 
@@ -32,7 +33,7 @@ namespace BusinessLayer.Services
                     .Include(ocm => ocm.OrganizationMember.AppUser)
                     .Include(ocm => ocm.OrganizationMember.OrganizationRole)
                     .Include(ocm => ocm.OrganizationCompanyRole)
-                    .Where(ocm => ocm.OrganizationCompanyId == command.OrganizationCompanyId
+                    .Where(ocm => ocm.OrganizationCompanyId == command.Claims.OrganizationCompanyId
                         && (string.IsNullOrEmpty(search)
                         || (ocm.OrganizationMember.AppUser.Username.ToLower().Contains(search)
                             || ocm.OrganizationMember.AppUser.AuthName.ToLower().Contains(search)
@@ -53,9 +54,25 @@ namespace BusinessLayer.Services
             return result;
         }
 
-        public async Task<OrganizationCompanyMemberResult> InsertOrganizationCompanyMember(InsertOrganizationCompanyMember command)
+        public async Task<OrganizationCompanyMemberResult?> InsertOrganizationCompanyMember(InsertOrganizationCompanyMember command, Dictionary<string, List<string>> forbiddenOperationMessages)
         {
             var organizationCompanyMember = command.Adapt<OrganizationCompanyMember>();
+
+            var organizationMember = await this._context.OrganizationMember.Query
+                .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId 
+                    && om.OrganizationId == command.Claims.OrganizationId);
+
+            if (organizationMember == null)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization member needs to belong to the same organization than the company on which its being added"]);
+                return null;
+            }
+
+            if (organizationMember.IsSuspended)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization member is suspended and cannot be assigned to portfolio companies"]);
+                return null;
+            }
 
             this._context.OrganizationCompanyMember.Insert(organizationCompanyMember);
             await this._context.SaveChangesAsync();
@@ -70,7 +87,6 @@ namespace BusinessLayer.Services
         {
             var organizationCompanyMember = await this._context.OrganizationCompanyMember.Query
                 .Include(ocm => ocm.OrganizationMember.AppUser)
-                .Include(ocm => ocm.OrganizationMember.OrganizationRole)
                 .FirstOrDefaultAsync(ocm => ocm.Id == command.OrganizationCompanyMemberId
                     && ocm.OrganizationCompanyId == command.Claims.OrganizationCompanyId);
 

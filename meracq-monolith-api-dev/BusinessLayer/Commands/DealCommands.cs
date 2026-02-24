@@ -1,19 +1,17 @@
 ﻿namespace BusinessLayer.Commands
 {
-    public class ListUserDeals
+    public class ListUserDeals : AuthorizeCommand
     {
         public required int[] DealStatusId { get; set; }
-        public required int OrganizationId { get; set; }
-        public required int AppUserId { get; set; }
     }
 
-    public class GetWorkspaceDeal : AuthorizedCommandsBase
+    public class GetWorkspaceDeal : AuthorizeCommand
     {
         public required int AppUserId { get; set; }
         public required int DealId { get; set; }
     }
 
-    public class InsertDeal : AuthorizedCommandsBase
+    public class InsertDeal : AuthorizeCommand
     {
         public required long DealId { get; set; }
         public required string Name { get; set; }
@@ -27,7 +25,7 @@
         public required DateTime TargetCloseDate { get; set; }
     }
 
-    public class UpdateDealInfo : AuthorizedCommandsBase
+    public class UpdateDealInfo : AuthorizeCommand
     {
         public required long DealId { get; set; }
         public required string Name { get; set; }

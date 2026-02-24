@@ -45,7 +45,8 @@ export type InsertUpdateDealDto = {
    sellerName?: string;
    evRangeLow: number;
    evRangeHigh: number;
-   organizationMember: number;
+   organizationMemberId: number;
+   organizationCompanyId: number;
    dealIndustryId: number;
    dealPriorityId: number;
    targetCloseDate: Date;

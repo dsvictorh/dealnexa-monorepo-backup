@@ -20,7 +20,7 @@ namespace WebApi.Handlers
             this._organizationTeamService = organizationTeamService;
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleListOrganizationTeams(ApiResponse response, UserAuthorizationClaims claims, FilterOrganizationTeamDto data) 
+        public async Task<ActionResult<ApiResponse>> HandleListOrganizationTeams(ApiResponse response, UserAuthorizationClaims claims, FilterOrganizationTeamDto data)
         {
             var command = claims.Adapt<ListPaginatedOrganizationTeam>();
             data.Adapt(command);
@@ -28,6 +28,18 @@ namespace WebApi.Handlers
             var organizationTeams = await this._organizationTeamService.ListPaginatedOrganizationTeams(command);
             response.Data = organizationTeams.Adapt<GetPaginatedDto<GetOrganizationTeamDto>>();
 
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleGetOrganizationTeam(ApiResponse response, UserAuthorizationClaims claims, int organizationTeamId)
+        {
+            var command = claims.Adapt<GetOrganizationTeam>();
+            command.OrganizationTeamId = organizationTeamId;
+
+            var organizationTeam = await this._organizationTeamService.GetOrganizationTeam(command);
+
+            response.Data = organizationTeam.Adapt<GetOrganizationTeamDto>();
+            response.Success = true;
             return response;
         }
 

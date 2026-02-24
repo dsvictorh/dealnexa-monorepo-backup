@@ -26,7 +26,7 @@ namespace WebApi.Handlers
 
         public async Task<ActionResult<ApiResponse>> HandleListOrganizationCompanyTeams(ApiResponse response, UserAuthorizationClaims claims)
         {
-            var command = claims.Adapt<ListOrganizationCompanyTeams>();
+            var command = claims.Adapt<AuthorizeCommand>();
 
             var organizationCompanyTeams = await this._organizationCompanyTeamService.ListOrganizationCompanyTeams(command);
             response.Data = organizationCompanyTeams.Adapt<List<GetOrganizationCompanyTeamDto>>();
@@ -39,18 +39,6 @@ namespace WebApi.Handlers
             var command = claims.Adapt<InsertOrganizationCompanyTeam>();
             data.Adapt(command);
 
-            //TODO: Validate organization team inside so that it belongs to the organization
-            var getOrganizationTeam = claims.Adapt<GetOrganizationTeam>();
-            data.Adapt(getOrganizationTeam);
-            var organizationTeam = await this._organizationTeamService.GetOrganizationTeam(getOrganizationTeam);
-            if (organizationTeam == null)
-            {
-                var (organizationTeamKey, organizationTeamLabel) = ValidationField.Set(nameof(command.OrganizationTeamId), ["Id"]);
-                response.Messages[organizationTeamKey] = [$"{organizationTeamLabel} does not exist in this {nameof(OrganizationResult).ResultLabel(false)}"];
-                response.Success = false;
-                return response;
-            }
-
             var organizationCompanyTeamExists = await this._organizationCompanyTeamService.OrganizationCompanyTeamExists(oct => oct.OrganizationCompanyId == command.OrganizationCompanyId && oct.OrganizationTeamId == command.OrganizationTeamId);
             if (organizationCompanyTeamExists)
             {
@@ -60,8 +48,14 @@ namespace WebApi.Handlers
                 return response;
             }
 
-            var organizationCompanyTeam = await this._organizationCompanyTeamService.InsertOrganizationCompanyTeam(command);
-            organizationCompanyTeam.OrganizationTeam = organizationTeam;
+            var organizationCompanyTeam = await this._organizationCompanyTeamService.InsertOrganizationCompanyTeam(command, response.Messages);
+            if (organizationCompanyTeam == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : throw new Exception($"{nameof(OrganizationTeamResult).ResultLabel()} unexpectedly failed to insert.");
+
+            }
 
             response.Data = organizationCompanyTeam.Adapt<GetOrganizationCompanyTeamDto>();
 

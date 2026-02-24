@@ -1,8 +1,7 @@
 ﻿namespace WebApi.DataTransferObjects
 {
-    public class FilterOrganizationTeamDto : ListPaginatedDto
+    public class FilterOrganizationTeamDto : FilterPaginatedDto
     {
-        public string? Search { get; set; }
         public int? ExcludedCompanyId { get; set; }
     }
 

@@ -17,12 +17,12 @@ namespace BusinessLayer.Services
             this._context = context;
         }
 
-        public async Task<PaginatedResult<OrganizationCompanyResult>> ListPaginatedOrganizationCompanies(ListPaginatedOrganizationCompanies command)
+        public async Task<PaginatedResult<OrganizationCompanyResult>> ListPaginatedOrganizationCompanies(ListAuthorizedPaginatedCommand command)
         {
             var search = command.Search?.ToLower();
 
             var (items, page) = await this._context.OrganizationCompany.Query
-                    .Where(oc => oc.OrganizationId == command.OrganizationId
+                    .Where(oc => oc.OrganizationId == command.Claims.OrganizationId
                         && !oc.IsDeleted
                         && (string.IsNullOrEmpty(search)
                             || (oc.Name.ToLower().Contains(search)))

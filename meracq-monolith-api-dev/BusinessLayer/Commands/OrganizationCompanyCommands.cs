@@ -1,12 +1,6 @@
 ﻿namespace BusinessLayer.Commands
 {
-    public class ListPaginatedOrganizationCompanies : PaginationCommandsBase
-    {
-        public required string? Search { get; set; }
-        public required int OrganizationId { get; set; }
-    }
-
-    public class GetOrganizationCompany : AuthorizedCommandsBase
+    public class GetOrganizationCompany : AuthorizeCommand
     {
         public required int OrganizationCompanyId { get; set; }
     }
@@ -17,13 +11,13 @@
         public required int OrganizationId { get; set; }
     }
 
-    public class UpdateOrganizationCompany : AuthorizedCommandsBase
+    public class UpdateOrganizationCompany : AuthorizeCommand
     {
         public required int OrganizationCompanyId { get; set; }
         public required string Name { get; set; }
     }
 
-    public class DeleteOrganizationCompany : AuthorizedCommandsBase
+    public class DeleteOrganizationCompany : AuthorizeCommand
     {
         public required int OrganizationCompanyId { get; set; }
     }

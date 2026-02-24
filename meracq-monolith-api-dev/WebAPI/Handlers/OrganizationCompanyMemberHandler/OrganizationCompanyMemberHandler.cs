@@ -24,9 +24,9 @@ namespace WebApi.Handlers
             this._organizationMemberService = organizationMemberService;
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleListOrganizationCompanyMembers(ApiResponse response, UserAuthorizationClaims claims, FilterOrganizationCompanyMemberDto data)
+        public async Task<ActionResult<ApiResponse>> HandleListOrganizationCompanyMembers(ApiResponse response, UserAuthorizationClaims claims, FilterPaginatedDto data)
         {
-            var command = claims.Adapt<ListPaginatedOrganizationCompanyMembers>();
+            var command = claims.Adapt<ListAuthorizedPaginatedCommand>();
             data.Adapt(command);
 
             var organizationCompanyMembers = await this._organizationCompanyMemberService.ListPaginatedOrganizationCompanyMembers(command);
@@ -40,26 +40,6 @@ namespace WebApi.Handlers
             var command = claims.Adapt<InsertOrganizationCompanyMember>();
             data.Adapt(command);
 
-            //TODO: Validate organization member inside so that it belongs to the organization
-            var getOrganizationMember = claims.Adapt<GetOrganizationMember>();
-            data.Adapt(getOrganizationMember);
-            var organizationMember = await this._organizationMemberService.GetOrganizationMember(getOrganizationMember);
-            if (organizationMember == null)
-            {
-                var (organizationMemberKey, organizationMemberLabel) = ValidationField.Set(nameof(command.OrganizationMemberId), ["Id"]);
-                response.Messages[organizationMemberKey] = [$"{organizationMemberLabel} does not exist in this organization"];
-                response.Success = false;
-                return response;
-            }
-  
-            if (organizationMember.IsSuspended)
-            {
-                var (organizationMemberKey, organizationMemberLabel) = ValidationField.Set(nameof(command.OrganizationMemberId), ["Id"]);
-                response.Messages[organizationMemberKey] = [$"{organizationMemberLabel} is suspended. It cannot be assigned to the team"];
-                response.Success = false;
-                return response;
-            }
-
             var organizationCompanyMemberExists = await this._organizationCompanyMemberService.OrganizationCompanyMemberExists(ocm => ocm.OrganizationCompanyId == command.OrganizationCompanyId && ocm.OrganizationMemberId == command.OrganizationMemberId);
             if (organizationCompanyMemberExists)
             {
@@ -69,8 +49,13 @@ namespace WebApi.Handlers
                 return response;
             }
 
-            var organizationCompanyMember = await this._organizationCompanyMemberService.InsertOrganizationCompanyMember(command);
-            organizationCompanyMember.OrganizationMember = organizationMember;
+            var organizationCompanyMember = await this._organizationCompanyMemberService.InsertOrganizationCompanyMember(command, response.Messages);
+            if (organizationCompanyMember == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : throw new Exception($"{nameof(OrganizationCompanyMemberResult).ResultLabel()} unexpectedly failed to insert.");
+            }
 
             response.Data = organizationCompanyMember.Adapt<GetOrganizationCompanyMemberDto>();
 

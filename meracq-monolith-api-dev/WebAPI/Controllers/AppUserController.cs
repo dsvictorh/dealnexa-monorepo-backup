@@ -7,8 +7,8 @@ using WebApi.Validators;
 
 namespace WebApi.Controllers
 {
-    [Route("app-users")]
     [ApiController]
+    [Route("app-users")]
     public class AppUserController : ControllerBase
     {
         private readonly IAppUserHandler _appUserHandler;

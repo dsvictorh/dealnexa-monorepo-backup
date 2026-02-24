@@ -20,9 +20,9 @@ namespace WebApi.Handlers
             this._organizationCompanyService = organizationCompanyService;
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleListOrganizationCompanies(ApiResponse response, UserAuthorizationClaims claims, FilterOrganizationCompanyDto data)
+        public async Task<ActionResult<ApiResponse>> HandleListOrganizationCompanies(ApiResponse response, UserAuthorizationClaims claims, FilterPaginatedDto data)
         {
-            var command = claims.Adapt<ListPaginatedOrganizationCompanies>();
+            var command = claims.Adapt<ListAuthorizedPaginatedCommand>();
             data.Adapt(command);
 
             var organizationCompanies = await this._organizationCompanyService.ListPaginatedOrganizationCompanies(command);

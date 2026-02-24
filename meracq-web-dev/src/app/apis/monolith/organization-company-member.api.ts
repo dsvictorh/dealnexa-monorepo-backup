@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 import {
-   FilterOrganizationCompanyMemberDto,
+   FilterPaginatedDto,
    InsertOrganizationCompanyMemberDto,
    UpdateOrganizationCompanyMemberDto
 } from '@meracq/common/dtos';
@@ -23,7 +23,7 @@ export class OrganizationCompanyMemberApi {
    public listOrganizationCompanyMembers(
       organizationId: number,
       organizationCompanyId: number,
-      params: FilterOrganizationCompanyMemberDto
+      params: FilterPaginatedDto
    ): Observable<IApiResponse> {
       return this.httpService.get(this._baseUrl(organizationId, organizationCompanyId), { accessToken: true, params });
    }

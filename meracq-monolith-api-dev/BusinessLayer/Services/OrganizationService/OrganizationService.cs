@@ -24,10 +24,10 @@ namespace BusinessLayer.Services
             return await this._context.Organization.Query.AnyAsync(query);
         }
 
-        public async Task<List<UserOrganizationResult>> ListUserOrganizations(ListUserOrganizations command)
+        public async Task<List<UserOrganizationResult>> ListUserOrganizations(AuthorizeCommand command)
         {
             var organizations = await this._context.OrganizationMember.Query
-                .Where(om => om.AppUserId == command.AppUserId
+                .Where(om => om.AppUserId == command.Claims.AppUserId
                     && !om.IsSuspended
                     && !om.Organization.IsDeleted
                 )
@@ -37,7 +37,7 @@ namespace BusinessLayer.Services
                     OrganizationRole = (int?)om.OrganizationRoleId
                 })
                 .Union(this._context.DealUser.Query
-                    .Where(du => du.AppUserId == command.AppUserId)
+                    .Where(du => du.AppUserId == command.Claims.AppUserId)
                     .Select(du => new
                     {
                         du.Deal.OrganizationCompany.Organization,

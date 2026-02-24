@@ -8,7 +8,7 @@ namespace BusinessLayer.Services
     public interface IOrganizationService
     {
         Task<bool> OrganizationExists(Expression<Func<Organization, bool>> query);
-        Task<List<UserOrganizationResult>> ListUserOrganizations(ListUserOrganizations command);
+        Task<List<UserOrganizationResult>> ListUserOrganizations(AuthorizeCommand command);
         Task<OrganizationResult> InsertOrganization(InsertOrganization command);
         Task<OrganizationResult?> UpdateOrganization(UpdateOrganization command);
     }

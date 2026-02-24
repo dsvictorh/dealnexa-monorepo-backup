@@ -23,7 +23,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse>> ListUserCompanyMembers([FromQuery] FilterOrganizationCompanyMemberDto data)
+        public async Task<ActionResult<ApiResponse>> ListUserCompanyMembers([FromQuery] FilterPaginatedDto data)
         { 
             var response = new ApiResponse();
             response.Success = PaginationValidator.ValidateListPaginated(data, response.Messages);

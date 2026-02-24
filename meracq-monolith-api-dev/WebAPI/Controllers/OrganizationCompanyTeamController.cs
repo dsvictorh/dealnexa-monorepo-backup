@@ -7,9 +7,9 @@ using WebApi.Validators;
 
 namespace WebApi.Controllers
 {
+    [ApiController]
     [Route("organizations/{organizationId:int}/companies/{organizationCompanyId:int}/teams")]
     [AuthorizeOrganizationCompany]
-    [ApiController]
     public class OrganizationCompanyTeamController : ControllerBase
     {
         private readonly IOrganizationCompanyTeamHandler _companyTeamHandler;
@@ -22,7 +22,7 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse>> ListCompanyTeams()
+        public async Task<ActionResult<ApiResponse>> ListOrganizationCompanyTeams()
         {
             var response = new ApiResponse();
 
@@ -32,7 +32,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiResponse>> InsertCompanyTeam(InsertOrganizationCompanyTeamDto data)
+        public async Task<ActionResult<ApiResponse>> InsertOrganizationCompanyTeam(InsertOrganizationCompanyTeamDto data)
         {
             var response = new ApiResponse();
             response.Success = OrganizationCompanyTeamValidator.ValidateInsert(data, response.Messages);
@@ -49,7 +49,7 @@ namespace WebApi.Controllers
 
         [HttpDelete]
         [Route("{organizationCompanyTeamId:int}")]
-        public async Task<ActionResult<ApiResponse>> DeleteCompanyTeam(int organizationCompanyTeamId)
+        public async Task<ActionResult<ApiResponse>> DeleteOrganizationCompanyTeam(int organizationCompanyTeamId)
         {
             var response = new ApiResponse();
 

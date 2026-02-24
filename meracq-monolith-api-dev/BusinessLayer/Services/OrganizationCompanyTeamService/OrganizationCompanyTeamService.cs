@@ -1,4 +1,5 @@
 ﻿using BusinessLayer.Commands;
+using BusinessLayer.Constants;
 using BusinessLayer.Results;
 using DataLayer.Database.Entities;
 using DataLayer.Repositories;
@@ -23,11 +24,11 @@ namespace BusinessLayer.Services
             return await this._context.OrganizationCompanyTeam.Query.AnyAsync(query);
         }
 
-        public async Task<List<OrganizationCompanyTeamResult>> ListOrganizationCompanyTeams(ListOrganizationCompanyTeams command)
+        public async Task<List<OrganizationCompanyTeamResult>> ListOrganizationCompanyTeams(AuthorizeCommand command)
         {
             var organizationCompanyTeams = await _context.OrganizationCompanyTeam.Query
                 .Include(oct => oct.OrganizationTeam)
-                .Where(oct => oct.OrganizationCompanyId == command.OrganizationCompanyId)
+                .Where(oct => oct.OrganizationCompanyId == command.Claims.OrganizationCompanyId)
                 .OrderBy(oct => oct.OrganizationTeam.Name)
                 .AsNoTracking()
                 .ToListAsync();
@@ -36,12 +37,24 @@ namespace BusinessLayer.Services
             return result;
         }
 
-        public async Task<OrganizationCompanyTeamResult> InsertOrganizationCompanyTeam(InsertOrganizationCompanyTeam command)
+        public async Task<OrganizationCompanyTeamResult?> InsertOrganizationCompanyTeam(InsertOrganizationCompanyTeam command, Dictionary<string, List<string>> forbiddenOperationMessages)
         {
             var organizationCompanyTeam = command.Adapt<OrganizationCompanyTeam>();
 
+            var organizationTeam = await this._context.OrganizationTeam.Query
+                .FirstOrDefaultAsync(ot => ot.Id == command.OrganizationTeamId
+                    && ot.OrganizationId == command.Claims.OrganizationId);
+
+            if (organizationTeam == null)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization team needs to belong to the same organization than the company on which its being added"]);
+                return null;
+            }
+
             this._context.OrganizationCompanyTeam.Insert(organizationCompanyTeam);
             await _context.SaveChangesAsync();
+
+            organizationCompanyTeam.OrganizationTeam = organizationTeam;
 
             var result = organizationCompanyTeam.Adapt<OrganizationCompanyTeamResult>();
             return result;

@@ -5,7 +5,7 @@ namespace WebApi.Validators
 {
     public class PaginationValidator : Validator
     {
-        public static bool ValidateListPaginated(ListPaginatedDto dto, Dictionary<string, List<string>> errors)
+        public static bool ValidateListPaginated(FilterPaginatedDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {

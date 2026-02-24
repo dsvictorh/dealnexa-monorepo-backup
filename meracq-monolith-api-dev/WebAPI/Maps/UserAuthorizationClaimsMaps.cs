@@ -10,8 +10,8 @@ namespace WebApi.Maps
         {
             config.When((srcType, destType, _) =>
                     srcType == typeof(UserAuthorizationClaims) 
-                    && typeof(AuthorizedCommandsBase).IsAssignableFrom(destType))
-                .Map(nameof(AuthorizedCommandsBase.Claims),
+                    && typeof(AuthorizeCommand).IsAssignableFrom(destType))
+                .Map(nameof(AuthorizeCommand.Claims),
                      (UserAuthorizationClaims src) => src);
         }
     }

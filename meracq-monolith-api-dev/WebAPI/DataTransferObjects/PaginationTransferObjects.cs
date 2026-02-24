@@ -14,8 +14,9 @@
         public GetQueryPageDto Page { get; set; } = null!;
     }
 
-    public class ListPaginatedDto
+    public class FilterPaginatedDto
     {
+        public string? Search { get; set; }
         public int? Page { get; set; }
         public int? Size { get; set; }
     }

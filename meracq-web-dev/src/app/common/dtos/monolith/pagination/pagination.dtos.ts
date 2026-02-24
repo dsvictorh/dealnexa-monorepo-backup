@@ -10,7 +10,8 @@ export type GetQueryPageDto = {
    size: number;
 };
 
-export type ListPaginatedDto = {
+export type FilterPaginatedDto = {
+   search?: string;
    page?: number;
    size?: number;
 };

@@ -1,10 +1,5 @@
 ﻿namespace WebApi.DataTransferObjects
 {
-    public class FilterOrganizationCompanyDto : ListPaginatedDto
-    {
-        public string? Search { get; set; }
-    }
-
     public class GetOrganizationCompanyDto
     {
         public int Id { get; set; }

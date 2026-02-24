@@ -1,9 +1,8 @@
-import { ListPaginatedDto } from '../pagination/pagination.dtos';
+import { FilterPaginatedDto } from '../pagination/pagination.dtos';
 
 export type FilterOrganizationTeamDto = {
-   search?: string;
    excludedCompanyId?: number;
-} & ListPaginatedDto;
+} & FilterPaginatedDto;
 
 export type GetOrganizationTeamDto = {
    id: number;

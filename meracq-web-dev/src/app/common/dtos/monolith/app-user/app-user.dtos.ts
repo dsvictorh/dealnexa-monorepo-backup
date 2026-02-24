@@ -1,4 +1,4 @@
-import { ListPaginatedDto } from '../pagination/pagination.dtos';
+import { FilterPaginatedDto } from '../pagination/pagination.dtos';
 
 export class AppUserValidations {
    public static readonly INTERNAL_USERNAME_MAX_LENGTH = 50;
@@ -6,9 +6,8 @@ export class AppUserValidations {
 }
 
 export type FilterAppUserDto = {
-   search: string;
    excludedOrganizationId?: number;
-} & ListPaginatedDto;
+} & FilterPaginatedDto;
 
 export type GetAppUserDto = {
    id: number;

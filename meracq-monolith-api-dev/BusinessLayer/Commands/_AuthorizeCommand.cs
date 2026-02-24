@@ -5,7 +5,7 @@ namespace BusinessLayer.Commands
     /// <summary>
     /// This base class ensures that user authorization claims are attached to the command
     /// </summary>
-    public class AuthorizedCommandsBase
+    public class AuthorizeCommand
     {
         public required UserAuthorizationClaims Claims {  get; set; }
     }

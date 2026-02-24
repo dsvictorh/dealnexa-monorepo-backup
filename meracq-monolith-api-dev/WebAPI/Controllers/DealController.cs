@@ -8,7 +8,7 @@ namespace WebApi.Controllers
 {
     [ApiController]
     [Route("organizations/{organizationId:int}/deals")]
-    [AuthorizeOrganization]
+    [AuthorizeOrganization(OrganizationRoles.Admin)]
     public class DealController : ControllerBase
     {
         private readonly IDealHandler _dealHandler;

@@ -32,7 +32,7 @@ namespace BusinessLayer.Services
             var (items, page) = await this._context.OrganizationMember.Query
                     .Include(om => om.AppUser)
                     .Include(om => om.OrganizationRole)
-                    .Where(om => om.OrganizationId == command.OrganizationId
+                    .Where(om => om.OrganizationId == command.Claims.OrganizationId
                         && (!command.IsSuspended.HasValue
                             || om.IsSuspended == command.IsSuspended)
                         && (string.IsNullOrEmpty(search)
@@ -42,6 +42,9 @@ namespace BusinessLayer.Services
                         && (!command.ExcludedCompanyId.HasValue
                             || !this._context.OrganizationCompanyMember.Query.Any(ocm => ocm.OrganizationMemberId == om.Id
                                 && ocm.OrganizationCompanyId == command.ExcludedCompanyId))
+                        && (!command.ExcludedOrganizationTeamId.HasValue
+                            || !this._context.OrganizationTeamMember.Query.Any(otm => otm.OrganizationMemberId == om.Id
+                                && otm.OrganizationTeamId == command.ExcludedOrganizationTeamId))
                     )
                     .OrderBy(om => om.AppUser.AuthName)
                     .ThenBy(om => om.AppUser.Username)
@@ -61,8 +64,10 @@ namespace BusinessLayer.Services
         public async Task<OrganizationMemberResult?> GetOrganizationMember(GetOrganizationMember command)
         {
             var organizationMember = await this._context.OrganizationMember.Query
+                .Include(om => om.AppUser)
+                .Include(om => om.OrganizationRole)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(ot => ot.Id == command.OrganizationMemberId 
+                .FirstOrDefaultAsync(ot => ot.Id == command.OrganizationMemberId
                     && ot.OrganizationId == command.OrganizationId);
 
             if (organizationMember == null)

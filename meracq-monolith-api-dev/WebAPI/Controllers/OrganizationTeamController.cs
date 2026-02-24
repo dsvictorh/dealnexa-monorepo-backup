@@ -7,9 +7,9 @@ using WebApi.Validators;
 
 namespace WebApi.Controllers
 {
+    [ApiController]
     [Route("organizations/{organizationId:int}/teams")]
     [AuthorizeOrganization(OrganizationRoles.Admin)]
-    [ApiController]
     public class OrganizationTeamController : ControllerBase
     {
         private readonly IOrganizationTeamHandler _organizationTeamHandler;
@@ -35,6 +35,16 @@ namespace WebApi.Controllers
             var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
             return await this._organizationTeamHandler.HandleListOrganizationTeams(response, claims, data);
+        }
+
+        [HttpGet]
+        [Route("{organizationTeamId:int}")]
+        public async Task<ActionResult<ApiResponse>> GetOrganizationTeam(int organizationTeamId)
+        {
+            var response = new ApiResponse();
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._organizationTeamHandler.HandleGetOrganizationTeam(response, claims, organizationTeamId);
         }
 
         [HttpPost]

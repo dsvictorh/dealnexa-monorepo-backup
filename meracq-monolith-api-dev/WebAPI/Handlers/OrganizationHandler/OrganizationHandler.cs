@@ -23,7 +23,7 @@ namespace WebApi.Handlers
 
         public async Task<ActionResult<ApiResponse>> HandleListUserOrganizations(ApiResponse response, UserAuthorizationClaims claims)
         {
-            var command = claims.Adapt<ListUserOrganizations>();
+            var command = claims.Adapt<AuthorizeCommand>();
 
             var organizations = await this._organizationService.ListUserOrganizations(command);
             response.Data = organizations.Adapt<List<GetUserOrganizationDto>>();

@@ -1,8 +1,7 @@
 ﻿namespace BusinessLayer.Commands
 {
-    public class ListPaginatedAppUsers : PaginationCommandsBase
+    public class ListPaginatedAppUsers : ListPaginatedCommand
     {
-        public required string? Search { get; set; }
         public required int? ExcludedOrganizationId { get; set; } 
     }
 

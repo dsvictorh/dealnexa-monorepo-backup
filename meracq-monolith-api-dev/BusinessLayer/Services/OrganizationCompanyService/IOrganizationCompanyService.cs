@@ -7,7 +7,7 @@ namespace BusinessLayer.Services
 {
     public interface IOrganizationCompanyService
     {
-        Task<PaginatedResult<OrganizationCompanyResult>> ListPaginatedOrganizationCompanies(ListPaginatedOrganizationCompanies command);
+        Task<PaginatedResult<OrganizationCompanyResult>> ListPaginatedOrganizationCompanies(ListAuthorizedPaginatedCommand command);
         Task<OrganizationCompanyResult?> GetOrganizationCompany(GetOrganizationCompany command);
         Task<OrganizationCompanyResult> InsertOrganizationCompany(InsertOrganizationCompany command);
         Task<OrganizationCompanyResult?> UpdateOrganizationCompany(UpdateOrganizationCompany command);

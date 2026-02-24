@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-import { FilterOrganizationCompanyDto, InsertUpdateOrganizationCompanyDto } from '@meracq/common/dtos';
+import { FilterPaginatedDto, InsertUpdateOrganizationCompanyDto } from '@meracq/common/dtos';
 import { IApiResponse } from '@meracq/common/interfaces';
 import { HttpService } from '@meracq/services';
 
@@ -18,7 +18,7 @@ export class OrganizationCompanyApi {
 
    public listOrganizationCompanies(
       organizationId: number,
-      params: FilterOrganizationCompanyDto
+      params: FilterPaginatedDto
    ): Observable<IApiResponse> {
       return this.httpService.get(this._baseUrl(organizationId), { accessToken: true, params });
    }

@@ -49,6 +49,7 @@ builder.Services.AddScoped<IAppUserHandler, AppUserHandler>();
 builder.Services.AddScoped<IOrganizationCompanyHandler, OrganizationCompanyHandler>();
 builder.Services.AddScoped<IOrganizationCompanyMemberHandler, OrganizationCompanyMemberHandler>();
 builder.Services.AddScoped<IOrganizationCompanyTeamHandler, OrganizationCompanyTeamHandler>();
+builder.Services.AddScoped<IOrganizationTeamMemberHandler, OrganizationTeamMemberHandler>();
 builder.Services.AddScoped<IOrganizationHandler, OrganizationHandler>();
 builder.Services.AddScoped<IOrganizationMemberHandler, OrganizationMemberHandler>();
 builder.Services.AddScoped<IOrganizationTeamHandler, OrganizationTeamHandler>();

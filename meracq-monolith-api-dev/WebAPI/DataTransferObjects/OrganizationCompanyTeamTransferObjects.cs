@@ -4,7 +4,6 @@
     {
         public int Id { get; set; }
         public GetOrganizationTeamDto OrganizationTeam { get; set; } = null!;
-
     }
 
     public class InsertOrganizationCompanyTeamDto

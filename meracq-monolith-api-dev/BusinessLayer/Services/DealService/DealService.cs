@@ -29,19 +29,19 @@ namespace BusinessLayer.Services
                 .Include(d => d.DealIndustry)
                 .Include(d => d.DealProgress)
                 .Include(d => d.DealStatus)
-                .Where(d => d.OrganizationCompany.OrganizationId == command.OrganizationId
+                .Where(d => d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId
                     && !d.OrganizationCompany.IsDeleted
                     && (command.DealStatusId.Length == 0
                         || command.DealStatusId.Contains(d.DealStatusId))
                     &&
                     (
                         // User is organizaton owner
-                        d.OrganizationCompany.Organization.AppUserId == command.AppUserId
+                        d.OrganizationCompany.Organization.AppUserId == command.Claims.AppUserId
 
                         // User is organization member
                         || this._context.OrganizationMember.Query.Any(om =>
                             om.OrganizationId == d.OrganizationCompany.OrganizationId
-                            && om.AppUserId == command.AppUserId
+                            && om.AppUserId == command.Claims.AppUserId
                             && !om.IsSuspended
                             &&
                             (
@@ -66,7 +66,7 @@ namespace BusinessLayer.Services
 
                         // User is a deal user
                         || this._context.DealUser.Query.Any(du => du.DealId == d.Id
-                                && du.AppUserId == command.AppUserId)
+                                && du.AppUserId == command.Claims.AppUserId)
                     )
                 )
                 .ToListAsync();

@@ -8,8 +8,8 @@ namespace BusinessLayer.Services
     public interface IOrganizationCompanyTeamService
     {
         Task<bool> OrganizationCompanyTeamExists(Expression<Func<OrganizationCompanyTeam, bool>> query);
-        Task<List<OrganizationCompanyTeamResult>> ListOrganizationCompanyTeams(ListOrganizationCompanyTeams command);
-        Task<OrganizationCompanyTeamResult> InsertOrganizationCompanyTeam(InsertOrganizationCompanyTeam command);
+        Task<List<OrganizationCompanyTeamResult>> ListOrganizationCompanyTeams(AuthorizeCommand command);
+        Task<OrganizationCompanyTeamResult?> InsertOrganizationCompanyTeam(InsertOrganizationCompanyTeam command, Dictionary<string, List<string>> forbiddenOperationMessages);
         Task<OrganizationCompanyTeamResult?> DeleteOrganizationCompanyTeam(DeleteOrganizationCompanyTeam command);
     }
 }
