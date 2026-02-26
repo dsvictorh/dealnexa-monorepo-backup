@@ -25,4 +25,13 @@ export class FormControlComponent<T> {
 
       return label();
    });
+
+   public readonly configTopSpaceOnNoLabel = computed(() => {
+      const topSpaceOnNoLabel = (this.config() as IFormControl<T>).topSpaceOnNoLabel;
+      if (!topSpaceOnNoLabel) {
+         return null;
+      }
+
+      return topSpaceOnNoLabel();
+   });
 }

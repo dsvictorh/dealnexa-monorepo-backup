@@ -15,8 +15,8 @@
 
 .safewall {
    width: min(97%, 57rem);
-   padding-left: 7rem;
-   animation: slide-in 0.5s ease-out forwards;
+   padding-left: 10rem;
+   animation: slide-in 0.4s ease-out forwards;
    position: absolute;
    height: 100%;
 
@@ -25,24 +25,35 @@
    });
 
    .mobile({
+      width: 95%;
       padding-left: 0;
    });
 
    &.closing {
-      animation: slide-out 0.5s ease-in forwards;
+      animation: slide-out 0.4s ease-in forwards;
    }
 }
 
 meracq-panel {
    height: 100%;
    overflow-y: auto;
+   position: relative;
 }
 
 meracq-icon {
    position: absolute;
-   top: 4.5rem;
-   right: 4.5rem;
+   top: 4rem;
+   right: 4rem;
    font-size: 3rem;
    font-weight: 200;
    cursor: pointer;
+
+   .mobile({
+      top: 3rem;
+      right: 3rem;
+   });
+}
+
+section {
+   margin-top: 4rem;
 }

@@ -38,34 +38,30 @@
       "userId": "string",
       "password": "string"
    },
-   "paymentMethodCreate": {
-      "organizationId": "number",
+   "paymentMethodRegistration": {
       "email": "string",
-      "paymentMethodId": "string"
-   },
-   "paymentMethodList": {
-      "organizationId": "number"
-   },
-   "paymentMethodDelete": {
-      "organizationId": "number",
-      "paymentMethodId": "string"
-   },
-   "paymentMethodSetDefault": {
-      "organizationId": "number",
-      "paymentMethodId": "string"
-   },
-   "paymentMethodReplace": {
-      "organizationId": "number",
-      "oldPaymentMethodId": "string",
-      "newPaymentMethodId": "string"
-   },
-   "paymentMethodEdit": {
-      "organizationId": "number",
       "paymentMethodId": "string",
-      "expMonth": "number",
-      "expYear": "number"
+      "customerId": "number"
    },
-   "webhookReceive": {
+   "paymentMethodFilter": {
+      "customerId": "number"
+   },
+   "paymentMethodIdentifier": {
+      "paymentMethodId": "string",
+      "customerId": "number"
+   },
+   "paymentMethodReplacement": {
+      "newPaymentMethodId": "string",
+      "paymentMethodId": "string",
+      "customerId": "number"
+   },
+   "paymentMethodExpiration": {
+      "expMonth": "number",
+      "expYear": "number",
+      "paymentMethodId": "string",
+      "customerId": "number"
+   },
+   "webhookPaymentMethod": {
       "json": "string",
       "signature": "string"
    }

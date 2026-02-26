@@ -8,6 +8,7 @@ meracq-form-control {
       display: inline-block;
       margin-bottom: 0.7rem;
       cursor: pointer;
+      white-space: nowrap;
 
       &.required::after {
          content: '*';
@@ -15,6 +16,10 @@ meracq-form-control {
    }
 
    .meracq-form-control-field {
+      &.top-space {
+         margin-top: 2.19rem;
+      }
+
       &.read-only {
          .meracq-form-control-label {
             cursor: default;
@@ -71,6 +76,17 @@ meracq-form-control {
 
          &::placeholder {
             color: var(--color-gray-2);
+         }
+      }
+
+      input[type='number'] {
+         -moz-appearance: textfield;
+         appearance: textfield;
+
+         &::-webkit-outer-spin-button,
+         &::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
          }
       }
 

@@ -32,7 +32,6 @@ export class CompanyTeamsComponent {
    public readonly createTeamModalOpen = signal(false);
    public readonly deleteTeamModalOpen = signal(false);
    public readonly loading = signal(false);
-   public readonly searchingUsers = signal(false);
 
    public readonly organizationId: number;
    public readonly organizationCompanyRoleOptions = organizationCompanyRoleOptions;
@@ -55,20 +54,15 @@ export class CompanyTeamsComponent {
          return [];
       }
 
-      try {
-         this.searchingUsers.set(true);
-         const response = await firstValueFrom(
-            this.organizationTeamApi.listOrganizationTeams(this.organizationId, {
-               search,
-               excludedCompanyId: this.company().id
-            })
-         );
+      const response = await firstValueFrom(
+         this.organizationTeamApi.listOrganizationTeams(this.organizationId, {
+            search,
+            excludedCompanyId: this.company().id
+         })
+      );
 
-         const paginatedResult = response.data as GetPaginatedDto<GetOrganizationTeamDto>;
-         return paginatedResult.items.map((item) => new OrganizationTeam(item));
-      } finally {
-         this.searchingUsers.set(false);
-      }
+      const paginatedResult = response.data as GetPaginatedDto<GetOrganizationTeamDto>;
+      return paginatedResult.items.map((item) => new OrganizationTeam(item));
    }
 
    public async searchTeams(): Promise<void> {

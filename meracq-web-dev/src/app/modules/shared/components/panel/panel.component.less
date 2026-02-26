@@ -5,12 +5,6 @@
    background: var(--color-white);
    box-shadow: var(--shadow-2);
 
-   .mobile({
-      &:not(.spaceless) {
-         padding: 3rem;
-      }
-   });
-
    &.spaced {
       padding: 4.5rem;
    }
@@ -30,6 +24,12 @@
    &.semicurved {
       border-radius: 0.4rem;
    }
+
+   .mobile({
+      &:not(.spaceless) {
+         padding: 3rem;
+      }
+   });
 
    .scrollable-area {
       padding-bottom: 1rem;

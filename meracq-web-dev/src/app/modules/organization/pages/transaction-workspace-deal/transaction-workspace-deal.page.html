@@ -1,0 +1,78 @@
+@let workspaceDeal = deal();
+
+@if (workspaceDeal) {
+   <header>
+      <p>
+         <span>{{ workspaceDeal.dealIndustry.name }}</span>
+         @if (workspaceDeal.sellerName) {
+            <span>&bull;</span>
+            <span>{{ workspaceDeal.sellerName }}</span>
+         }
+      </p>
+      <div>
+         <meracq-icon
+            data-global-click="workspace-deal-menu"
+            [accessibleClick]="true"
+            [icon]="toggleMenu[dealMenuOpen().toString()]"
+            (accessibleClick)="dealMenuOpen.set(!dealMenuOpen())" />
+         <meracq-chip
+            [color]="workspaceDeal | progressColor"
+            [text]="workspaceDeal.dealProgress.name" />
+         <meracq-chip
+            [color]="workspaceDeal | priorityColor"
+            [text]="workspaceDeal.dealPriority.name" />
+         <meracq-floating-panel
+            globalClickId="workspace-deal-menu"
+            [(active)]="dealMenuOpen">
+            <ul>
+               <li>Edit Deal</li>
+               <li>Pause Deal</li>
+               <li>Mark Discontinued</li>
+            </ul>
+         </meracq-floating-panel>
+      </div>
+   </header>
+   <nav class="tabs">
+      <ul #tabsContainer role="listbox" (wheel)="handleWheelScroll($event)">
+         @for (tab of tabs; track tab.id) {
+            @let enabled =
+               tab.blockedUntil == null ||
+               tab.blockedUntil == workspaceDeal.dealProgress.id;
+
+            @let blockedMessage =
+               {
+                  text: `Not available until ${dealProgressLabels[tab.blockedUntil]}`,
+                  type: MessageTypes.Warning
+               };
+
+            <li
+               [accessibleClick]="enabled"
+               [class.active]="activeTab() == tab.id"
+               [tooltip]="blockedMessage"
+               [tooltipDisabled]="enabled"
+               (accessibleClick)="activeTab.set(tab.id)">
+               <span>{{ tab.title }}</span>
+               @if (!enabled) {
+                  <meracq-icon icon="lock" />
+               }
+            </li>
+         }
+      </ul>
+      <div>
+         <meracq-icon
+            icon="chevron_left"
+            [accessibleClick]="!tabsContainerIsLeft()"
+            (accessibleClick)="handleTabArrowsClick(-1)" />
+         <meracq-icon
+            icon="chevron_right"
+            [accessibleClick]="!tabsContainerIsRight()"
+            (accessibleClick)="handleTabArrowsClick(1)" />
+      </div>
+   </nav>
+
+   @switch (activeTab()) {
+      @case ('overview') {
+         <meracq-transaction-workspace-deal-overview [deal]="workspaceDeal" />
+      }
+   }
+}

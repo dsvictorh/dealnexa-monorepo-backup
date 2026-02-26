@@ -19,6 +19,12 @@ export class TextboxComponent extends FormControlBase<string | number> {
 
    public override getEventValue(e: Event): string | number {
       const value = (e.target as HTMLInputElement).value;
-      return this.type() == 'number' ? parseFloat(value) : value;
+
+      if (this.type() == 'number') {
+         const parsed = parseFloat(value);
+         return !isNaN(parsed) ? parsed : null;
+      }
+
+      return value;
    }
 }

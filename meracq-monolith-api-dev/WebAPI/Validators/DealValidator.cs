@@ -1,7 +1,7 @@
-﻿using WebApi.Utils;
+﻿using BusinessLayer.Enums;
 using WebApi.DataTransferObjects;
-
-using Validations = WebApi.Constants.OrganizationValidations;
+using WebApi.Utils;
+using Validations = WebApi.Constants.DealValidations;
 
 namespace WebApi.Validators
 {
@@ -11,16 +11,6 @@ namespace WebApi.Validators
         {
             return Validate(dto, errors, (dto, errors) =>
             {
-                //Deal
-                var (dealKey, dealLabel) = ValidationField.Set(nameof(dto.DealId), ["Id"]);
-                _ = Check(
-                        dealKey,
-                        dto,
-                        errors,
-                        $"{dealLabel} is required",
-                        (dto) => dto.DealId.HasValue
-                    );
-
                 //Name
                 var (nameKey, nameLabel) = ValidationField.Set(nameof(dto.Name));
                 _ = Check(
@@ -44,8 +34,8 @@ namespace WebApi.Validators
                         sellerNameKey,
                         dto,
                         errors,
-                         $"{sellerNameKey} cannot be longer than {Validations.NAME_MAX_LENGTH} characters",
-                        (dto) => (dto.SellerName?.Length ?? 0) <= Validations.NAME_MAX_LENGTH
+                         $"{sellerNameKey} cannot be longer than {Validations.SELLER_NAME_MAX_LENGTH} characters",
+                        (dto) => (dto.SellerName?.Length ?? 0) <= Validations.SELLER_NAME_MAX_LENGTH
                     );
 
                 //EV Range Low
@@ -54,14 +44,14 @@ namespace WebApi.Validators
                         evRangeLowKey,
                         dto,
                         errors,
-                        $"{evRangeLowLabel} is required",
+                        $"{evRangeLowLabel} value is required",
                         (dto) => dto.EvRangeLow.HasValue
                     ) &&
                     Check(
                         evRangeLowKey,
                         dto,
                         errors,
-                         $"{evRangeLowLabel} has to be greater than 0",
+                         $"{evRangeLowLabel} value must be greater than 0",
                         (dto) => dto.EvRangeLow > 0
                     );
 
@@ -71,22 +61,22 @@ namespace WebApi.Validators
                         evRangeHighKey,
                         dto,
                         errors,
-                        $"{evRangeHighLabel} is required",
+                        $"{evRangeHighLabel} value is required",
                         (dto) => dto.EvRangeHigh.HasValue
                     ) &&
                     Check(
                         evRangeHighKey,
                         dto,
                         errors,
-                         $"{evRangeHighLabel} has to be greater than 0",
+                         $"{evRangeHighLabel} value must be greater than 0",
                         (dto) => dto.EvRangeHigh > 0
                     ) &&
                     Check(
                         evRangeHighKey,
                         dto,
                         errors,
-                         $"{evRangeHighLabel} cannot be less than {evRangeLowLabel}",
-                        (dto) => dto.EvRangeHigh > dto.EvRangeLow
+                         $"{evRangeHighLabel} value must be greater than or equal to {evRangeLowLabel.ToLower()} value",
+                        (dto) => dto.EvRangeHigh >= dto.EvRangeLow
                     );
 
                 //Organization Member
@@ -117,16 +107,30 @@ namespace WebApi.Validators
                         errors,
                         $"{dealIndustryLabel} is required",
                         (dto) => dto.DealIndustryId.HasValue
+                    ) &&
+                    Check(
+                        dealIndustryKey,
+                        dto,
+                        errors,
+                        $"{dealIndustryLabel} is not a valid option",
+                        (dto) => Enum.IsDefined(typeof(DealIndustries), dto.DealIndustryId!)
                     );
 
-                //Deal Industry
-                var (dealPrioiryKey, dealPriorityLabel) = ValidationField.Set(nameof(dto.DealPriorityId), ["Deal", "Id"]);
+                //Deal Priority
+                var (dealPriorityKey, dealPriorityLabel) = ValidationField.Set(nameof(dto.DealPriorityId), ["Deal", "Id"]);
                 _ = Check(
-                        dealPrioiryKey,
+                        dealPriorityKey,
                         dto,
                         errors,
                         $"{dealPriorityLabel} is required",
                         (dto) => dto.DealPriorityId.HasValue
+                    ) &&
+                    Check(
+                        dealPriorityKey,
+                        dto,
+                        errors,
+                        $"{dealPriorityLabel} is not a valid option",
+                        (dto) => Enum.IsDefined(typeof(DealPriorities), dto.DealPriorityId!)
                     );
 
                 //Target Close Date
@@ -142,8 +146,8 @@ namespace WebApi.Validators
                         targetCloseDateKey,
                         dto,
                         errors,
-                         $"{targetCloseDateLabel} cannot be a previous date",
-                        (dto) => dto.TargetCloseDate > DateTime.UtcNow
+                         $"{targetCloseDateLabel} must be a later date",
+                        (dto) => dto.TargetCloseDate > DateOnly.FromDateTime(DateTime.UtcNow)
                     );
             });
         }

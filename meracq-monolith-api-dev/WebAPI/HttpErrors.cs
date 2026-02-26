@@ -11,11 +11,6 @@ namespace WebApi
             return new BadRequestObjectResult(GetErrorAPIResponse(HttpStatusCode.BadRequest, message, data));
         }
 
-        public static BadRequestObjectResult BadRequest(Dictionary<string, List<string>> messages, object? data = null)
-        {
-            return new BadRequestObjectResult(GetErrorAPIResponse(HttpStatusCode.BadRequest, messages, data));
-        }
-
         public static NotFoundObjectResult NotFound(string? message = null, object? data = null)
         {
             return new NotFoundObjectResult(GetErrorAPIResponse(HttpStatusCode.NotFound, message, data));

@@ -17,6 +17,7 @@
          accessibleRole="none"
          class="safewall"
          [accessibleClick]="true"
+         [accessibleTabIndex]="null"
          [ngClass]="{ safe: !transparent() }"
          (accessibleClick)="$event.stopPropagation()">
          <meracq-panel type="spaced">

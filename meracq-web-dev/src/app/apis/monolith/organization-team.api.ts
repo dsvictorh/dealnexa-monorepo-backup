@@ -20,6 +20,10 @@ export class OrganizationTeamApi {
       return this.httpService.get(this._baseUrl(organizationId), { accessToken: true, params });
    }
 
+   public getOrganizationTeam(organizationId: number, organizationTeamId: number): Observable<IApiResponse> {
+      return this.httpService.get(`${this._baseUrl(organizationId)}/${organizationTeamId}`, { accessToken: true });
+   }
+
    public insertOrganizationTeam(
       organizationId: number,
       data: InsertUpdateOrganizationTeamDto

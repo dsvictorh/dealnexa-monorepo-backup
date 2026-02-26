@@ -4,20 +4,24 @@
    position: relative;
 }
 
-::ng-deep meracq-form-control .meracq-form-control-field input.with-icon {
+::ng-deep meracq-form-control .meracq-form-control-field input.date-icon {
    padding-right: 4rem;
 }
 
 .toggle {
-   font-size: 2.2rem;
-   font-weight: 200;
+   font-size: 2rem;
+   font-weight: 300;
    position: absolute;
-   top: calc(50% - 1.1rem);
-   right: 1rem;
+   top: calc(50% - 1rem);
+   right: 1.5rem;
    cursor: pointer;
 
    &.with-label {
       top: 50%;
+
+      .laptop-height({
+         top: calc(50% + 0.1rem);
+      });
    }
 }
 
@@ -28,6 +32,7 @@
    padding-bottom: 1rem;
    width: 100%;
    max-width: 35rem;
+   z-index: 10;
 
    ul:focus {
       animation: invisible-focus 0.4s 0.1s linear forwards;

@@ -4,5 +4,7 @@ export * from './cell-context.interface';
 export * from './form-control.interface';
 export * from './http.interface';
 export * from './id-token.interface';
+export * from './level-color.interface';
 export * from './message.interface';
+export * from './option.interface';
 export * from './tooltip-position.interface';

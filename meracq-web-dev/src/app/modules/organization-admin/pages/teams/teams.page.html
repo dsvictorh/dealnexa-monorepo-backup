@@ -27,7 +27,7 @@
       <meracq-table-column header="Team Name" key="name" mobileHeader="Name" />
       <meracq-table-column>
          <meracq-button-line *cellTemplate="let team = row" position="end">
-            <meracq-button [link]="'/members'"> Members </meracq-button>
+            <meracq-button [link]="team.id"> Members </meracq-button>
             <meracq-button (clicked)="openCreateUpdateTeamModal(team)">
                Edit
             </meracq-button>

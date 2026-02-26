@@ -1,0 +1,49 @@
+@let workspaceDeal = deal();
+
+<meracq-panel-grid [columns]="2">
+   <meracq-panel class="summary">
+      <h2>Summary</h2>
+      <ul>
+         <li>
+            <h5>Owner</h5>
+            <figure>
+               <meracq-icon icon="group" />
+               <span>{{ workspaceDeal.organizationMember.appUser.authName }}</span>
+            </figure>
+         </li>
+         <li>
+            <h5>Target Close Date</h5>
+            <figure>
+               <meracq-icon icon="calendar_month" />
+               <span>{{ workspaceDeal.targetCloseDate | toDisplayDate }}</span>
+            </figure>
+         </li>
+         <li>
+            <h5>Company</h5>
+            <figure>
+               <meracq-icon icon="card_travel" />
+               <span>{{ workspaceDeal.organizationCompany.name }}</span>
+            </figure>
+         </li>
+         <li>
+            <h5>EV Range</h5>
+            <figure>
+               <meracq-icon icon="local_atm" />
+               <span
+                  >{{ workspaceDeal.evRangeLow | toMoney }} -
+                  {{ workspaceDeal.evRangeHigh | toMoney }}</span
+               >
+            </figure>
+         </li>
+      </ul>
+   </meracq-panel>
+   <meracq-panel>
+      <h2>Health Indicators</h2>
+   </meracq-panel>
+   <meracq-panel [colFrom]="1" [colTo]="2">
+      <h2>Progress</h2>
+   </meracq-panel>
+   <meracq-panel [colFrom]="1" [colTo]="2">
+      <h2>Milestone Completion</h2>
+   </meracq-panel>
+</meracq-panel-grid>

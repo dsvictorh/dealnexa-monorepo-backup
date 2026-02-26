@@ -121,6 +121,12 @@ namespace Auth.Constants
                     [
                         "Wrong or expired verification code"
                     ]
+                ),
+                ["expired_token"] = (
+                    nameof(MfaInfo.Code).ToCamelCase(),
+                    [
+                        "Wrong or expired verification code"
+                    ]
                 )
             },
             [HttpStatusCode.Unauthorized] = new()

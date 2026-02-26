@@ -3,19 +3,31 @@
 This repository stores the migration utilities and migrations registry for the Merge & Acquisitions platform monolith database.
 
 ## Development Prerequisites
+
 - Node.js (v14+)
 - Docker Desktop
 
 ## Development Setup
-1. Run ```npm install``` to restore project packages.
-2. Run ```docker compose -f docker-compose.utility.yml up -d``` to set up local postgres.
-3. Connect to postgres with your client of choice and create the 'meracq_monolith' database.
+
+All commands below should be run from the root base directory of this project.
+
+1. Copy `.env.example` to `.env` and set the variable values appropriately for your local environment.
+2. Run `npm install` to restore project packages.
+3. Run `docker compose -f docker-compose.utility.yml up -d` to set up local postgres.
+4. Connect to the postgres instance with your client of choice. Get the user and password values from the `docker-compose.utility.yml` file.
+5. Create the `meracq` database in your local Postgres instance if it does not exist.
+6. Run `npm run migrate:up` to apply all migrations and bring the database schema up to date.
+
+> If you encounter errors, ensure your Postgres container is running and accessible, and that your environment variables (such as DB connection strings) are set correctly.
 
 ### Utility DB Scripts
+
 This folder is used for scripts to execute in the local utility database for development. Add any that are required.
 
 ## Usage
+
 ### Basic commands
+
 ```sh
 # Use flag -h or --help for details
 npm run migrate:create -- -h
@@ -24,6 +36,7 @@ npm run migrate:down -- -h
 ```
 
 ### Create a New Migration
+
 ```sh
 npm run migrate:create <name> <tag>
 
@@ -37,6 +50,7 @@ npm run migrate:create add-seed-data 1.0 -- --js
 ```
 
 ### Run Migrations Up
+
 ```sh
 # Run all pending migrations
 npm run migrate:up
@@ -49,6 +63,7 @@ npm run migrate:up -- --env production
 ```
 
 ### Rollback Migrations Down
+
 ```bash
 # Rollback the last migration
 npm run migrate:down

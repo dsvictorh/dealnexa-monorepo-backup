@@ -1,12 +1,13 @@
 import { OrganizationRoles } from '@meracq/common/enums';
 
+import { AppUser } from './app-user.model';
 import { BaseModel, PropObject } from './base.model';
 
 export class UserOrganization extends BaseModel {
    public readonly id: number;
    public readonly name: string;
    public readonly url: string;
-   public readonly appUserId: number;
+   public readonly appUser: AppUser;
    public readonly organizationRole: OrganizationRoles;
 
    public constructor(data?: PropObject) {
@@ -15,7 +16,7 @@ export class UserOrganization extends BaseModel {
          id: [Number],
          name: [String],
          url: [String],
-         appUserId: [Number],
+         appUser: [AppUser],
          organizationRole: [Number]
       });
    }

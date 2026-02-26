@@ -5,7 +5,7 @@ namespace ApiGateway.Validators
 {
     public class UserCredentialsValidator : Validator
     {
-        public static bool ValidateUserCredentials(UserCredentialsDto dto, Dictionary<string, List<string>> errors)
+        public static bool Validate(UserCredentialsDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {

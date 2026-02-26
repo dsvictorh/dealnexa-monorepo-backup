@@ -37,7 +37,6 @@ export class CompanyMembersComponent {
    public readonly createUpdateMemberModalOpen = signal(false);
    public readonly deleteMemberModalOpen = signal(false);
    public readonly loading = signal(false);
-   public readonly searchingUsers = signal(false);
 
    public readonly organizationId: number;
    public readonly organizationCompanyRoleOptions = organizationCompanyRoleOptions;
@@ -60,21 +59,16 @@ export class CompanyMembersComponent {
          return [];
       }
 
-      try {
-         this.searchingUsers.set(true);
-         const response = await firstValueFrom(
-            this.organizationMemberApi.listOrganizationMembers(this.organizationId, {
-               search,
-               isSuspended: false,
-               excludedCompanyId: this.company().id
-            })
-         );
+      const response = await firstValueFrom(
+         this.organizationMemberApi.listOrganizationMembers(this.organizationId, {
+            search,
+            isSuspended: false,
+            excludedCompanyId: this.company().id
+         })
+      );
 
-         const paginatedResult = response.data as GetPaginatedDto<GetOrganizationMemberDto>;
-         return paginatedResult.items.map((item) => new OrganizationMember(item));
-      } finally {
-         this.searchingUsers.set(false);
-      }
+      const paginatedResult = response.data as GetPaginatedDto<GetOrganizationMemberDto>;
+      return paginatedResult.items.map((item) => new OrganizationMember(item));
    }
 
    public async searchMembers(): Promise<void> {

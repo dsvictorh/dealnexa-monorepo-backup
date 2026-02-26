@@ -1,0 +1,36 @@
+@import '@meracq/functions';
+
+.summary ul {
+   display: flex;
+   gap: 4rem;
+   flex-wrap: wrap;
+   max-width: 95rem;
+
+   .mobile-mini({
+      flex-direction: column;
+   });
+
+   li {
+      max-width: 100%;
+      width: 20rem;
+   }
+
+   figure {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+
+      meracq-icon {
+         font-size: 2rem;
+         font-weight: 200;
+      }
+   }
+
+   h5,
+   span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.3rem;
+   }
+}

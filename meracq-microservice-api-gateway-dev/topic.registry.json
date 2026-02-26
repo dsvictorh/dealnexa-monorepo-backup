@@ -29,25 +29,25 @@
    "user.reset-password": {
       "schema": "userIdentifier"
    },
-   "payment.method.create": {
-      "schema": "paymentMethodCreate"
+   "payment-method.create": {
+      "schema": "paymentMethodRegistration"
    },
-   "payment.method.list": {
-      "schema": "paymentMethodList"
+   "payment-method.list": {
+      "schema": "paymentMethodFilter"
    },
-   "payment.method.delete": {
-      "schema": "paymentMethodDelete"
+   "payment-method.delete": {
+      "schema": "paymentMethodIndentifier"
    },
-   "payment.method.set-default": {
-      "schema": "paymentMethodSetDefault"
+   "payment-method.default": {
+      "schema": "paymentMethodIndentifier"
    },
-   "payment.method.replace": {
-      "schema": "paymentMethodReplace"
+   "payment-method.replace": {
+      "schema": "paymentMethodReplacement"
    },
-   "payment.method.edit": {
-      "schema": "paymentMethodEdit"
+   "payment-method.edit": {
+      "schema": "paymentMethodExpiration"
    },
-   "payment.webhook.receive": {
-      "schema": "webhookReceive"
+   "webhook.payment-method": {
+      "schema": "webhookPaymentMethod"
    }
 }

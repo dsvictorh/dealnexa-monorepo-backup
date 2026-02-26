@@ -13,33 +13,23 @@ import { HttpService } from '@meracq/services';
 export class DealApi {
    private readonly httpService = inject(HttpService);
 
-   private readonly _baseOrgUrl = (organizationId: number): string =>
-      `${environment.api}/organizations/${organizationId}`;
-
-   private readonly _baseUrl = (dealId: number): string => `${environment.api}/deals/${dealId}`;
+   private readonly _baseUrl = (organizationId: number): string =>
+      `${environment.api}/organizations/${organizationId}/deals`;
 
    public listUserDeals(organizationId: number, params: FilterUserDealsDto): Observable<IApiResponse> {
-      return this.httpService.get(`${this._baseOrgUrl(organizationId)}/deals`, { accessToken: true, params });
+      return this.httpService.get(`${this._baseUrl(organizationId)}`, { accessToken: true, params });
    }
 
-   public getWorkspaceSpace(dealId: number): Observable<IApiResponse> {
-      return this.httpService.get(`${this._baseUrl(dealId)}/workspace`, { accessToken: true });
+   public getWorkspaceSpace(organizationId: number, dealId: number): Observable<IApiResponse> {
+      return this.httpService.get(`${this._baseUrl(organizationId)}/${dealId}/workspace`, { accessToken: true });
    }
 
-   public insertDeal(
-      organizationId: number,
-      organizationCompanyId: number,
-      data: InsertUpdateDealDto
-   ): Observable<IApiResponse> {
-      return this.httpService.post(
-         `${this._baseOrgUrl(organizationId)}/companies/${organizationCompanyId}/deals`,
-         data,
-         { accessToken: true }
-      );
+   public insertDeal(organizationId: number, data: InsertUpdateDealDto): Observable<IApiResponse> {
+      return this.httpService.post(this._baseUrl(organizationId), data, { accessToken: true });
    }
 
-   public updateDeal(dealId: number, data: InsertUpdateDealDto): Observable<IApiResponse> {
-      return this.httpService.patch(`${this._baseUrl(dealId)}/info`, data, {
+   public updateDeal(organizationId: number, dealId: number, data: InsertUpdateDealDto): Observable<IApiResponse> {
+      return this.httpService.patch(`${this._baseUrl(organizationId)}/${dealId}/info`, data, {
          accessToken: true
       });
    }

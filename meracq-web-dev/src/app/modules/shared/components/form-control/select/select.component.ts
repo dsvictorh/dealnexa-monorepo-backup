@@ -1,15 +1,4 @@
-import {
-   ChangeDetectionStrategy,
-   Component,
-   computed,
-   effect,
-   ElementRef,
-   inject,
-   input,
-   OnDestroy,
-   signal,
-   viewChild
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, signal } from '@angular/core';
 
 import { Subject, takeUntil } from 'rxjs';
 import { v4 as uuid } from 'uuid';
@@ -41,8 +30,6 @@ export class SelectComponent extends FormControlBase<any> implements OnDestroy {
    public readonly caret = computed(() => (this.open() ? 'keyboard_arrow_up' : 'keyboard_arrow_down'));
    public readonly labels = computed(() => this.options().map((item) => getProperty(item, this.labelKey())));
 
-   public readonly itemsRef = viewChild<ElementRef>('items');
-
    public readonly globalClickId: string;
 
    private readonly unsubscribe: Subject<void>;
@@ -63,8 +50,6 @@ export class SelectComponent extends FormControlBase<any> implements OnDestroy {
          const index = this.options().findIndex((option) => this.value() == getProperty(option, this.inputKey()));
          this.selectedIndex.set(index >= 0 ? index : null);
       });
-
-      effect(() => this.scrollToSelectedOption());
    }
 
    public ngOnDestroy(): void {
@@ -114,16 +99,5 @@ export class SelectComponent extends FormControlBase<any> implements OnDestroy {
    public selectOption(index?: number): void {
       this.selectedIndex.set(index);
       this.valueChange.emit(getProperty(this.options()[index], this.outputKey()));
-   }
-
-   private scrollToSelectedOption(): void {
-      if (!this.open() || this.itemsRef() == null) {
-         return;
-      }
-
-      const selectedIndex = this.selectedIndex() + (this.nullOption() && this.selectedIndex() != null ? 1 : 0);
-      const element = this.itemsRef().nativeElement;
-      const selectedOption = element.children[selectedIndex];
-      element.scrollTop = selectedOption?.offsetTop ?? 0;
    }
 }

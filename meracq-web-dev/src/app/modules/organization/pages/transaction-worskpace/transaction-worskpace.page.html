@@ -1,13 +1,16 @@
+@let messages = dealValidations();
+
 <meracq-button
    iconLeft="add"
    size="large"
    variation="primary"
-   (clicked)="openCreateDealModal()">
+   (clicked)="createDealModalOpen.set(true)">
    New Deal
 </meracq-button>
 
 @for (deal of deals(); track deal.id) {
    <meracq-panel
+      accessibleRole="link"
       class="deal"
       type="slim"
       [accessibleClick]="true"
@@ -16,7 +19,7 @@
       <ul>
          <li>
             <meracq-icon icon="local_atm" />
-            <span>{{ deal.evRangeLow }}</span>
+            <span>{{ deal.evRangeLow | toMoney }}</span>
          </li>
          <li class="long">
             <meracq-icon icon="group" />
@@ -28,14 +31,131 @@
          </li>
          <li>
             <meracq-icon icon="schedule" />
-            <span>{{ deal.createdOn }}</span>
+            <span>{{ deal.createdOn | toAgo }}</span>
          </li>
          <li>
-            <meracq-chip [text]="deal.dealStatus.name" />
+            <meracq-chip [color]="deal | progressColor" [text]="deal.dealProgress.name" />
          </li>
          <li>
-            <meracq-chip [text]="deal.dealPriority.name" />
+            <meracq-chip [color]="deal | priorityColor" [text]="deal.dealPriority.name" />
          </li>
       </ul>
    </meracq-panel>
 }
+
+<meracq-side-panel panelTitle="Add New Deal" [(open)]="createDealModalOpen">
+   <meracq-form (formSubmit)="handleCreateDealModalSubmit()">
+      <meracq-textbox
+         id="created-deal-name"
+         label="Name"
+         name="name"
+         type="text"
+         [messages]="messages['name']"
+         [required]="true"
+         [(value)]="dealName"
+         (input)="cleanValidation('name')" />
+      <meracq-textbox
+         id="created-deal-seller-name"
+         label="Seller Name"
+         name="sellerName"
+         type="text"
+         [messages]="messages['sellerName']"
+         [(value)]="dealSellerName"
+         (input)="cleanValidation('sellerName')" />
+      <div class="ev-range">
+         <meracq-textbox
+            icon="attach_money"
+            id="created-deal-ev-range-low"
+            label="Estimated Value"
+            name="evRangeLow"
+            type="number"
+            [messages]="messages['evRangeLow']"
+            [required]="true"
+            [(value)]="dealEvRangeLow"
+            (input)="cleanValidation('evRangeLow')" />
+         <i>-</i>
+         <meracq-textbox
+            icon="attach_money"
+            id="created-deal-ev-range-high"
+            name="evRangeHigh"
+            type="number"
+            [messages]="messages['evRangeHigh']"
+            [required]="true"
+            [topSpaceOnNoLabel]="true"
+            [(value)]="dealEvRangeHigh"
+            (input)="cleanValidation('evRangeHigh')" />
+      </div>
+      <meracq-datepicker
+         id="create-deal-target-close-date"
+         label="Target Close Date"
+         name="targetCloseDate"
+         [messages]="messages['targetCloseDate']"
+         [required]="true"
+         [(value)]="dealTargetCloseDate"
+         (valueChange)="cleanValidation('targetCloseDate')" />
+      <meracq-typeahead
+         descriptionKey="appUser.username"
+         id="create-deal-owner"
+         label="Owner"
+         labelKey="appUser.authName"
+         name="owner"
+         postLabelKey="organizationRole.name"
+         [messages]="messages['organizationMemberId']"
+         [required]="true"
+         [searchFunction]="searchOrganizationMembers.bind(this)"
+         [(value)]="dealOrganizationMember"
+         (input)="cleanValidation('organizationMemberId')" />
+      <meracq-typeahead
+         id="create-deal-company"
+         label="Porfolio Company"
+         labelKey="name"
+         name="portfolioCompany"
+         [messages]="messages['organizationCompanyId']"
+         [required]="true"
+         [searchFunction]="searchOrganizationCompanies.bind(this)"
+         [(value)]="dealOrganizationCompany"
+         (input)="cleanValidation('organizationCompanyId')" />
+      <meracq-typeahead
+         id="create-deal-industry"
+         label="Industry"
+         labelKey="label"
+         name="industry"
+         [deference]="null"
+         [messages]="messages['dealIndustryId']"
+         [required]="true"
+         [searchFunction]="searchDealIndustries.bind(this)"
+         [searchOnEmpty]="true"
+         [(value)]="dealIndustry"
+         (valueChange)="cleanValidation('dealIndustryId')" />
+      <meracq-select
+         id="create-update-member-role"
+         inputKey="value"
+         label="Role"
+         labelKey="label"
+         name="role"
+         outputKey="value"
+         [messages]="messages['dealPriorityId']"
+         [options]="dealPriorityOptions"
+         [required]="true"
+         [(value)]="dealPriorityId"
+         (change)="cleanValidation('dealPriorityId')" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="createDealModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            Save Deal
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-side-panel>

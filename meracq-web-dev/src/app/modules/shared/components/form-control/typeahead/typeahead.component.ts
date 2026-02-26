@@ -1,14 +1,4 @@
-import {
-   ChangeDetectionStrategy,
-   Component,
-   computed,
-   ElementRef,
-   inject,
-   input,
-   OnDestroy,
-   signal,
-   viewChild
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, signal } from '@angular/core';
 
 import { Subject, takeUntil } from 'rxjs';
 import { v4 as uuid } from 'uuid';
@@ -28,6 +18,7 @@ import { FormControlBase } from '../form-control.base';
 //eslint-disable-next-line @typescript-eslint/no-explicit-any -- Using any for freeform typeahead control
 export class TypeaheadComponent extends FormControlBase<any> implements OnDestroy {
    public readonly searchFunction = input.required<(search: string) => Promise<unknown[]>>();
+   public readonly searchOnEmpty = input<boolean>(false);
    public readonly placeholder = input<string>();
    public readonly labelKey = input<string>();
    public readonly postLabelKey = input<string>();
@@ -38,10 +29,8 @@ export class TypeaheadComponent extends FormControlBase<any> implements OnDestro
    public readonly search = signal('');
    public readonly searching = signal(false);
    public readonly options = signal<unknown[]>([]);
-   public readonly selectedIndex = signal<number>(-1);
+   public readonly selectedIndex = signal(-1);
    public readonly labelValue = computed(() => getProperty(this.value(), this.labelKey()) ?? '');
-
-   public readonly itemsRef = viewChild<ElementRef>('items');
 
    public readonly globalClickId: string;
 
@@ -78,13 +67,20 @@ export class TypeaheadComponent extends FormControlBase<any> implements OnDestro
    }
 
    public override handleFocus(e: FocusEvent): void {
-      this.valueChange.emit(null);
+      if (this.searchOnEmpty() && this.value() == null) {
+         this.handleSearch();
+      }
+
       super.handleFocus(e);
    }
 
    public override handleInput(e: Event): void {
       this.search.set(this.getEventValue(e));
       this.input.emit(e as InputEvent);
+
+      if (this.value()) {
+         this.valueChange.emit(null);
+      }
 
       if (!this.deference()) {
          this.handleSearch();
@@ -108,7 +104,7 @@ export class TypeaheadComponent extends FormControlBase<any> implements OnDestro
    }
 
    public async handleSearch(): Promise<void> {
-      if (this.search() == '' || this.disabled() || this.readOnly()) {
+      if ((!this.searchOnEmpty() && this.search() == '') || this.disabled() || this.readOnly()) {
          this.setOptions();
          return;
       }
@@ -137,7 +133,6 @@ export class TypeaheadComponent extends FormControlBase<any> implements OnDestro
 
       if (this.selectedIndex() < this.options().length - 1) {
          this.selectedIndex.update((prev) => prev + 1);
-         this.scrollToSelectedOption();
       }
    }
 
@@ -146,23 +141,11 @@ export class TypeaheadComponent extends FormControlBase<any> implements OnDestro
 
       if (this.selectedIndex() > 0) {
          this.selectedIndex.update((prev) => prev - 1);
-         this.scrollToSelectedOption();
       }
    }
 
    public setOptions(options: unknown[] = []): void {
       this.options.set(options);
       this.selectedIndex.set(-1);
-   }
-
-   private scrollToSelectedOption(): void {
-      if (this.itemsRef() == null) {
-         return;
-      }
-
-      const selectedIndex = this.selectedIndex();
-      const element = this.itemsRef().nativeElement;
-      const selectedOption = element.children[selectedIndex];
-      element.scrollTop = selectedOption?.offsetTop ?? 0;
    }
 }

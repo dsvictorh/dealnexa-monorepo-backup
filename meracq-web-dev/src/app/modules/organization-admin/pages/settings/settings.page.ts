@@ -39,7 +39,7 @@ export class SettingsPage {
    private async reloadOrganizations(): Promise<void> {
       const response = await firstValueFrom(this.organizationApi.listUserOrganizations());
       if (response.success) {
-         const organizations = (response.data as GetUserOrganizationDto[]).map((o) => new UserOrganization(o));
+         const organizations = (response.data as GetUserOrganizationDto[]).map((item) => new UserOrganization(item));
          this.state.userOrganizations.value = organizations;
       }
    }

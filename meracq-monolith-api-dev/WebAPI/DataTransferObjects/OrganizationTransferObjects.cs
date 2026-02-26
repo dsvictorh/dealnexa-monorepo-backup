@@ -12,7 +12,8 @@ namespace WebApi.DataTransferObjects
         public int Id { get; set; }
         public string Name { get; set; } = null!;
         public string Url { get; set; } = null!;
-        public int AppUserId { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public GetAppUserDto AppUser { get; set; } = null!;
     }
 
     public class InsertUpdateOrganizationDto

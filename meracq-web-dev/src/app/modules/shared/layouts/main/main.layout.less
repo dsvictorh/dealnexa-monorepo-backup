@@ -6,17 +6,19 @@
    height: 100%;
 }
 
+/* Organization Side Nav*/
 nav.main {
    position: relative;
-   padding: 6rem 4rem 6rem 5rem;
+   padding: 6rem 0;
    background: var(--color-white);
    width: min(41.5rem, 95%);
    flex-shrink: 0;
-   overflow-y: auto;
-   overflow-x: hidden;
-   scrollbar-gutter: stable;
+   display: flex;
+   flex-direction: column;
+
    .transition(~'padding 0.3s ease-out, width 0.3s ease-out');
 
+   // #region Menu Collapsing Styles
    .tablet({
       position: absolute;
       height: 100%;
@@ -28,11 +30,11 @@ nav.main {
    });
 
    .mobile({
-      padding: 2rem 3.5rem 2rem 4.5rem;
+      padding: 2rem 0;
    });
 
    &.collapse {
-      padding: 4.8rem 0.2rem 4.8rem 1rem;
+      padding: 4.8rem 0;
       width: 6.4rem;
       .transition(~'padding 0s, width 0s');
 
@@ -40,13 +42,18 @@ nav.main {
          overflow-y: auto;
       }
 
+      .scrollable {
+         padding: 0 0.2rem 0 1rem;
+      }
+
       .logo {
-         .svg('dealnexa-logo-icon', 2.5rem, @color: var(--color-primary));
+         padding: 0;
          margin-bottom: 2rem;
+         .svg('dealnexa-logo-icon', 2.5rem, @color: var(--color-primary));
       }
 
       .toggle {
-         right: auto;
+         right: calc(50% - 1.85rem);
       }
 
       .no-organization {
@@ -65,6 +72,9 @@ nav.main {
       });
    }
 
+   // #endregion
+
+   // #region Toggle Elements
    .toggle,
    .close {
       right: 0;
@@ -72,9 +82,11 @@ nav.main {
       cursor: pointer;
       user-select: none;
       font-weight: 100;
+      background-color: inherit;
    }
 
    .toggle {
+      right: 0.5rem;
       bottom: 0.5rem;
       color: var(--color-gray-4);
       font-size: 4rem;
@@ -91,6 +103,7 @@ nav.main {
 
    .close {
       top: 1rem;
+      right: 1rem;
       display: none;
       font-size: 3.5rem;
 
@@ -103,14 +116,32 @@ nav.main {
       }
    }
 
+   // #endregion
+
+   .scrollable {
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-gutter: stable;
+      height: 100%;
+      padding: 0 5rem;
+      .transition(~'padding 0.3s ease-out');
+
+      .mobile({
+         padding: 0 4.5rem;
+      });
+   }
+
    .logo {
-      .svg('dealnexa-logo-full', 25rem, @ratio: 0.3333, @color: var(--color-primary));
+      padding: 0 4rem 0 5rem;
       margin-bottom: 3.5rem;
+      .svg('dealnexa-logo-full', 25rem, @ratio: 0.3333, @color: var(--color-primary));
+      .transition(~'padding 0.3s ease-out');
 
       .mobile({
          .svg('dealnexa-logo-full', 14rem, @ratio: 0.3333, @color: var(--color-primary));
          text-align: left;
          margin-bottom: 1rem;
+         padding: 0 4.5rem;
       });
    }
 
@@ -121,19 +152,24 @@ nav.main {
    }
 
    h3 {
+      padding: 0 5rem;
       margin-bottom: 5rem;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      flex-shrink: 0;
+      .transition(~'padding 0.3s ease-out');
 
       .mobile({
          text-align: left;
          font-size: 1.7rem;
          margin-bottom: 3rem;
+         padding: 0 4.5rem;
       });
    }
 
+   /* Organization Menu List Item */
    li {
       font-size: 2rem;
       white-space: nowrap;
@@ -179,6 +215,7 @@ nav.main {
    }
 }
 
+/* Main Content */
 main {
    flex-grow: 1;
    padding: 0 4rem 4rem 5rem;
@@ -230,6 +267,7 @@ main {
    }
 }
 
+/* Header Top Nav */
 nav.header {
    display: flex;
    align-items: center;
@@ -269,9 +307,11 @@ nav.header {
       });
    }
 
+   /* Organization Menu */
    .organization {
       position: relative;
 
+      /* Organization Toggle Element */
       figure {
          font-size: 1.4rem;
          display: flex;
@@ -349,7 +389,7 @@ nav.header {
          }
       }
 
-      .floating-menu {
+      meracq-floating-panel {
          padding-bottom: 1rem;
 
          .mobile({
@@ -359,17 +399,14 @@ nav.header {
          });
 
          .no-circle {
-            padding: 0.3rem 0;
-
             meracq-icon {
                padding: 0;
-               font-size: 3rem;
-               margin-right: -0.3rem;
-               font-weight: 200;
+               font-size: 2.5rem;
+               font-weight: 300;
             }
 
             span {
-               margin-top: 0.2rem;
+               margin-top: 0.3rem;
             }
          }
 
@@ -383,6 +420,7 @@ nav.header {
       }
    }
 
+   /* User Menu */
    .user {
       position: relative;
 
@@ -413,7 +451,7 @@ nav.header {
          }
       }
 
-      .floating-menu {
+      meracq-floating-panel {
          max-width: none;
          min-width: 0;
          width: 22rem;
@@ -421,68 +459,47 @@ nav.header {
    }
 }
 
-.floating-menu {
-   position: absolute;
-   top: 110%;
-   right: 0.1rem;
-   max-width: 130%;
-   min-width: 25rem;
-   box-shadow: var(--shadow-2);
-   padding: 0 2.5rem;
-   overflow: hidden;
-   max-height: 0;
-   visibility: hidden;
-   background: var(--color-white);
-   z-index: 10;
+/* Floating Panel Styles */
+meracq-floating-panel li {
+   font-size: 1.5rem;
+   display: flex;
+   align-items: center;
+   gap: 1rem;
+   border-radius: 0.5rem;
+   cursor: pointer;
+   padding: 0.3rem;
+   .transition(background-color 0.1s linear);
 
-   &.active {
-      visibility: visible;
-      padding: 2.5rem;
-      border-top: 0.2rem solid var(--color-black);
-      .transition(~'max-height 0.5s ease-in, padding 0.3s linear');
-      max-height: 80vh;
-   }
-
-   li {
-      font-size: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      padding: 0.3rem 0;
-      .transition(background-color 0.1s linear);
-
-      .mobile({
+   .mobile({
             font-size: 1.3rem;
          });
 
-      &:hover,
-      &.active {
-         background: var(--color-gray-5);
-      }
+   &:hover,
+   &.active {
+      background: var(--color-gray-5);
+   }
 
-      &.no-circle {
-         meracq-icon {
-            background: none;
-         }
-      }
-
-      &:not(:last-child) {
-         margin-bottom: 1rem;
-      }
-
+   &.no-circle {
       meracq-icon {
-         padding: 0.5rem;
-         background: var(--color-gray-5);
-         border-radius: 5rem;
+         background: none;
       }
+   }
 
-      span {
-         white-space: nowrap;
-         overflow: hidden;
-         text-overflow: ellipsis;
-         padding: 0.1rem 0;
-      }
+   &:not(:last-child) {
+      margin-bottom: 1rem;
+   }
+
+   meracq-icon {
+      padding: 0.5rem;
+      background: var(--color-gray-5);
+      border-radius: 5rem;
+   }
+
+   span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0.1rem 0;
+      margin-top: 0.1rem;
    }
 }

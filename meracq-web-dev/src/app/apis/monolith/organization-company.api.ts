@@ -16,10 +16,7 @@ export class OrganizationCompanyApi {
    private readonly _baseUrl = (organizationId: number): string =>
       `${environment.api}/organizations/${organizationId}/companies`;
 
-   public listOrganizationCompanies(
-      organizationId: number,
-      params: FilterPaginatedDto
-   ): Observable<IApiResponse> {
+   public listOrganizationCompanies(organizationId: number, params: FilterPaginatedDto): Observable<IApiResponse> {
       return this.httpService.get(this._baseUrl(organizationId), { accessToken: true, params });
    }
 

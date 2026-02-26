@@ -59,6 +59,7 @@ namespace Auth
                 throw new Exception($"Auth0 error ({code ?? "unknown_code"}): {message ?? exception.Message}");
             }
 
+            Console.WriteLine($"Auth0 error ({code ?? "unknown_code"}): {message ?? exception.Message}");
             var errorResponse = new GatewayResponse
             {
                 StatusCode = defaultErrorStatus,

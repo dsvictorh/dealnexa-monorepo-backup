@@ -24,7 +24,7 @@
         public string? SellerName { get; set; }
         public long EvRangeLow { get; set; }
         public long EvRangeHigh { get; set; }
-        public DateTime TargetCloseDate { get; set; }
+        public DateOnly TargetCloseDate { get; set; }
         public DateTime CreatedOn { get; set; }
         public GetOrganizationMemberDto OrganizationMember { get; set; } = null!;
         public GetOrganizationCompanyDto OrganizationCompany { get; set; } = null!;
@@ -38,7 +38,6 @@
 
     public class InsertUpdateDealInfoDto
     {
-        public long? DealId { get; set; }
         public string? Name { get; set; }
         public string? SellerName { get; set; }
         public long? EvRangeLow { get; set; }
@@ -47,6 +46,6 @@
         public int? OrganizationCompanyId { get; set; }
         public int? DealIndustryId { get; set; }
         public int? DealPriorityId { get; set; }
-        public DateTime? TargetCloseDate { get; set; }
+        public DateOnly? TargetCloseDate { get; set; }
     }
 }

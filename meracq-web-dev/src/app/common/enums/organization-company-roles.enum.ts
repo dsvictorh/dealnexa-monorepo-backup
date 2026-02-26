@@ -1,10 +1,12 @@
+import { Option } from '../interfaces';
+
 export enum OrganizationCompanyRoles {
    None,
    Write,
    Read
 }
 
-export const organizationCompanyRoleOptions: { label: string; value: OrganizationCompanyRoles }[] = [
+export const organizationCompanyRoleOptions: Option<OrganizationCompanyRoles>[] = [
    {
       label: 'Read',
       value: OrganizationCompanyRoles.Read

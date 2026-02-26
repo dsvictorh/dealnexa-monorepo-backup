@@ -9,6 +9,7 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, effect, input, outpu
 })
 export class SidePanelComponent implements AfterViewInit {
    public readonly open = input.required<boolean>();
+   public readonly panelTitle = input.required<string>();
    public readonly openChange = output<boolean>();
    public readonly close = output<void>();
 

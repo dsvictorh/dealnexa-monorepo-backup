@@ -25,4 +25,10 @@ namespace WebApi.Constants
     {
         public const short NAME_MAX_LENGTH = 50;
     }
+
+    public static partial class DealValidations
+    {
+        public const short NAME_MAX_LENGTH = 50;
+        public const short SELLER_NAME_MAX_LENGTH = 50;
+    }
 }

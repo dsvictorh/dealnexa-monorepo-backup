@@ -1,9 +1,9 @@
 ﻿using BusinessLayer.Commands;
 using BusinessLayer.Constants;
+using BusinessLayer.Enums;
 using BusinessLayer.Results;
 using DataLayer.Constants;
 using DataLayer.Database.Entities;
-using DataLayer.Enums;
 using DataLayer.Repositories;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
@@ -135,6 +135,7 @@ namespace BusinessLayer.Services
             }
 
             var organizationMember = this._context.OrganizationMember.Query
+                .Include(om => om.AppUser)
                 .FirstOrDefault(om => om.Id == deal.OrganizationMemberId && om.OrganizationId == command.Claims.OrganizationId);
 
             if (organizationMember == null)
@@ -160,7 +161,7 @@ namespace BusinessLayer.Services
         public async Task<DealResult?> UpdateDealInfo(UpdateDealInfo command, Dictionary<string, List<string>> forbiddenOperationMessages)
         {
             var deal = await _context.Deal.Query
-                .Include(d => d.OrganizationMember)
+                .Include(d => d.OrganizationMember.AppUser)
                 .FirstOrDefaultAsync(d => d.Id == command.DealId
                     && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
 
@@ -179,11 +180,19 @@ namespace BusinessLayer.Services
             if (command.OrganizationMemberId != deal.OrganizationMemberId)
             {
                 var organizationMember = this._context.OrganizationMember.Query
-                .FirstOrDefault(om => om.Id == deal.OrganizationMemberId && om.OrganizationId == command.Claims.OrganizationId);
+                    .Include(om => om.AppUser)
+                    .FirstOrDefault(om => om.Id == deal.OrganizationMemberId 
+                        && om.OrganizationId == command.Claims.OrganizationId);
 
                 if (organizationMember == null)
                 {
                     forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal owner needs to belong to the deal's organization"]);
+                    return null;
+                }
+
+                if (organizationMember.IsSuspended)
+                {
+                    forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization member is suspended. Cannot add as deal owner"]);
                     return null;
                 }
 

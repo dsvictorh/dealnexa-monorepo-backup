@@ -22,7 +22,7 @@
         public required int OrganizationCompanyId { get; set; }
         public required int DealIndustryId { get; set; }
         public required int DealPriorityId { get; set; }
-        public required DateTime TargetCloseDate { get; set; }
+        public required DateOnly TargetCloseDate { get; set; }
     }
 
     public class UpdateDealInfo : AuthorizeCommand

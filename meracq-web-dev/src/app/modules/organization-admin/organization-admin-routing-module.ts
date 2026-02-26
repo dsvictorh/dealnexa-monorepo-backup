@@ -5,6 +5,7 @@ import { CompaniesPage } from './pages/companies/companies.page';
 import { CompanyPage } from './pages/company/company.page';
 import { MembersPage } from './pages/members/members.page';
 import { SettingsPage } from './pages/settings/settings.page';
+import { TeamMembersPage } from './pages/team-members/team-members.page';
 import { TeamsPage } from './pages/teams/teams.page';
 
 const routes: Routes = [
@@ -22,6 +23,10 @@ const routes: Routes = [
       path: 'teams',
       data: { title: 'Organization Teams' },
       component: TeamsPage
+   },
+   {
+      path: 'teams/:organizationTeamId',
+      component: TeamMembersPage
    },
    {
       path: 'companies',

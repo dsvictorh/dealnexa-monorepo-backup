@@ -7,7 +7,7 @@ namespace ApiGateway.Validators
 {
     public class UserIdentifierValidator : Validator
     {
-        public static bool ValidateUserIdentifierEmail(UserIdentifierDto dto, Dictionary<string, List<string>> errors)
+        public static bool ValidateEmail(UserIdentifierDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {

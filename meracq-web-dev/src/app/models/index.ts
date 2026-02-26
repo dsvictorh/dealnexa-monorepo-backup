@@ -13,6 +13,7 @@ export * from './organization-company-team.model';
 export * from './organization-member.model';
 export * from './organization-role.model';
 export * from './organization-team.model';
+export * from './organization-team-member.model';
 export * from './page.model';
 export * from './session.model';
 export * from './user-organization.model';

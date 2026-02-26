@@ -1,3 +1,5 @@
+import { LevelColor } from '../interfaces';
+
 export enum MessageTypes {
    Neutral,
    Info,
@@ -6,7 +8,7 @@ export enum MessageTypes {
    Danger
 }
 
-export const messageTypeColors: Record<MessageTypes, string> = {
+export const messageTypeColors: Record<MessageTypes, LevelColor> = {
    [MessageTypes.Neutral]: 'neutral',
    [MessageTypes.Info]: 'info',
    [MessageTypes.Success]: 'success',

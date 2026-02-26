@@ -36,7 +36,6 @@ export class MembersPage implements OnInit {
    public readonly createUpdateMemberModalOpen = signal(false);
    public readonly deleteMemberModalOpen = signal(false);
    public readonly loading = signal(false);
-   public readonly searchingUsers = signal(false);
 
    public readonly organizationId: number;
    public readonly organizationOwnerId: number;
@@ -47,7 +46,7 @@ export class MembersPage implements OnInit {
    private readonly organizationMemberApi = inject(OrganizationMemberApi);
    public constructor() {
       this.organizationId = this.state.activeOrganization.value.id;
-      this.organizationOwnerId = this.state.activeOrganization.value.appUserId;
+      this.organizationOwnerId = this.state.activeOrganization.value.appUser.id;
    }
 
    public ngOnInit(): void {
@@ -55,24 +54,19 @@ export class MembersPage implements OnInit {
    }
 
    public async searchUsers(search: string): Promise<AppUser[]> {
-      try {
-         this.searchingUsers.set(true);
-         const response = await firstValueFrom(
-            this.appUserApi.listAppUsers({
-               search,
-               excludedOrganizationId: this.organizationId
-            })
-         );
+      const response = await firstValueFrom(
+         this.appUserApi.listAppUsers({
+            search,
+            excludedOrganizationId: this.organizationId
+         })
+      );
 
-         if (!response.success) {
-            return [];
-         }
-
-         const paginatedResult = response.data as GetPaginatedDto<GetAppUserDto>;
-         return paginatedResult.items.map((item) => new AppUser(item));
-      } finally {
-         this.searchingUsers.set(false);
+      if (!response.success) {
+         return [];
       }
+
+      const paginatedResult = response.data as GetPaginatedDto<GetAppUserDto>;
+      return paginatedResult.items.map((item) => new AppUser(item));
    }
 
    public async searchMembers(): Promise<void> {

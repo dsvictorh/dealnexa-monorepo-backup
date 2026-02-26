@@ -2,12 +2,13 @@ name: meracq-platform
 
 services:
   postgres:
-    image: postgis/postgis:14-3.4-alpine
+    image: postgres:18-alpine
     container_name: monolith-postgres
     ports:
       - 5432:5432
     volumes:
-      - ${VOLUME_FOLDER}:/var/lib/postgresql/data
+      # Postgres 18 requires that the volume points to /var/lib/postgresql instead of /var/lib/postgresql/data
+      - ${VOLUME_FOLDER}:/var/lib/postgresql
       - ./utility-db-scripts:/docker-entrypoint-initdb.d
     environment:
       - POSTGRES_PASSWORD=postgres

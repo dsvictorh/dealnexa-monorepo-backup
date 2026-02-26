@@ -94,14 +94,20 @@ export class HttpService {
       }
 
       const message = response.error.messages['global']?.[0];
-      if (response.status == 401 && (options?.accessToken || options?.refreshToken)) {
-         this.state.logout();
-         this.state.siteMessage.value = {
-            text: message ?? 'Your session has expired. Please log in again',
-            type: MessageTypes.Warning
-         };
+      switch (response.status) {
+         case 401:
+            if (options?.accessToken || options?.refreshToken) {
+               this.state.logout();
+               this.state.siteMessage.value = {
+                  text: message ?? 'Your session has expired. Please log in again',
+                  type: MessageTypes.Warning
+               };
 
-         return EMPTY;
+               return EMPTY;
+            }
+            break;
+         case 404:
+            return of(response.error);
       }
 
       this.state.siteMessage.value = {

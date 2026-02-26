@@ -36,14 +36,18 @@
    </select>
    @if (open()) {
       <meracq-panel class="options" type="spaceless" variation="semicurved">
-         <ul #items>
+         <ul>
             @if (nullOption()) {
                <!-- 
                   eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
                   @angular-eslint/template/interactive-supports-focus 
                   -- accessibility handled through select element focus interaction 
                -->
-               <li [class.active]="selectedIndex == null" (click)="selectOption(null)">
+               <li
+                  [class.active]="selectedIndex == null"
+                  [scrollIntoView]="selectedIndex()"
+                  [scrollIntoViewId]="null"
+                  (click)="selectOption(null)">
                   {{ nullLabel() }}
                </li>
             }
@@ -56,6 +60,8 @@
                -->
                <li
                   [class.active]="selectedIndex() == $index"
+                  [scrollIntoView]="selectedIndex()"
+                  [scrollIntoViewId]="$index"
                   (click)="selectOption($index)">
                   {{ labels()[$index] }}
                </li>

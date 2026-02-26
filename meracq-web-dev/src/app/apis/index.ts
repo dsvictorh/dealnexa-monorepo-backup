@@ -8,3 +8,4 @@ export * from './monolith/organization-company-member.api';
 export * from './monolith/organization-company-team.api';
 export * from './monolith/organization-member.api';
 export * from './monolith/organization-team.api';
+export * from './monolith/organization-team-member.api';

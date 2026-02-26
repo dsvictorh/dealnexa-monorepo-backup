@@ -1,6 +1,7 @@
 using ApiGateway;
 using ApiGateway.Configurations;
 using ApiGateway.Constants;
+using ApiGateway.Extensions;
 using ApiGateway.Handlers;
 using ApiGateway.Middlewares;
 using ApiGateway.ResponseManager;
@@ -34,13 +35,13 @@ builder.Services.AddControllers()
        options.InvalidModelStateResponseFactory = context =>
        {
            var errors = context.ModelState
-                               .Where(ms => ms.Value!.Errors.Any())
+                               .Where(ms => ms.Value!.Errors.Any() && ms.Key.StartsWith("$."))
                                .ToDictionary(
-                                    ms => ms.Key,
+                                    ms => ms.Key.Replace("$.", "").ToCamelCase(),
                                     ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToList()
                                );
 
-           return HttpResponses.BadRequest(errors);
+           return HttpResponses.BadRequest("An unexpected error has occurred", errors);
        };
    });
 
@@ -51,7 +52,7 @@ builder.Services.AddSingleton<IResponseManager, ResponseManager>();
 //HANDLERS
 builder.Services.AddScoped<ISessionHandler, SessionHandler>();
 builder.Services.AddScoped<IUserHandler, UserHandler>();
-builder.Services.AddScoped<IPaymentHandler, PaymentHandler>();
+builder.Services.AddScoped<IOrganizationPaymentMethodHandler, OrganizationPaymentMethodHandler>();
 
 //PRODUCERS
 builder.Services.AddTopicClientProducer<UserIdentifier>(appName);
@@ -61,13 +62,12 @@ builder.Services.AddTopicClientProducer<UserRegistration>(appName);
 builder.Services.AddTopicClientProducer<UserUpdate>(appName);
 builder.Services.AddTopicClientProducer<UserTokens>(appName);
 builder.Services.AddTopicClientProducer<UserPassword>(appName);
-builder.Services.AddTopicClientProducer<PaymentMethodCreate>(appName);
-builder.Services.AddTopicClientProducer<PaymentMethodList>(appName);
-builder.Services.AddTopicClientProducer<PaymentMethodDelete>(appName);
-builder.Services.AddTopicClientProducer<PaymentMethodSetDefault>(appName);
-builder.Services.AddTopicClientProducer<PaymentMethodReplace>(appName);
-builder.Services.AddTopicClientProducer<PaymentMethodEdit>(appName);
-builder.Services.AddTopicClientProducer<WebhookReceive>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodRegistration>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodFilter>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodIdentifier>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodReplacement>(appName);
+builder.Services.AddTopicClientProducer<PaymentMethodExpiration>(appName);
+builder.Services.AddTopicClientProducer<WebhookPaymentMethod>(appName);
 
 //CONSUMERS
 builder.Services.AddTopicClientConsumer<GatewayResponse>(TopicClient.APP_KEY, appName, false, GatewayTopics.GATEWAY_RESPOND);

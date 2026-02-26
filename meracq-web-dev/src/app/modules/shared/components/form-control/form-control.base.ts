@@ -62,4 +62,5 @@ export abstract class FormUnlabeledControlBase<T> implements IUnlabeledFormContr
 @Directive()
 export abstract class FormControlBase<T> extends FormUnlabeledControlBase<T> implements IFormControl<T> {
    public readonly label = input<string>();
+   public readonly topSpaceOnNoLabel = input<boolean>();
 }

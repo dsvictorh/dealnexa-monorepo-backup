@@ -15,63 +15,66 @@
       (accessibleClick)="toggleFocusedMenu($event, false)" />
    <figure class="logo"></figure>
    @if (activeOrganization() != null) {
-      @let url = activeOrganization().url;
-
       <h3>{{ activeOrganization().name }}</h3>
-      <ul>
-         <li>
-            <a
-               routerLinkActive="active"
-               [routerLink]="`/organization/${url}`"
-               [routerLinkActiveOptions]="{ exact: true }">
-               <meracq-icon icon="home" />
-               <span>Overview</span>
-            </a>
-         </li>
-         <li>
-            <a routerLinkActive="active" [routerLink]="`/organization/${url}/workspace`">
-               <meracq-icon icon="local_atm" />
-               <span>Transaction Workspace</span>
-            </a>
-         </li>
-      </ul>
-      @if (activeOrganization().organizationRole == OrganizationRoles.Admin) {
-         <hr />
+      <div class="scrollable">
+         @let url = activeOrganization().url;
          <ul>
             <li>
                <a
                   routerLinkActive="active"
-                  [routerLink]="`/organization/${url}/admin/companies`">
-                  <meracq-icon icon="card_travel" />
-                  <span>Portfolio Companies</span>
+                  [routerLink]="`/organization/${url}`"
+                  [routerLinkActiveOptions]="{ exact: true }">
+                  <meracq-icon icon="home" />
+                  <span>Overview</span>
                </a>
             </li>
             <li>
                <a
                   routerLinkActive="active"
-                  [routerLink]="`/organization/${url}/admin/members`">
-                  <meracq-icon icon="person" />
-                  <span>Members</span>
-               </a>
-            </li>
-            <li>
-               <a
-                  routerLinkActive="active"
-                  [routerLink]="`/organization/${url}/admin/teams`">
-                  <meracq-icon icon="group" />
-                  <span>Teams</span>
-               </a>
-            </li>
-            <li>
-               <a
-                  routerLinkActive="active"
-                  [routerLink]="`/organization/${url}/admin/settings`">
-                  <meracq-icon icon="settings" />
-                  <span>Settings</span>
+                  [routerLink]="`/organization/${url}/workspace`">
+                  <meracq-icon icon="local_atm" />
+                  <span>Transaction Workspace</span>
                </a>
             </li>
          </ul>
-      }
+         @if (activeOrganization().organizationRole == OrganizationRoles.Admin) {
+            <hr />
+            <ul>
+               <li>
+                  <a
+                     routerLinkActive="active"
+                     [routerLink]="`/organization/${url}/admin/companies`">
+                     <meracq-icon icon="card_travel" />
+                     <span>Portfolio Companies</span>
+                  </a>
+               </li>
+               <li>
+                  <a
+                     routerLinkActive="active"
+                     [routerLink]="`/organization/${url}/admin/members`">
+                     <meracq-icon icon="person" />
+                     <span>Members</span>
+                  </a>
+               </li>
+               <li>
+                  <a
+                     routerLinkActive="active"
+                     [routerLink]="`/organization/${url}/admin/teams`">
+                     <meracq-icon icon="group" />
+                     <span>Teams</span>
+                  </a>
+               </li>
+               <li>
+                  <a
+                     routerLinkActive="active"
+                     [routerLink]="`/organization/${url}/admin/settings`">
+                     <meracq-icon icon="settings" />
+                     <span>Settings</span>
+                  </a>
+               </li>
+            </ul>
+         }
+      </div>
    } @else {
       <div class="no-organization">
          <h4>No organization chosen</h4>
@@ -95,13 +98,13 @@
          <div class="organization">
             <figure
                accessibleRole="listbox"
-               data-global-click="organization"
+               data-global-click="main-layout-organization"
                tooltipPosition="bottom"
                [accessibleClick]="userVerified"
-               [class.active]="orgExpanded()"
+               [class.active]="orgMenuOpen()"
                [tooltip]="USER_NOT_VERIFIED"
                [tooltipDisabled]="userVerified"
-               (accessibleClick)="orgExpanded.set(!orgExpanded())">
+               (accessibleClick)="orgMenuOpen.set(!orgMenuOpen())">
                @if (activeOrganization()) {
                   <meracq-icon class="icon" icon="domain" />
                   <span>{{ activeOrganization().name }}</span>
@@ -110,61 +113,63 @@
                }
                <meracq-icon
                   class="caret"
-                  [icon]="toggleMenu[orgExpanded().toString()].organization" />
+                  [icon]="toggleMenu[orgMenuOpen().toString()].organization" />
             </figure>
-            <ul
-               class="floating-menu"
-               data-global-click="organization"
-               [class.active]="orgExpanded()">
-               <li
-                  class="no-circle"
-                  [accessibleClick]="true"
-                  (accessibleClick)="openNewOrgModal()">
-                  <meracq-icon icon="add" />
-                  <span>New Organization</span>
-               </li>
-               @for (organization of userOrganizations(); track organization.id) {
+            <meracq-floating-panel
+               globalClickId="main-layout-organization"
+               [(active)]="orgMenuOpen">
+               <ul>
                   <li
+                     class="no-circle"
                      [accessibleClick]="true"
-                     (accessibleClick)="goToOrganization(organization)">
-                     <meracq-icon icon="domain" />
-                     <span>{{ organization.name }}</span>
+                     (accessibleClick)="openNewOrgModal()">
+                     <meracq-icon icon="add" />
+                     <span>New Organization</span>
                   </li>
-               }
-               <li class="view-all">
-                  <meracq-button size="small" (clicked)="goToOrganizations()">
-                     View All
-                  </meracq-button>
-               </li>
-            </ul>
+                  @for (organization of userOrganizations(); track organization.id) {
+                     <li
+                        [accessibleClick]="true"
+                        (accessibleClick)="goToOrganization(organization)">
+                        <meracq-icon icon="domain" />
+                        <span>{{ organization.name }}</span>
+                     </li>
+                  }
+                  <li class="view-all">
+                     <meracq-button size="small" (clicked)="goToOrganizations()">
+                        View All
+                     </meracq-button>
+                  </li>
+               </ul>
+            </meracq-floating-panel>
          </div>
          <div class="user">
             <figure
-               data-global-click="user"
+               data-global-click="main-layout-user"
                [accessibleClick]="true"
-               (accessibleClick)="userExpanded.set(!userExpanded())">
+               (accessibleClick)="userMenuOpen.set(!userMenuOpen())">
                <meracq-icon icon="person" />
             </figure>
-            <ul
-               class="floating-menu"
-               data-global-click="user"
-               [class.active]="userExpanded()">
-               <li
-                  accessibleRole="link"
-                  class="no-circle"
-                  [accessibleClick]="true"
-                  (accessibleClick)="goToRoute('/user-settings')">
-                  <meracq-icon icon="settings" />
-                  <span>User Settings</span>
-               </li>
-               <li
-                  class="no-circle"
-                  [accessibleClick]="true"
-                  (accessibleClick)="logout()">
-                  <meracq-icon icon="logout" />
-                  <span>Logout</span>
-               </li>
-            </ul>
+            <meracq-floating-panel
+               globalClickId="main-layout-user"
+               [(active)]="userMenuOpen">
+               <ul>
+                  <li
+                     accessibleRole="link"
+                     class="no-circle"
+                     [accessibleClick]="true"
+                     (accessibleClick)="goToRoute('/user-settings')">
+                     <meracq-icon icon="settings" />
+                     <span>User Settings</span>
+                  </li>
+                  <li
+                     class="no-circle"
+                     [accessibleClick]="true"
+                     (accessibleClick)="logout()">
+                     <meracq-icon icon="logout" />
+                     <span>Logout</span>
+                  </li>
+               </ul>
+            </meracq-floating-panel>
          </div>
       </nav>
    </header>

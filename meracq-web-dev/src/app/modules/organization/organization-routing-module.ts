@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { DashboardPage } from './pages/dashboard/dashboard.page';
+import { TransactionWorkspaceDealPage } from './pages/transaction-workspace-deal/transaction-workspace-deal.page';
 import { TransactionWorskpacePage } from './pages/transaction-worskpace/transaction-worskpace.page';
 
 const routes: Routes = [
@@ -13,6 +14,10 @@ const routes: Routes = [
       path: 'workspace',
       component: TransactionWorskpacePage,
       data: { title: 'Transaction Workspace' }
+   },
+   {
+      path: 'workspace/:dealId',
+      component: TransactionWorkspaceDealPage
    }
 ];
 

@@ -25,7 +25,7 @@ public partial class Deal
 
     public DateTime CreatedOn { get; set; }
 
-    public DateTime TargetCloseDate { get; set; }
+    public DateOnly TargetCloseDate { get; set; }
 
     public long EvRangeLow { get; set; }
 

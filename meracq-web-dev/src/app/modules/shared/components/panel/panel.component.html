@@ -1,5 +1,5 @@
 @if (scrollableArea() != null) {
-   <div class="scrollable-area" (wheel)="handleWheel($event)">
+   <div class="scrollable-area" (wheel)="handleWheelScroll($event)">
       <ng-content select="meracq-panel-scrollable-area" />
    </div>
 }

@@ -40,7 +40,6 @@ export type GetWorkspaceDealDto = {
 };
 
 export type InsertUpdateDealDto = {
-   dealId: number;
    name: string;
    sellerName?: string;
    evRangeLow: number;
@@ -49,5 +48,5 @@ export type InsertUpdateDealDto = {
    organizationCompanyId: number;
    dealIndustryId: number;
    dealPriorityId: number;
-   targetCloseDate: Date;
+   targetCloseDate: string;
 };

@@ -24,4 +24,5 @@ export type IUnlabeledFormControl<T> = {
 
 export type IFormControl<T> = IUnlabeledFormControl<T> & {
    label: InputSignal<string>;
+   topSpaceOnNoLabel: InputSignal<boolean>;
 };

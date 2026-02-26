@@ -12,7 +12,7 @@ server {
         add_header Content-Security-Policy "
             script-src 'self' https://example.validsource.net https://another.source.com 'nonce-<RANDOM_NONCE>' 'strict-dynamic';
             connect-src 'self' https://api.yourapp.com https://example.validsource.net https://another.source.com;
-            frame-src 'none';
+            frame-src 'self' 'https://stripe.iframe.com';
             object-src 'none';
         " always;
     }
@@ -29,5 +29,3 @@ server {
 - frame-src → Blocks iframe and frame embedding to prevent clickjacking and third-party UI injection.
 - object-src 'none' → Blocks legacy plugin objects (Flash/ActiveX).
 - No other directives → HTML, CSS, images, fonts, and other resources are unrestricted.
-
-

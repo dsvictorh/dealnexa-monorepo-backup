@@ -1,0 +1,24 @@
+@import '@meracq/functions';
+
+:host {
+   position: absolute;
+   top: 110%;
+   right: 0.1rem;
+   max-width: 130%;
+   min-width: 25rem;
+   box-shadow: var(--shadow-2);
+   padding: 0 2.5rem;
+   overflow: hidden;
+   max-height: 0;
+   visibility: hidden;
+   background: var(--color-white);
+   z-index: 10;
+
+   &.active {
+      visibility: visible;
+      padding: 2.5rem;
+      border-top: 0.2rem solid var(--color-black);
+      max-height: 80vh;
+      .transition(~'max-height 0.5s ease-in, padding 0.3s linear');
+   }
+}

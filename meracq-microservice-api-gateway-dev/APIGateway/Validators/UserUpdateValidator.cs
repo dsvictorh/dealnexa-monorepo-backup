@@ -7,7 +7,7 @@ namespace ApiGateway.Validators
 {
     public class UserUpdateValidator : Validator
     {
-        public static bool ValidateUserUpdate(UserUpdateDto dto, Dictionary<string, List<string>> errors)
+        public static bool Validate(UserUpdateDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {

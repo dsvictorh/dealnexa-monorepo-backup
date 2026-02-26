@@ -1,4 +1,4 @@
-﻿using DataLayer.Enums;
+﻿using BusinessLayer.Enums;
 
 namespace BusinessLayer.Constants
 {

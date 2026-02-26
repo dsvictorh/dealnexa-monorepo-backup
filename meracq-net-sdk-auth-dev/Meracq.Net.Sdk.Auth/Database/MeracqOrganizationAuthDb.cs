@@ -91,9 +91,7 @@ public partial class MeracqOrganizationAuthDb : DbContext
             entity.Property(e => e.SellerName)
                 .HasMaxLength(50)
                 .HasColumnName("seller_name");
-            entity.Property(e => e.TargetCloseDate)
-                .HasDefaultValueSql("now()")
-                .HasColumnName("target_close_date");
+            entity.Property(e => e.TargetCloseDate).HasColumnName("target_close_date");
 
             entity.HasOne(d => d.OrganizationCompany).WithMany(p => p.Deal)
                 .HasForeignKey(d => d.OrganizationCompanyId)

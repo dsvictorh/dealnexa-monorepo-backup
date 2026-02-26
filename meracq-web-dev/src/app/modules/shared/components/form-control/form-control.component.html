@@ -3,9 +3,15 @@
 @let disabled = config().disabled();
 @let readOnly = config().readOnly();
 @let messages = config().messages();
+@let topSpaceOnNoLabel = configTopSpaceOnNoLabel();
 @let label = configLabel();
 
-<div class="meracq-form-control-field" [ngClass]="{ 'read-only': disabled || readOnly }">
+<div
+   class="meracq-form-control-field"
+   [ngClass]="{
+      'read-only': disabled || readOnly,
+      'top-space': !label && topSpaceOnNoLabel
+   }">
    @if (label) {
       <label
          class="meracq-form-control-label"

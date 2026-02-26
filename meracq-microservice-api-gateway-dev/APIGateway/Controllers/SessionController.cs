@@ -23,7 +23,7 @@ namespace ApiGateway.Controllers
         public async Task<ActionResult<ApiResponse>> LogIn(UserCredentialsDto data, CancellationToken cancellationToken)
         { 
             var response = new ApiResponse();
-            response.Success = UserCredentialsValidator.ValidateUserCredentials(data, response.Messages);
+            response.Success = UserCredentialsValidator.Validate(data, response.Messages);
 
             if (!response.Success)
             { 
@@ -46,7 +46,7 @@ namespace ApiGateway.Controllers
         public async Task<ActionResult<ApiResponse>> CompleteMfa(string token, MfaInfoDto data, CancellationToken cancellationToken)
         {
             var response = new ApiResponse();
-            response.Success = MfaInfoValidator.ValidateMfaInfo(data, response.Messages);
+            response.Success = MfaInfoValidator.Validate(data, response.Messages);
 
             if (!response.Success)
             {

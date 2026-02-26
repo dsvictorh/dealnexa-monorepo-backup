@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { LevelColor } from '@meracq/common/interfaces';
+
 @Component({
    selector: 'meracq-chip',
    standalone: false,
@@ -12,5 +14,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class ChipComponent {
    public readonly text = input.required<string>();
-   public readonly color = input<'neutral' | 'info' | 'success' | 'warning' | 'danger'>('neutral');
+   public readonly color = input<LevelColor>('neutral');
 }

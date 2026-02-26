@@ -7,7 +7,7 @@
         public required string? SellerName { get; set; }
         public required long EvRangeLow { get; set; }
         public required long EvRangeHigh { get; set; }
-        public required DateTime TargetCloseDate { get; set; }
+        public required DateOnly TargetCloseDate { get; set; }
         public required DateTime CreatedOn { get; set; }
         public required OrganizationMemberResult OrganizationMember { get; set; }
         public required OrganizationCompanyResult OrganizationCompany { get; set; }

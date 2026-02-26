@@ -29,7 +29,7 @@
       (keyup)="handleKeyup($event)" />
    @if (options().length != 0) {
       <meracq-panel class="options" type="spaceless" variation="semicurved">
-         <ul #items>
+         <ul>
             @for (option of options(); track $index) {
                <!-- 
                   eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
@@ -38,6 +38,8 @@
                -->
                <li
                   [class.active]="selectedIndex() == $index"
+                  [scrollIntoView]="selectedIndex()"
+                  [scrollIntoViewId]="$index"
                   (click)="selectOption(option)">
                   <div>
                      {{ getProperty(option, labelKey()) }}

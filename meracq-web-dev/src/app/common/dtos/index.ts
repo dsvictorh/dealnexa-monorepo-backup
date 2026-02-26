@@ -24,4 +24,6 @@ export * from './monolith/organization-member/organization-member.validators';
 export * from './monolith/organization-role/organization-role.dtos';
 export * from './monolith/organization-team/organization-team.dtos';
 export * from './monolith/organization-team/organization-team.validators';
+export * from './monolith/organization-team-member/organization-team-member.dtos';
+export * from './monolith/organization-team-member/organization-team-member.validators';
 export * from './monolith/pagination/pagination.dtos';

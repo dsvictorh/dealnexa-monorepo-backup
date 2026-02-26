@@ -1,0 +1,120 @@
+@import '@meracq/functions';
+
+header {
+   display: flex;
+   gap: 2rem;
+   flex-wrap: wrap;
+   align-items: center;
+
+   p {
+      display: flex;
+      gap: 0.8rem;
+      font-weight: 600;
+      margin: 0;
+      max-width: 100%;
+
+      span:first-child {
+         flex-shrink: 1;
+         white-space: nowrap;
+         overflow: hidden;
+         text-overflow: ellipsis;
+      }
+   }
+
+   div {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      position: relative;
+
+      meracq-icon {
+         font-size: 3rem;
+         font-weight: 200;
+         cursor: pointer;
+      }
+
+      meracq-floating-panel {
+         width: 18rem;
+         min-width: 0;
+         padding: 0;
+         left: 0.5rem;
+         right: auto;
+
+         li {
+            cursor: pointer;
+            padding: 1.5rem;
+
+            &:hover {
+               background: var(--color-gray-6);
+            }
+         }
+      }
+   }
+}
+
+.tabs {
+   display: flex;
+   align-items: flex-end;
+
+   ul {
+      display: flex;
+      gap: 2rem;
+      overflow-x: auto;
+      padding: 6rem 4rem 3rem 0.2rem;
+      margin: 0 0 0 -0.2rem;
+      scrollbar-width: none;
+   }
+
+   li {
+      padding: 0 1.5rem 0.5rem 1.5rem;
+      border-bottom: 0.1rem solid var(--color-gray-3);
+      color: var(--color-gray-1);
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      gap: 1rem;
+
+      &.active,
+      &:hover {
+         color: var(--color-black);
+         border-color: var(--color-black);
+      }
+
+      &[aria-disabled='true'] {
+         color: var(--color-gray-4);
+         border-color: var(--color-gray-5);
+         cursor: not-allowed;
+      }
+
+      &::after {
+         white-space: normal;
+      }
+   }
+
+   div {
+      position: relative;
+      margin: 6rem 0 3rem;
+      flex-shrink: 0;
+      background: inherit;
+      box-shadow: -2rem -2rem 1.5rem 2.3rem var(--color-gray-6);
+
+      meracq-icon {
+         font-size: 2.6rem;
+         font-weight: 100;
+         cursor: pointer;
+         user-select: none;
+         background: var(--color-gray-6);
+         .transition(background 0.2s linear);
+
+         &:hover {
+            background: var(--color-gray-5);
+         }
+
+         &[aria-disabled='true'] {
+            cursor: default;
+            background: var(--color-gray-6);
+            color: var(--color-gray-4);
+         }
+      }
+   }
+}

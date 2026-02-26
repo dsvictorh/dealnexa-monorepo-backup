@@ -8,39 +8,19 @@ import { AccessibleClickEvent } from '@meracq/common/interfaces';
 })
 export class AccessibleClickDirective {
    public readonly enabled = input.required<boolean>({ alias: 'accessibleClick' });
-   public readonly preventDefault = input<boolean>(false, { alias: 'accessiblePreventDefault' });
+   public readonly stopPropagation = input<boolean>(false, { alias: 'accessibleStopPropagation' });
    public readonly role = input<string>('button', { alias: 'accessibleRole' });
    public readonly tabIndex = input<number>(0, { alias: 'accessibleTabIndex' });
    public readonly accessibleClick = output<AccessibleClickEvent>();
 
    @HostListener('click', ['$event'])
    public onClick(e: MouseEvent): void {
-      if (!this.enabled()) {
-         e.preventDefault();
-         return;
-      }
-
-      if (this.preventDefault()) {
-         e.preventDefault();
-      }
-
-      this.accessibleClick.emit(e);
+      this.handleClick(e);
    }
 
    @HostListener('keydown', ['$event'])
    public onKeydown(e: KeyboardEvent): void {
-      if (!this.enabled()) {
-         e.preventDefault();
-         return;
-      }
-
-      if (this.preventDefault()) {
-         e.preventDefault();
-      }
-
-      if (e.key == 'Enter' || e.key == ' ') {
-         this.accessibleClick.emit(e);
-      }
+      this.handleKeydown(e);
    }
 
    private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -63,5 +43,32 @@ export class AccessibleClickDirective {
             this.renderer.setAttribute(element, 'tabindex', this.tabIndex().toString());
          }
       });
+   }
+
+   protected handleKeydown(e: KeyboardEvent): void {
+      if (this.stopPropagation()) {
+         e.stopPropagation();
+      }
+
+      if (!this.enabled()) {
+         return;
+      }
+
+      if (e.key == 'Enter' || e.key == ' ') {
+         e.preventDefault();
+         this.accessibleClick.emit(e);
+      }
+   }
+
+   protected handleClick(e: MouseEvent): void {
+      if (this.stopPropagation()) {
+         e.stopPropagation();
+      }
+
+      if (!this.enabled()) {
+         return;
+      }
+
+      this.accessibleClick.emit(e);
    }
 }

@@ -9,6 +9,7 @@ import { ButtonComponent } from './components/button/button.component';
 import { ButtonLineComponent } from './components/button-line/button-line.component';
 import { ChipComponent } from './components/chip/chip.component';
 import { ErrorComponent } from './components/error/error.component';
+import { FloatingPanelComponent } from './components/floating-panel/floating-panel.component';
 import { FormComponent } from './components/form/form.component';
 import { CheckboxComponent } from './components/form-control/checkbox/checkbox.component';
 import { DatepickerComponent } from './components/form-control/datepicker/datepicker.component';
@@ -32,10 +33,14 @@ import { TableColumnComponent } from './components/table/table-column/table-colu
 import { TableNoResultsDirective } from './components/table/table-no-results/table-no-results.directive';
 import { AccessibleClickDirective } from './directives/accessible-click/accessible-click.directive';
 import { DeferDirective } from './directives/defer/defer.directive';
+import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { TooltipDirective } from './directives/tooltip/tooltip.directive';
 import { AuthLayout } from './layouts/auth/auth.layout';
 import { MainLayout } from './layouts/main/main.layout';
 import { IsMemberOwnerPipe } from './pipes/is-member-owner/is-member-owner-pipe';
+import { ToAgoPipe } from './pipes/to-ago/to-ago-pipe';
+import { ToDisplayDatePipe } from './pipes/to-display-date/to-display-date-pipe';
+import { ToMoneyPipe } from './pipes/to-money/to-money-pipe';
 
 @NgModule({
    declarations: [
@@ -70,7 +75,12 @@ import { IsMemberOwnerPipe } from './pipes/is-member-owner/is-member-owner-pipe'
       PanelScrollableAreaDirective,
       BackLinkComponent,
       SidePanelComponent,
-      ChipComponent
+      ChipComponent,
+      ScrollIntoViewDirective,
+      ToAgoPipe,
+      ToMoneyPipe,
+      FloatingPanelComponent,
+      ToDisplayDatePipe
    ],
    imports: [CommonModule, RouterModule, A11yModule, CdkObserveContent],
    exports: [
@@ -101,7 +111,12 @@ import { IsMemberOwnerPipe } from './pipes/is-member-owner/is-member-owner-pipe'
       PanelScrollableAreaDirective,
       BackLinkComponent,
       SidePanelComponent,
-      ChipComponent
+      ChipComponent,
+      ScrollIntoViewDirective,
+      ToAgoPipe,
+      ToMoneyPipe,
+      FloatingPanelComponent,
+      ToDisplayDatePipe
    ]
 })
 export class SharedModule {}

@@ -5,7 +5,7 @@ namespace ApiGateway.Validators
 {
     public class MfaInfoValidator : Validator
     {
-        public static bool ValidateMfaInfo(MfaInfoDto dto, Dictionary<string, List<string>> errors)
+        public static bool Validate(MfaInfoDto dto, Dictionary<string, List<string>> errors)
         {
             return Validate(dto, errors, (dto, errors) =>
             {

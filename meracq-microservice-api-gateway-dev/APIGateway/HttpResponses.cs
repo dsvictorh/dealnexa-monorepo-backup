@@ -6,9 +6,9 @@ namespace ApiGateway
 {
     public static class HttpResponses
     {
-        public static BadRequestObjectResult BadRequest(Dictionary<string, List<string>>? messages = null, object? data = null)
+        public static BadRequestObjectResult BadRequest(string? message = null, object? data = null)
         {
-            return new BadRequestObjectResult(GetErrorAPIResponse(HttpStatusCode.BadRequest, messages, data));
+            return new BadRequestObjectResult(GetErrorAPIResponse(HttpStatusCode.BadRequest, message, data));
         }
 
         public static NotFoundObjectResult NotFound(string? message = null, object? data = null)

@@ -34,6 +34,7 @@ namespace BusinessLayer.Services
                 .Select(om => new
                 {
                     om.Organization,
+                    om.Organization.AppUser,
                     OrganizationRole = (int?)om.OrganizationRoleId
                 })
                 .Union(this._context.DealUser.Query
@@ -41,6 +42,7 @@ namespace BusinessLayer.Services
                     .Select(du => new
                     {
                         du.Deal.OrganizationCompany.Organization,
+                        du.Deal.OrganizationCompany.Organization.AppUser,
                         OrganizationRole = (int?)null
                     })
                 )
@@ -52,6 +54,7 @@ namespace BusinessLayer.Services
                 .Select(g => new
                 {
                     g.First().Organization,
+                    g.First().AppUser,
                     OrganizationRole = g.Max(x => x.OrganizationRole)
                 }.Adapt<UserOrganizationModel>())
                 .OrderBy(g => g.Organization.Name)

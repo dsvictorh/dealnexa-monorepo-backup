@@ -6,6 +6,7 @@ using Mapster;
 using Meracq.Net.Sdk.Auth.Extensions;
 using WebApi;
 using WebApi.Configurations;
+using WebApi.Extensions;
 using WebApi.Handlers;
 using WebApi.Middlewares;
 using WebApi.Utils;
@@ -30,13 +31,13 @@ builder.Services.AddControllers()
        options.InvalidModelStateResponseFactory = context =>
        {
            var errors = context.ModelState
-                               .Where(ms => ms.Value!.Errors.Any())
+                               .Where(ms => ms.Value!.Errors.Any() && ms.Key.StartsWith("$."))
                                .ToDictionary(
-                                    ms => ms.Key,
+                                    ms => ms.Key.Replace("$.", "").ToCamelCase(),
                                     ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToList()
                                );
 
-           return HttpErrors.BadRequest(errors);
+           return HttpErrors.BadRequest("An unexpected error has occurred", errors);
        };
    });
 
@@ -46,6 +47,7 @@ builder.Services.AddOrganizationAuthorization("Name=MeracqMonolithDb");
 
 //HANDLERS
 builder.Services.AddScoped<IAppUserHandler, AppUserHandler>();
+builder.Services.AddScoped<IDealHandler, DealHandler>();
 builder.Services.AddScoped<IOrganizationCompanyHandler, OrganizationCompanyHandler>();
 builder.Services.AddScoped<IOrganizationCompanyMemberHandler, OrganizationCompanyMemberHandler>();
 builder.Services.AddScoped<IOrganizationCompanyTeamHandler, OrganizationCompanyTeamHandler>();

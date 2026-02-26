@@ -1,0 +1,143 @@
+@let messages = memberValidations();
+@let isNewMember = member()?.id == null;
+
+<meracq-panel-controls>
+   <meracq-button
+      iconLeft="add"
+      size="large"
+      variation="primary"
+      (clicked)="openCreateUpdateTeamMemberModal()">
+      Add Member
+   </meracq-button>
+   <meracq-textbox
+      ariaLabel="Search"
+      autocomplete="off"
+      deference="input"
+      icon="search"
+      id="filter-team-members-search"
+      name="search"
+      placeholder="Find members..."
+      type="search"
+      [readOnly]="loading()"
+      [(value)]="memberSearch"
+      (undefered)="searchTeamMembers()" />
+</meracq-panel-controls>
+<meracq-panel type="slim">
+   <meracq-panel-scrollable-area>
+      <meracq-table columnIcon="person" dataKey="id" [data]="members()">
+         <meracq-table-column
+            header="Member Name"
+            key="organizationMember.appUser.authName"
+            mobileHeader="Name"
+            [proportion]="1.2" />
+         <meracq-table-column
+            header="Username"
+            key="organizationMember.appUser.username"
+            mobileHeader="Username" />
+         <meracq-table-column
+            header="Email"
+            key="organizationMember.appUser.authEmail"
+            mobileHeader="Email"
+            [proportion]="1.5" />
+         <meracq-table-column
+            header="Access"
+            key="organizationCompanyRole.name"
+            mobileHeader="Access"
+            [proportion]="0.5" />
+         <meracq-table-column [proportion]="1.5">
+            <meracq-button-line *cellTemplate="let member = row" position="end">
+               <meracq-button (clicked)="openCreateUpdateTeamMemberModal(member)">
+                  Edit
+               </meracq-button>
+               <meracq-button
+                  color="danger"
+                  (clicked)="openDeleteTeamMemberModal(member)">
+                  Remove
+               </meracq-button>
+            </meracq-button-line>
+         </meracq-table-column>
+      </meracq-table>
+   </meracq-panel-scrollable-area>
+   <meracq-pagination
+      [disabled]="loading()"
+      [page]="page()"
+      (pageChange)="handlePageChange($event)" />
+</meracq-panel>
+<meracq-modal
+   size="small"
+   [(open)]="createUpdateTeamMemberModalOpen"
+   (close)="handleCreateUpdateTeamMemberModalClose()">
+   <h3>{{ isNewMember ? 'Add' : 'Edit' }} Member</h3>
+   <meracq-form (formSubmit)="handleCreateUpdateTeamMemberModalSubmit()">
+      <meracq-typeahead
+         descriptionKey="appUser.username"
+         id="create-update-team-member-user"
+         label="User"
+         labelKey="appUser.authName"
+         name="user"
+         postLabelKey="organizationRole.name"
+         [disabled]="!isNewMember"
+         [messages]="messages['organizationMemberId']"
+         [required]="true"
+         [searchFunction]="searchOrganizationMembers.bind(this)"
+         [(value)]="memberOrganizationMember"
+         (input)="cleanValidation('organizationMemberId')" />
+      <meracq-select
+         id="create-update-team-member-role"
+         inputKey="value"
+         label="Role"
+         labelKey="label"
+         name="role"
+         outputKey="value"
+         [messages]="messages['organizationCompanyRoleId']"
+         [options]="organizationCompanyRoleOptions"
+         [required]="true"
+         [(value)]="memberCompanyRoleId"
+         (change)="cleanValidation('organizationCompanyRoleId')" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="createUpdateTeamMemberModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            {{ isNewMember ? 'Create' : 'Update' }}
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-modal>
+<meracq-modal
+   size="none"
+   [closeOnClickOutside]="false"
+   [transparent]="true"
+   [(open)]="deleteTeamMemberModalOpen"
+   (close)="handleDeleteTeamMemberModalClose()">
+   <p class="modal-message">Are you sure you want to remove this member from the team?</p>
+   <meracq-button-line position="stretch">
+      <meracq-button
+         size="large"
+         variation="secondary"
+         [disabled]="loading()"
+         [fullWidth]="true"
+         (clicked)="deleteTeamMemberModalOpen.set(false)">
+         Cancel
+      </meracq-button>
+      <meracq-button
+         color="danger"
+         size="large"
+         variation="primary"
+         [fullWidth]="true"
+         [loading]="loading()"
+         (clicked)="deleteTeamMember()">
+         Remove
+      </meracq-button>
+   </meracq-button-line>
+</meracq-modal>

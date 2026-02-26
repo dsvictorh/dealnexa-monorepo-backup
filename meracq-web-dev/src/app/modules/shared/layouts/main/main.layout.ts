@@ -31,8 +31,8 @@ import { State } from '@meracq/state';
 })
 export class MainLayout implements OnDestroy {
    public readonly menuExpanded = signal(false);
-   public readonly orgExpanded = signal(false);
-   public readonly userExpanded = signal(false);
+   public readonly orgMenuOpen = signal(false);
+   public readonly userMenuOpen = signal(false);
    public readonly newOrgModalOpen = signal(false);
    public readonly organizationName = signal('');
    public readonly organizationUrl = signal('');
@@ -114,15 +114,6 @@ export class MainLayout implements OnDestroy {
       this.userOrganizations = this.state.userOrganizations.signal();
       this.activeOrganization = this.state.activeOrganization.signal();
       this.unsubscribe = new Subject();
-      this.state.globalClickAttribute.pipe(takeUntil(this.unsubscribe)).subscribe((value) => {
-         if (value != 'organization') {
-            this.orgExpanded.set(false);
-         }
-
-         if (value != 'user') {
-            this.userExpanded.set(false);
-         }
-      });
 
       this.state.createOrganization.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
          this.openNewOrgModal();
@@ -220,7 +211,7 @@ export class MainLayout implements OnDestroy {
 
    public openNewOrgModal(): void {
       this.newOrgModalOpen.set(true);
-      this.orgExpanded.set(false);
+      this.orgMenuOpen.set(false);
    }
 
    public handleNewOrgModalClose(): void {
@@ -230,19 +221,19 @@ export class MainLayout implements OnDestroy {
    }
 
    public goToOrganization(organization: UserOrganization): void {
-      this.orgExpanded.set(false);
+      this.orgMenuOpen.set(false);
       this.router.navigate(['organization', organization.url]);
    }
 
    public goToOrganizations(): void {
       this.toggleMenuState(false);
-      this.orgExpanded.set(false);
+      this.orgMenuOpen.set(false);
       this.state.changeActiveOrganization(null);
       this.router.navigate(['']);
    }
 
    public goToRoute(route: string): void {
-      this.userExpanded.set(false);
+      this.userMenuOpen.set(false);
       this.router.navigate([route]);
    }
 

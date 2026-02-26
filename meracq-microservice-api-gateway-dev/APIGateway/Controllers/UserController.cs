@@ -25,7 +25,7 @@ namespace ApiGateway.Controllers
         public async Task<ActionResult<ApiResponse>> RegisterUser(UserRegistrationDto data, CancellationToken cancellationToken)
         { 
             var response = new ApiResponse();
-            response.Success = UserRegistrationValidator.ValidateUserRegistration(data, response.Messages);
+            response.Success = UserRegistrationValidator.Validate(data, response.Messages);
 
             if (!response.Success)
             { 
@@ -40,7 +40,7 @@ namespace ApiGateway.Controllers
         public async Task<ActionResult<ApiResponse>> ResetUserPassword(UserIdentifierDto data, CancellationToken cancellationToken)
         {
             var response = new ApiResponse();
-            response.Success = UserIdentifierValidator.ValidateUserIdentifierEmail(data, response.Messages);
+            response.Success = UserIdentifierValidator.ValidateEmail(data, response.Messages);
 
             if (!response.Success)
             {
@@ -55,7 +55,7 @@ namespace ApiGateway.Controllers
         public async Task<ActionResult<ApiResponse>> UpdateUser(UserUpdateDto data, CancellationToken cancellationToken)
         {
             var response = new ApiResponse();
-            response.Success = UserUpdateValidator.ValidateUserUpdate(data, response.Messages);
+            response.Success = UserUpdateValidator.Validate(data, response.Messages);
 
             if (!response.Success)
             {
@@ -73,7 +73,7 @@ namespace ApiGateway.Controllers
         public async Task<ActionResult<ApiResponse>> UpdateUserPassword(UserPasswordDto data, CancellationToken cancellationToken)
         {
             var response = new ApiResponse();
-            response.Success = UserUpdatePasswordValidator.ValidateUserPassword(data, response.Messages);
+            response.Success = UserUpdatePasswordValidator.Validate(data, response.Messages);
 
             if (!response.Success)
             {
