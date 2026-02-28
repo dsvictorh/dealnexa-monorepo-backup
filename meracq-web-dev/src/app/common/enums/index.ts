@@ -1,4 +1,5 @@
 export * from './deal-industries.enum';
+export * from './deal-permissions.enum';
 export * from './deal-priorities.enum';
 export * from './deal-progresses.enum';
 export * from './deal-statusses.enum';

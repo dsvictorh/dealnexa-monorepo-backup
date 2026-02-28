@@ -32,7 +32,7 @@ namespace WebApi.Handlers
             return response;
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleGetWorkspaceDeal(ApiResponse response, UserAuthorizationClaims claims, int dealId)
+        public async Task<ActionResult<ApiResponse>> HandleGetWorkspaceDeal(ApiResponse response, UserAuthorizationClaims claims, long dealId)
         {
             var command = claims.Adapt<GetWorkspaceDeal>();
             command.DealId = dealId;
@@ -48,7 +48,7 @@ namespace WebApi.Handlers
             return response;
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleInsertDeal(ApiResponse response, UserAuthorizationClaims claims, InsertUpdateDealInfoDto data)
+        public async Task<ActionResult<ApiResponse>> HandleInsertDeal(ApiResponse response, UserAuthorizationClaims claims, InsertDealDto data)
         {
             var command = claims.Adapt<InsertDeal>();
             data.Adapt(command);
@@ -62,12 +62,12 @@ namespace WebApi.Handlers
 
             }
 
-            response.Data = deal.Adapt<GetUserDealDto>();
+            response.Data = deal.Adapt<GetDealDto>();
 
             return response;
         }
 
-        public async Task<ActionResult<ApiResponse>> HandleUpdateDealInfo(ApiResponse response, UserAuthorizationClaims claims, InsertUpdateDealInfoDto data, int dealId)
+        public async Task<ActionResult<ApiResponse>> HandleUpdateDealInfo(ApiResponse response, UserAuthorizationClaims claims, UpdateDealInfoDto data, long dealId)
         {
             var command = claims.Adapt<UpdateDealInfo>();
             data.Adapt(command);
@@ -82,7 +82,7 @@ namespace WebApi.Handlers
 
             }
 
-            response.Data = deal.Adapt<GetUserDealDto>();
+            response.Data = deal.Adapt<GetDealDto>();
 
             return response;
         }

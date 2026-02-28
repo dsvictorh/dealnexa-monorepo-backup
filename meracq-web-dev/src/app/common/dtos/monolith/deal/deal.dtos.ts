@@ -10,18 +10,7 @@ export type FilterUserDealsDto = {
    dealStatusId: number[];
 };
 
-export type GetUserDealDto = {
-   id: number;
-   name: string;
-   evRangeLow: number;
-   createdOn: string;
-   organizationMember: GetOrganizationMemberDto;
-   organizationCompany: GetOrganizationCompanyDto;
-   dealPriority: GetDealPriorityDto;
-   dealProgress: GetDealProgressDto;
-};
-
-export type GetWorkspaceDealDto = {
+export type GetDealDto = {
    id: number;
    name: string;
    sellerName?: string;
@@ -35,17 +24,42 @@ export type GetWorkspaceDealDto = {
    dealIndustry: GetDealIndustryDto;
    dealProgress: GetDealProgressDto;
    dealStatus: GetDealStatusDto;
-   organizationCompleRole: GetOrganizationCompanyRoleDto;
-   dealPermissions: number[];
 };
 
-export type InsertUpdateDealDto = {
+export type GetUserDealDto = {
+   id: number;
+   name: string;
+   evRangeLow: number;
+   createdOn: string;
+   organizationMember: GetOrganizationMemberDto;
+   organizationCompany: GetOrganizationCompanyDto;
+   dealPriority: GetDealPriorityDto;
+   dealProgress: GetDealProgressDto;
+};
+
+export type GetWorkspaceDealDto = {
+   organizationCompleRole: GetOrganizationCompanyRoleDto;
+   dealPermissions: number[];
+} & GetDealDto;
+
+export type InsertDealDto = {
    name: string;
    sellerName?: string;
    evRangeLow: number;
    evRangeHigh: number;
    organizationMemberId: number;
    organizationCompanyId: number;
+   dealIndustryId: number;
+   dealPriorityId: number;
+   targetCloseDate: string;
+};
+
+export type UpdateDealInfoDto = {
+   name: string;
+   sellerName?: string;
+   evRangeLow: number;
+   evRangeHigh: number;
+   organizationMemberId: number;
    dealIndustryId: number;
    dealPriorityId: number;
    targetCloseDate: string;

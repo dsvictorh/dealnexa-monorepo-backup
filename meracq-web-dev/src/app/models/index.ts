@@ -1,6 +1,7 @@
 export * from './app-user.model';
 export * from './base.model';
 export * from './deal.model';
+export * from './deal-access.model';
 export * from './deal-industry.model';
 export * from './deal-permission.model';
 export * from './deal-priority.model';

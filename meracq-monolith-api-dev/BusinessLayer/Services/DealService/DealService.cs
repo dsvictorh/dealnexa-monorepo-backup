@@ -105,7 +105,7 @@ namespace BusinessLayer.Services
                     .Select(otm => (int?)otm.OrganizationCompanyRoleId)
                  ).MaxAsync();
 
-            var companyRole = EntityValues.OrganizationCompanyRoles.GetValueOrDefault(companyRoleId ?? 0);
+            var organizationCompanyRole = EntityValues.OrganizationCompanyRoles.GetValueOrDefault(companyRoleId ?? 0);
 
             var dealPermissions = await this._context.DealUserPermission.Query
                 .Where(dup => dup.DealUser.DealId == command.DealId
@@ -115,7 +115,7 @@ namespace BusinessLayer.Services
                 .ToListAsync();
 
             var result = deal.Adapt<WorkspaceDealResult>();
-            result.OrganizationCompanyRole = companyRole.Adapt<OrganizationCompanyRoleResult>();
+            result.OrganizationCompanyRole = organizationCompanyRole.Adapt<OrganizationCompanyRoleResult>();
             result.DealPemissions = dealPermissions;
 
             return result;
@@ -162,6 +162,7 @@ namespace BusinessLayer.Services
         {
             var deal = await _context.Deal.Query
                 .Include(d => d.OrganizationMember.AppUser)
+                .Include(d => d.OrganizationCompany)
                 .FirstOrDefaultAsync(d => d.Id == command.DealId
                     && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
 

@@ -1,0 +1,24 @@
+@import '@meracq/functions';
+
+.ev-range {
+   display: grid;
+   grid-template-columns: 1fr 0.5rem 1fr;
+   gap: 2rem;
+
+   .mobile-mini({
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+
+      meracq-textbox:first-child ::ng-deep meracq-form-control {
+         margin-bottom: 0;
+      }
+   });
+
+   i {
+      margin-top: 4rem;
+
+      .mobile-mini({
+         display: none;
+      });
+   }
+}

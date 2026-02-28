@@ -31,8 +31,8 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        [Route("{dealId:int}/workspace")]
-        public async Task<ActionResult<ApiResponse>> GetWorkspaceDeal(int dealId)
+        [Route("{dealId:long}/workspace")]
+        public async Task<ActionResult<ApiResponse>> GetWorkspaceDeal(long dealId)
         {
             var response = new ApiResponse();
 
@@ -42,7 +42,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiResponse>> InsertDeal(InsertUpdateDealInfoDto data)
+        public async Task<ActionResult<ApiResponse>> InsertDeal(InsertDealDto data)
         {
             var response = new ApiResponse();
 
@@ -52,9 +52,9 @@ namespace WebApi.Controllers
         }
 
         [HttpPatch]
-        [Route("{dealId:int}/info")]
+        [Route("{dealId:long}/info")]
         [AuthorizeDeal]
-        public async Task<ActionResult<ApiResponse>> UpdateDealInfo(InsertUpdateDealInfoDto data, int dealId)
+        public async Task<ActionResult<ApiResponse>> UpdateDealInfo(UpdateDealInfoDto data, long dealId)
         {
             var response = new ApiResponse();
 

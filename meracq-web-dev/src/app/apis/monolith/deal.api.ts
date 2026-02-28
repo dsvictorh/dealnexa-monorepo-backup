@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-import { FilterUserDealsDto, InsertUpdateDealDto } from '@meracq/common/dtos';
+import { FilterUserDealsDto, InsertDealDto, UpdateDealInfoDto } from '@meracq/common/dtos';
 import { IApiResponse } from '@meracq/common/interfaces';
 import { HttpService } from '@meracq/services';
 
@@ -24,11 +24,11 @@ export class DealApi {
       return this.httpService.get(`${this._baseUrl(organizationId)}/${dealId}/workspace`, { accessToken: true });
    }
 
-   public insertDeal(organizationId: number, data: InsertUpdateDealDto): Observable<IApiResponse> {
+   public insertDeal(organizationId: number, data: InsertDealDto): Observable<IApiResponse> {
       return this.httpService.post(this._baseUrl(organizationId), data, { accessToken: true });
    }
 
-   public updateDeal(organizationId: number, dealId: number, data: InsertUpdateDealDto): Observable<IApiResponse> {
+   public updateDealInfo(organizationId: number, dealId: number, data: UpdateDealInfoDto): Observable<IApiResponse> {
       return this.httpService.patch(`${this._baseUrl(organizationId)}/${dealId}/info`, data, {
          accessToken: true
       });

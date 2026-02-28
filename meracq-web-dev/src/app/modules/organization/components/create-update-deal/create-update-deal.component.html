@@ -1,0 +1,125 @@
+@let messages = dealValidations();
+@let title = `${deal()?.id == null ? 'Add New' : 'Edit'} Deal`;
+
+<meracq-side-panel
+   [open]="open()"
+   [panelTitle]="title"
+   (openChange)="openChange.emit($event)">
+   <meracq-form (formSubmit)="handleCreateDealModalSubmit()">
+      <meracq-textbox
+         id="create-update-deal-name"
+         label="Name"
+         name="name"
+         type="text"
+         [messages]="messages['name']"
+         [required]="true"
+         [(value)]="dealName"
+         (input)="cleanValidation('name')" />
+      <meracq-textbox
+         id="create-update-deal-seller-name"
+         label="Seller Name"
+         name="sellerName"
+         type="text"
+         [messages]="messages['sellerName']"
+         [(value)]="dealSellerName"
+         (input)="cleanValidation('sellerName')" />
+      <div class="ev-range">
+         <meracq-textbox
+            icon="attach_money"
+            id="create-update-deal-ev-range-low"
+            label="Estimated Value"
+            name="evRangeLow"
+            type="number"
+            [messages]="messages['evRangeLow']"
+            [required]="true"
+            [(value)]="dealEvRangeLow"
+            (input)="cleanValidation('evRangeLow')" />
+         <i>-</i>
+         <meracq-textbox
+            icon="attach_money"
+            id="create-update-deal-ev-range-high"
+            name="evRangeHigh"
+            type="number"
+            [messages]="messages['evRangeHigh']"
+            [required]="true"
+            [topSpaceOnNoLabel]="true"
+            [(value)]="dealEvRangeHigh"
+            (input)="cleanValidation('evRangeHigh')" />
+      </div>
+      <meracq-datepicker
+         id="create-update-deal-target-close-date"
+         label="Target Close Date"
+         name="targetCloseDate"
+         [messages]="messages['targetCloseDate']"
+         [required]="true"
+         [(value)]="dealTargetCloseDate"
+         (valueChange)="cleanValidation('targetCloseDate')" />
+      <meracq-typeahead
+         descriptionKey="appUser.username"
+         id="create-update-deal-owner"
+         label="Owner"
+         labelKey="appUser.authName"
+         name="owner"
+         postLabelKey="organizationRole.name"
+         [messages]="messages['organizationMemberId']"
+         [required]="true"
+         [searchFunction]="searchOrganizationMembers.bind(this)"
+         [(value)]="dealOrganizationMember"
+         (input)="cleanValidation('organizationMemberId')" />
+      @if (deal()?.id == null) {
+         <meracq-typeahead
+            id="create-update-deal-company"
+            label="Porfolio Company"
+            labelKey="name"
+            name="portfolioCompany"
+            [messages]="messages['organizationCompanyId']"
+            [required]="true"
+            [searchFunction]="searchOrganizationCompanies.bind(this)"
+            [(value)]="dealOrganizationCompany"
+            (input)="cleanValidation('organizationCompanyId')" />
+      }
+
+      <meracq-typeahead
+         id="create-update-deal-industry"
+         label="Industry"
+         labelKey="label"
+         name="industry"
+         [deference]="null"
+         [messages]="messages['dealIndustryId']"
+         [required]="true"
+         [searchFunction]="searchDealIndustries.bind(this)"
+         [searchOnEmpty]="true"
+         [(value)]="dealIndustry"
+         (valueChange)="cleanValidation('dealIndustryId')" />
+      <meracq-select
+         id="create-update-update-member-role"
+         inputKey="value"
+         label="Role"
+         labelKey="label"
+         name="role"
+         outputKey="value"
+         [messages]="messages['dealPriorityId']"
+         [options]="dealPriorityOptions"
+         [required]="true"
+         [(value)]="dealPriorityId"
+         (change)="cleanValidation('dealPriorityId')" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="openChange.emit(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            Save Deal
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-side-panel>

@@ -149,7 +149,7 @@ namespace Meracq.Net.Sdk.Auth
                 if (authorizeDeal != null)
                 {
                     //Validate the presence and format of dealId in route parameters 
-                    var routeHasDealId = routeValues.TryGetValue("organizationCompanyId", out var dealIdValue);
+                    var routeHasDealId = routeValues.TryGetValue("dealId", out var dealIdValue);
                     if (!routeHasDealId || !long.TryParse(dealIdValue?.ToString() ?? string.Empty, out var dealId))
                     {
                         throw new ArgumentException($"Misconfigured controller: action {controllerName}.{actionName} requires route value 'dealId' of type long in order to use {nameof(AuthorizeDealAttribute)}");

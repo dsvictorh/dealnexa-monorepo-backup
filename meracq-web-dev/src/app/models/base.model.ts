@@ -1,3 +1,5 @@
+import { parse } from 'date-fns';
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any to ensure all objects with constructor fit the type
 type Constructable = new (...args: any[]) => unknown;
 
@@ -17,26 +19,29 @@ export class BaseModel {
 
    protected init(
       data: PropObject | null,
-      props: Record<string, [prop: Prop, descriptors?: { isArray?: boolean; isDictionary?: boolean }]>
+      props: Record<
+         string,
+         [prop: Prop, descriptors?: { isArray?: boolean; isDictionary?: boolean; isDateOnly?: boolean }]
+      >
    ): void {
       // Deep copy values
       data = data ? JSON.parse(JSON.stringify(data)) : {};
 
       // Iterate over all properties of derived class to ensure the model's structure
       for (const key in props) {
-         const [prop, { isArray = false, isDictionary = false } = {}] = props[key];
+         const [prop, { isArray = false, isDictionary = false, isDateOnly = false } = {}] = props[key];
          const obj = this as Record<string, unknown>;
 
          if (isDictionary) {
             const subObj = {} as Record<string, unknown>;
             const subData = data[key] as Dictionary;
             for (const subkey in subData) {
-               this.initializeProp(subObj, subkey, subData[subkey], prop, isArray);
+               this.initializeProp(subObj, subkey, subData[subkey], prop, isArray, isDateOnly);
             }
 
             obj[key] = subObj;
          } else {
-            this.initializeProp(obj, key, data[key], prop, isArray);
+            this.initializeProp(obj, key, data[key], prop, isArray, isDateOnly);
          }
       }
    }
@@ -46,21 +51,26 @@ export class BaseModel {
       key: string,
       value: unknown,
       prop: Prop,
-      isArray: boolean
+      isArray: boolean,
+      isDateOnly: boolean
    ): void {
       if (isArray) {
-         obj[key] = (value as unknown[])?.map((item: unknown) => this.getNewProp(item, prop)) ?? [];
+         obj[key] = (value as unknown[])?.map((item: unknown) => this.getNewProp(item, prop, isDateOnly)) ?? [];
       } else {
-         obj[key] = this.getNewProp(value, prop);
+         obj[key] = this.getNewProp(value, prop, isDateOnly);
       }
    }
 
-   private getNewProp(value: unknown, type?: Prop): unknown {
+   private getNewProp(value: unknown, type: Prop, isDateOnly: boolean): unknown {
       if (BaseModel._primitives.includes(type as Primitive)) {
          return value ?? null;
       }
 
       if (type == Date) {
+         if (isDateOnly && typeof value == 'string') {
+            return parse(value, 'yyyy-MM-dd', new Date());
+         }
+
          return value != null ? new Date(value as number | string | Date) : null;
       }
 

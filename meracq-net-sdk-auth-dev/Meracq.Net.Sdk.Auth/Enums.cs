@@ -53,24 +53,24 @@
         /// <summary>
         /// No deal permission
         /// </summary>
-        None,
-        OverviewView,
-        ApprovalsView,
-        ApprovalsCreateEdit,
-        ApprovalsDelete,
-        DueDiligenceView,
-        DueDiligenceCreateEdit,
-        DueDiligenceDelete,
-        DueDiligenceManageCategories,
-        DueDiligenceAnnotateDocuments,
-        DocumentsView,
-        DocumentsUpload,
-        DocumentsDelete,
-        FinancialView,
-        CommunicationView,
-        CommunicationComment,
-        AuditTrailView,
-        PostCloseView
+        None = 0,
+        OverviewView = 1,
+        ApprovalsView = 2,
+        ApprovalsCreateEdit = 3,
+        ApprovalsDelete = 4,
+        DueDiligenceView = 5,
+        DueDiligenceCreateEdit = 6,
+        DueDiligenceDelete = 7,
+        DueDiligenceManageCategories = 8,
+        DueDiligenceAnnotateDocuments = 9,
+        DocumentsView = 10,
+        DocumentsUpload = 11,
+        DocumentsDelete = 12,
+        FinancialView = 13,
+        CommunicationView = 14,
+        CommunicationComment = 15,
+        AuditTrailView = 16,
+        PostCloseView = 17
     }
 }
 

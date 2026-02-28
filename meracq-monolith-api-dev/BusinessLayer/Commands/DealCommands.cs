@@ -8,7 +8,7 @@
     public class GetWorkspaceDeal : AuthorizeCommand
     {
         public required int AppUserId { get; set; }
-        public required int DealId { get; set; }
+        public required long DealId { get; set; }
     }
 
     public class InsertDeal : AuthorizeCommand
@@ -35,6 +35,6 @@
         public required int OrganizationMemberId { get; set; }
         public required int DealIndustryId { get; set; }
         public required int DealPriorityId { get; set; }
-        public required DateTime TargetCloseDate { get; set; }
+        public required DateOnly TargetCloseDate { get; set; }
     }
 }

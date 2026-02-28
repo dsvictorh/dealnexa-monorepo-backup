@@ -1,10 +1,25 @@
 @import '@meracq/functions';
 
+.sticky {
+   position: sticky;
+   top: 12.2rem;
+   margin-bottom: 0.5rem;
+   z-index: 1;
+
+   .mobile({
+      position: static;
+   });
+}
+
 header {
    display: flex;
    gap: 2rem;
    flex-wrap: wrap;
    align-items: center;
+   z-index: 1;
+   background: var(--color-gray-6);
+   margin: 0 -1rem;
+   padding: 0 1rem;
 
    p {
       display: flex;
@@ -26,11 +41,17 @@ header {
       gap: 0.8rem;
       align-items: center;
       position: relative;
+      padding: 0.2rem;
 
       meracq-icon {
          font-size: 3rem;
          font-weight: 200;
          cursor: pointer;
+         .transition(color 0.1s linear);
+
+         &:hover {
+            color: var(--color-gray-2);
+         }
       }
 
       meracq-floating-panel {
@@ -55,6 +76,9 @@ header {
 .tabs {
    display: flex;
    align-items: flex-end;
+   background: var(--color-gray-6);
+   margin: 0 -1rem;
+   padding: 0 1rem;
 
    ul {
       display: flex;
@@ -99,6 +123,7 @@ header {
       box-shadow: -2rem -2rem 1.5rem 2.3rem var(--color-gray-6);
 
       meracq-icon {
+         margin: 0 0.2rem;
          font-size: 2.6rem;
          font-weight: 100;
          cursor: pointer;

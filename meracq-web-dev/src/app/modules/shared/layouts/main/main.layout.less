@@ -43,7 +43,7 @@ nav.main {
       }
 
       .scrollable {
-         padding: 0 0.2rem 0 1rem;
+         padding: 0.2rem 0.2rem 0.2rem 1rem;
       }
 
       .logo {
@@ -123,7 +123,7 @@ nav.main {
       overflow-x: hidden;
       scrollbar-gutter: stable;
       height: 100%;
-      padding: 0 5rem;
+      padding: 0.2rem 5rem;
       .transition(~'padding 0.3s ease-out');
 
       .mobile({
@@ -172,19 +172,14 @@ nav.main {
    /* Organization Menu List Item */
    li {
       font-size: 2rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-
-      .mobile({
-         font-size: 1.5rem;
-      });
-
       &:not(:last-child) {
          margin-bottom: 1rem;
       }
 
       a {
+         white-space: nowrap;
+         overflow: hidden;
+         text-overflow: ellipsis;
          display: flex;
          align-items: center;
          gap: 2.5rem;
@@ -241,8 +236,7 @@ main {
    }
 
    header {
-      padding: 4rem 1rem 1rem;
-      margin-bottom: 3rem;
+      padding: 4rem 1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;

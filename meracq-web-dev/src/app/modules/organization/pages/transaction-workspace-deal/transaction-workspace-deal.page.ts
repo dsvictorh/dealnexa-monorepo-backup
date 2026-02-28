@@ -14,9 +14,15 @@ import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { DealApi } from '@meracq/apis';
 import { GetWorkspaceDealDto } from '@meracq/common/dtos';
-import { DealProgresses, dealProgressLabels, DealStatusses, MessageTypes } from '@meracq/common/enums';
+import {
+   DealPermissions,
+   DealProgresses,
+   dealProgressLabels,
+   MessageTypes,
+   OrganizationCompanyRoles
+} from '@meracq/common/enums';
 import { handleWheelScroll } from '@meracq/common/utils';
-import { Deal } from '@meracq/models';
+import { Deal, DealAccess } from '@meracq/models';
 import { State } from '@meracq/state';
 
 @Component({
@@ -28,19 +34,26 @@ import { State } from '@meracq/state';
 })
 export class TransactionWorkspaceDealPage implements OnDestroy {
    public readonly deal = signal<Deal>(null);
-   public readonly dealPermissions = signal<number[]>([]);
+   public readonly dealAccess = signal<DealAccess>(null);
    public readonly dealMenuOpen = signal<boolean>(false);
    public readonly activeTab = signal<string>('overview');
    public readonly tabsContainerIsLeft = signal<boolean>(false);
    public readonly tabsContainerIsRight = signal<boolean>(false);
+   public readonly editDealModalOpen = signal(false);
 
    public readonly tabsContainerRef = viewChild<ElementRef>('tabsContainer');
 
    public readonly organizationId: number;
    public readonly toggleMenu: Record<string, string>;
-   public readonly tabs: { id: string; title: string; blockedUntil?: DealProgresses }[];
-   public readonly DealStatusses = DealStatusses;
+   public readonly tabs: {
+      id: string;
+      title: string;
+      dealPermission: DealPermissions;
+      blockedUntil?: DealProgresses;
+   }[];
    public readonly DealProgresses = DealProgresses;
+   public readonly DealPermissions = DealPermissions;
+   public readonly OrganizationCompanyRoles = OrganizationCompanyRoles;
    public readonly MessageTypes = MessageTypes;
    public readonly dealProgressLabels = dealProgressLabels;
 
@@ -61,42 +74,51 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
       this.tabs = [
          {
             id: 'overview',
-            title: 'Overview'
+            title: 'Overview',
+            dealPermission: DealPermissions.OverviewView
          },
          {
             id: 'approvals',
-            title: 'Approvals'
+            title: 'Approvals',
+            dealPermission: DealPermissions.ApprovalsView
          },
          {
             id: 'dilligence',
             title: 'Due Dilligence',
+            dealPermission: DealPermissions.DueDiligenceView,
             blockedUntil: DealProgresses.LOIExclusivity
          },
          {
             id: 'documents',
-            title: 'Documents'
+            title: 'Documents',
+            dealPermission: DealPermissions.DocumentsView
          },
          {
             id: 'financial',
-            title: 'Financials'
+            title: 'Financials',
+            dealPermission: DealPermissions.FinancialView
          },
          {
             id: 'communication',
-            title: 'Communication'
+            title: 'Communication',
+            dealPermission: DealPermissions.CommunicationView
          },
          {
             id: 'postclose',
             title: 'Post-Close Integration',
-            blockedUntil: DealProgresses.PostCloseIntegration
+            blockedUntil: DealProgresses.PostCloseIntegration,
+            dealPermission: DealPermissions.PostCloseView
          },
          {
             id: 'stakeholders',
             title: 'Stakeholders',
+            dealPermission: DealPermissions.None,
             blockedUntil: DealProgresses.LOIExclusivity
          },
          {
             id: 'members',
-            title: 'Members'
+            title: 'Members',
+            dealPermission: DealPermissions.None
          }
       ];
 
@@ -137,10 +159,14 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
 
       const dealData = response.data as GetWorkspaceDealDto;
       const deal = new Deal(dealData);
+      const dealAccess = new DealAccess({
+         ...dealData,
+         organizationRole: this.state.activeOrganization.value.organizationRole
+      });
 
       this.state.siteTitle.value = deal.name;
+      this.dealAccess.set(dealAccess);
       this.deal.set(deal);
-      this.dealPermissions.set(dealData.dealPermissions);
    }
 
    public handleWheelScroll(e: WheelEvent): void {
@@ -153,6 +179,11 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
       const scroll = element.clientWidth * direction;
       element.scrollLeft += scroll;
       this.calculateTabsContainerLeftRight();
+   }
+
+   public handleDealChange(deal: Deal): void {
+      this.deal.set(deal);
+      this.state.siteTitle.value = deal.name;
    }
 
    private calculateTabsContainerLeftRight(): void {

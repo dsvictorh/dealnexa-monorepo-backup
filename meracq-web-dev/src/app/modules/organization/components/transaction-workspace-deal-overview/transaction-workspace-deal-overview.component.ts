@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { Deal } from '@meracq/models';
+import { DealPermissions, dealProgressOptions, OrganizationCompanyRoles } from '@meracq/common/enums';
+import { Deal, DealAccess } from '@meracq/models';
 
 @Component({
    selector: 'meracq-transaction-workspace-deal-overview',
@@ -11,4 +12,9 @@ import { Deal } from '@meracq/models';
 })
 export class TransactionWorkspaceDealOverviewComponent {
    public readonly deal = input.required<Deal>();
+   public readonly dealAccess = input.required<DealAccess>();
+
+   public readonly DealPermissions = DealPermissions;
+   public readonly OrganizationCompanyRoles = OrganizationCompanyRoles;
+   public dealProgressOptions = dealProgressOptions;
 }

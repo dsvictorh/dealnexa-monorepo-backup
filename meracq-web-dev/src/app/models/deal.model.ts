@@ -29,7 +29,7 @@ export class Deal extends BaseModel {
          sellerName: [String],
          evRangeLow: [Number],
          evRangeHigh: [Number],
-         targetCloseDate: [Date],
+         targetCloseDate: [Date, { isDateOnly: true }],
          createdOn: [Date],
          organizationMember: [OrganizationMember],
          organizationCompany: [OrganizationCompany],

@@ -26,7 +26,7 @@
       "gen:module": "cd src/app/modules && ng generate module --routing",
       "gen:component": "ng generate component --type component",
       "gen:page": "ng generate component --type page --skip-tests",
-      "gen:pipe": "ng generate pipe",
+      "gen:pipe": "ng generate pipe --flat false",
       "gen:directive": "ng generate directive --type directive --flat false",
       "gen:shared:component": "cd src/app/modules/shared/components && ng generate component --type component",
       "gen:shared:layout": "cd src/app/modules/shared/layouts && ng generate component --type layout --skip-tests",

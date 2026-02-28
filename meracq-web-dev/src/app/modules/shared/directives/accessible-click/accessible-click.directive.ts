@@ -51,6 +51,9 @@ export class AccessibleClickDirective {
       }
 
       if (!this.enabled()) {
+         if (e.key != 'Tab') {
+            e.preventDefault();
+         }
          return;
       }
 

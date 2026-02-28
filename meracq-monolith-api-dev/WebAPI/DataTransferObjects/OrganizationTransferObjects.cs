@@ -4,7 +4,7 @@ namespace WebApi.DataTransferObjects
 {
     public class GetUserOrganizationDto : GetOrganizationDto
     {
-        public OrganizationRoles OrganizationRole { get; set; }
+        public OrganizationRoles? OrganizationRole { get; set; }
     }
 
     public class GetOrganizationDto
