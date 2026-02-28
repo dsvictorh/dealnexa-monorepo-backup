@@ -8,7 +8,8 @@ import { TransactionWorskpacePage } from './pages/transaction-worskpace/transact
 const routes: Routes = [
    {
       path: '',
-      component: DashboardPage
+      component: DashboardPage,
+      data: { title: 'Overview' }
    },
    {
       path: 'workspace',

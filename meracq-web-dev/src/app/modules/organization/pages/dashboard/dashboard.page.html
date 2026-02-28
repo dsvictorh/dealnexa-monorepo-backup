@@ -1,1 +1,66 @@
-<p>dashboard works!</p>
+@let organization = activeOrganization();
+
+<meracq-panel-grid [columns]="1">
+   <meracq-panel class="summary">
+      <h2>Summary</h2>
+      <ul>
+         <li>
+            <h5>Organization Name</h5>
+            <figure>
+               <meracq-icon icon="card_travel" />
+               <span>{{ organization.name }}</span>
+            </figure>
+         </li>
+         <li>
+            <h5>Owner</h5>
+            <figure>
+               <meracq-icon icon="group" />
+               <span>{{ organization.appUser.authName }}</span>
+            </figure>
+         </li>
+         <li>
+            <h5>Date Created</h5>
+            <figure>
+               <meracq-icon icon="calendar_month" />
+               <span>{{ organization.createdOn | toDisplayDate }}</span>
+            </figure>
+         </li>
+      </ul>
+   </meracq-panel>
+   <meracq-panel class="cards">
+      <ul>
+         <li>
+            <a [routerLink]="`/organization/${organization.url}/workspace`">
+               <h5 class="label">Transaction Workspace</h5>
+               <meracq-icon icon="local_atm" />
+            </a>
+         </li>
+         @if (organization.organizationRole == OrganizationRoles.Admin) {
+            <li>
+               <a [routerLink]="`/organization/${organization.url}/admin/companies`">
+                  <h5 class="label">Portfolio Companies</h5>
+                  <meracq-icon icon="card_travel" />
+               </a>
+            </li>
+            <li>
+               <a [routerLink]="`/organization/${organization.url}/admin/members`">
+                  <h5 class="label">Members</h5>
+                  <meracq-icon icon="person" />
+               </a>
+            </li>
+            <li>
+               <a [routerLink]="`/organization/${organization.url}/admin/teams`">
+                  <h5 class="label">Teams</h5>
+                  <meracq-icon icon="group" />
+               </a>
+            </li>
+            <li>
+               <a [routerLink]="`/organization/${organization.url}/admin/settings`">
+                  <h5 class="label">Settings</h5>
+                  <meracq-icon icon="settings" />
+               </a>
+            </li>
+         }
+      </ul>
+   </meracq-panel>
+</meracq-panel-grid>

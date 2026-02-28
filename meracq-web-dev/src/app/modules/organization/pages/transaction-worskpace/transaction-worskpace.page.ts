@@ -5,8 +5,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { DealApi } from '@meracq/apis';
 import { GetUserDealDto } from '@meracq/common/dtos';
-import { DealStatusses } from '@meracq/common/enums';
-import { Deal } from '@meracq/models';
+import { DealStatusses, OrganizationRoles } from '@meracq/common/enums';
+import { Deal, UserOrganization } from '@meracq/models';
 import { State } from '@meracq/state';
 
 @Component({
@@ -21,14 +21,15 @@ export class TransactionWorskpacePage implements OnInit {
    public readonly createDealModalOpen = signal(false);
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
+   public readonly activeOrganization: UserOrganization;
+   public OrganizationRoles = OrganizationRoles;
 
    private readonly route = inject(ActivatedRoute);
    private readonly router = inject(Router);
    private readonly state = inject(State);
    private readonly dealApi = inject(DealApi);
    public constructor() {
-      this.organizationId = this.state.activeOrganization.value.id;
+      this.activeOrganization = this.state.activeOrganization.value;
    }
 
    public ngOnInit(): void {
@@ -44,8 +45,8 @@ export class TransactionWorskpacePage implements OnInit {
          this.loading.set(true);
 
          const response = await firstValueFrom(
-            this.dealApi.listUserDeals(this.organizationId, {
-               dealStatusId: [DealStatusses.Active, DealStatusses.Discontinued]
+            this.dealApi.listUserDeals(this.activeOrganization.id, {
+               dealStatusId: [DealStatusses.Active, DealStatusses.Paused]
             })
          );
 

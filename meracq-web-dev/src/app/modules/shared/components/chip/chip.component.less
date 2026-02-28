@@ -7,6 +7,13 @@
    text-overflow: ellipsis;
    white-space: nowrap;
    font-size: 1.3rem;
+   cursor: default;
+
+   &.empty {
+      border: solid 0.1rem var(--color-gray-2);
+      background: var(--color-gray-5);
+      padding: 0.9rem;
+   }
 
    &.neutral {
       background: var(--color-gray-4);

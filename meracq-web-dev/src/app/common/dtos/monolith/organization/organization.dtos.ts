@@ -5,6 +5,7 @@ export type GetUserOrganizationDto = {
    name: string;
    url: string;
    appUser: GetAppUserDto;
+   createdOn: string;
    organizationRoleId?: number;
 };
 

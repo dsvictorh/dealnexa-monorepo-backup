@@ -1,1 +1,1 @@
-export type LevelColor = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+export type LevelColor = 'empty' | 'neutral' | 'info' | 'success' | 'warning' | 'danger';

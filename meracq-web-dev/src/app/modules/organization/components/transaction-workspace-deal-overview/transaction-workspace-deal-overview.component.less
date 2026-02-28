@@ -96,6 +96,14 @@
             }
          }
 
+         &.disabled {
+            filter: grayscale(0.7);
+
+            i {
+               animation: none;
+            }
+         }
+
          &.finished i {
             border-color: var(--color-green-3);
             background: var(--color-green-3);

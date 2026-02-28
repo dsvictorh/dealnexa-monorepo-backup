@@ -1,0 +1,92 @@
+@import '@meracq/functions';
+
+.summary ul {
+   display: flex;
+   gap: 4rem;
+   flex-wrap: wrap;
+   max-width: 95rem;
+
+   .mobile-mini({
+        flex-direction: column;
+        gap: 3rem;
+    });
+
+   li {
+      max-width: 100%;
+      width: 20rem;
+   }
+
+   figure {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+
+      meracq-icon {
+         font-size: 2rem;
+         font-weight: 200;
+      }
+   }
+
+   h5,
+   span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.3rem;
+   }
+}
+
+.cards {
+   h2 {
+      .mobile({
+            text-align: center
+        });
+   }
+
+   ul {
+      gap: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+
+      li {
+         text-align: center;
+         display: flex;
+         flex-flow: column;
+         border-top: 1.7rem solid var(--color-primary);
+         box-sizing: border-box;
+         border-radius: 1rem;
+         background-color: var(--color-gray-6);
+         width: 17rem;
+         height: 15rem;
+         box-shadow: 1px 1px 1px 1px rgba(0, 0, 0, 0.1);
+
+         .tablet({
+            width: 20rem;
+         });
+
+         .mobile({
+            width: 100%;
+            box-shadow: 1px 4px 4px 0px rgba(0, 0, 0, 0.2);
+         });
+      }
+
+      a {
+         padding: 2rem;
+         display: flex;
+         flex-direction: column;
+         justify-content: space-between;
+         text-decoration: none;
+      }
+
+      meracq-icon {
+         font-size: 6rem;
+         font-weight: 200;
+      }
+
+      h5 {
+         font-weight: 700;
+         height: 2.9rem;
+         margin-bottom: 0;
+      }
+   }
+}

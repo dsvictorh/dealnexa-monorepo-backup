@@ -8,6 +8,9 @@
       [routerLink]="!disabled() ? link() : null"
       (click)="handleClick($event)"
       (keydown.space)="handleSpacebar()">
+      @if (iconLeft()) {
+         <meracq-icon [icon]="iconLeft()" />
+      }
       <ng-container *ngTemplateOutlet="content" />
       @if (loading()) {
          <i></i>

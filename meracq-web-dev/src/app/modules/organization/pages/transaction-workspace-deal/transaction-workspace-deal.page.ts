@@ -1,6 +1,7 @@
 import {
    ChangeDetectionStrategy,
    Component,
+   computed,
    effect,
    ElementRef,
    inject,
@@ -13,16 +14,17 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 
 import { DealApi } from '@meracq/apis';
-import { GetWorkspaceDealDto } from '@meracq/common/dtos';
+import { GetDealStatusDto, GetWorkspaceDealDto } from '@meracq/common/dtos';
 import {
    DealPermissions,
    DealProgresses,
    dealProgressLabels,
+   DealStatusses,
    MessageTypes,
    OrganizationCompanyRoles
 } from '@meracq/common/enums';
 import { handleWheelScroll } from '@meracq/common/utils';
-import { Deal, DealAccess } from '@meracq/models';
+import { Deal, DealAccess, DealStatus } from '@meracq/models';
 import { State } from '@meracq/state';
 
 @Component({
@@ -40,6 +42,8 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
    public readonly tabsContainerIsLeft = signal<boolean>(false);
    public readonly tabsContainerIsRight = signal<boolean>(false);
    public readonly editDealModalOpen = signal(false);
+   public readonly loading = signal(false);
+   public readonly canEdit = computed(() => this.deal().dealStatus.id == DealStatusses.Active);
 
    public readonly tabsContainerRef = viewChild<ElementRef>('tabsContainer');
 
@@ -51,6 +55,7 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
       dealPermission: DealPermissions;
       blockedUntil?: DealProgresses;
    }[];
+   public readonly DealStatusses = DealStatusses;
    public readonly DealProgresses = DealProgresses;
    public readonly DealPermissions = DealPermissions;
    public readonly OrganizationCompanyRoles = OrganizationCompanyRoles;
@@ -169,6 +174,31 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
       this.deal.set(deal);
    }
 
+   public handleEditDealClick(): void {
+      this.editDealModalOpen.set(true);
+      this.dealMenuOpen.set(false);
+   }
+
+   public handlePauseDealClick(): void {
+      this.pauseDeal();
+      this.dealMenuOpen.set(false);
+   }
+
+   public handleResumeDealClick(): void {
+      this.resumeDeal();
+      this.dealMenuOpen.set(false);
+   }
+
+   public handleMarkDiscontinuedClick(): void {
+      this.discontinueDeal();
+      this.dealMenuOpen.set(false);
+   }
+
+   public handleArchiveDealClick(): void {
+      this.archiveDeal();
+      this.dealMenuOpen.set(false);
+   }
+
    public handleWheelScroll(e: WheelEvent): void {
       handleWheelScroll(e);
       this.calculateTabsContainerLeftRight();
@@ -192,5 +222,88 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
          this.tabsContainerIsLeft.set(element.scrollLeft < 5);
          this.tabsContainerIsRight.set(element.scrollLeft + element.clientWidth >= element.scrollWidth - 5);
       }, 250);
+   }
+
+   private async pauseDeal(): Promise<void> {
+      if (this.loading()) {
+         return;
+      }
+
+      try {
+         this.loading.set(true);
+         const response = await firstValueFrom(this.dealApi.pauseDeal(this.organizationId, this.deal().id));
+
+         if (!response.success) {
+            return;
+         }
+
+         this.state.siteMessage.value = { text: 'Deal has been paused. Editting disabled', type: MessageTypes.Warning };
+         const dealStatus = new DealStatus(response.data as GetDealStatusDto);
+
+         this.deal.update((prev) => new Deal({ ...prev, dealStatus }));
+      } finally {
+         this.loading.set(false);
+      }
+   }
+
+   private async resumeDeal(): Promise<void> {
+      if (this.loading()) {
+         return;
+      }
+
+      try {
+         this.loading.set(true);
+         const response = await firstValueFrom(this.dealApi.resumeDeal(this.organizationId, this.deal().id));
+
+         if (!response.success) {
+            return;
+         }
+
+         const dealStatus = new DealStatus(response.data as GetDealStatusDto);
+         this.deal.update((prev) => new Deal({ ...prev, dealStatus }));
+         this.state.siteMessage.value = { text: 'Deal has been resumed. Editting enabled', type: MessageTypes.Success };
+      } finally {
+         this.loading.set(false);
+      }
+   }
+
+   private async discontinueDeal(): Promise<void> {
+      if (this.loading()) {
+         return;
+      }
+
+      try {
+         this.loading.set(true);
+         const response = await firstValueFrom(this.dealApi.discontinueDeal(this.organizationId, this.deal().id));
+
+         if (!response.success) {
+            return;
+         }
+
+         const dealStatus = new DealStatus(response.data as GetDealStatusDto);
+         this.deal.update((prev) => new Deal({ ...prev, dealStatus }));
+      } finally {
+         this.loading.set(false);
+      }
+   }
+
+   private async archiveDeal(): Promise<void> {
+      if (this.loading()) {
+         return;
+      }
+
+      try {
+         this.loading.set(true);
+         const response = await firstValueFrom(this.dealApi.archiveDeal(this.organizationId, this.deal().id));
+
+         if (!response.success) {
+            return;
+         }
+
+         const dealStatus = new DealStatus(response.data as GetDealStatusDto);
+         this.deal.update((prev) => new Deal({ ...prev, dealStatus }));
+      } finally {
+         this.loading.set(false);
+      }
    }
 }

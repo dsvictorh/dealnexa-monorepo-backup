@@ -1,3 +1,5 @@
+<!-- eslint-disable @angular-eslint/template/cyclomatic-complexity -- Deal parent page requires lots of conditions -->
+
 @if (deal()) {
    @let hasWriteAccess =
       dealAccess() | hasAccess: { role: OrganizationCompanyRoles.Write };
@@ -22,22 +24,50 @@
                   globalClickId="workspace-deal-menu"
                   [(active)]="dealMenuOpen">
                   <ul>
-                     <li
-                        [accessibleClick]="true"
-                        (accessibleClick)="
-                           editDealModalOpen.set(true); dealMenuOpen.set(false)
-                        ">
-                        Edit Deal
-                     </li>
-                     <li>Pause Deal</li>
-                     <li>Mark Discontinued</li>
+                     @if (canEdit()) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleEditDealClick()">
+                           Edit Deal
+                        </li>
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handlePauseDealClick()">
+                           Pause Deal
+                        </li>
+                     } @else if (deal().dealStatus.id == DealStatusses.Paused) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleResumeDealClick()">
+                           Resume Deal
+                        </li>
+                     }
+
+                     @if (deal().dealStatus.id < DealStatusses.Discontinued) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleMarkDiscontinuedClick()">
+                           Mark Discontinued
+                        </li>
+                     } @else if (deal().dealStatus.id == DealStatusses.Discontinued) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleArchiveDealClick()">
+                           Archive Deal
+                        </li>
+                     }
                   </ul>
                </meracq-floating-panel>
             }
 
-            <meracq-chip
-               [color]="deal() | progressColor"
-               [text]="deal().dealProgress.name" />
+            @if (canEdit()) {
+               <meracq-chip
+                  [color]="deal() | progressColor"
+                  [text]="deal().dealProgress.name" />
+            } @else {
+               <meracq-chip color="empty" [text]="deal().dealStatus.name" />
+            }
+
             <meracq-chip
                [color]="deal() | priorityColor"
                [text]="deal().dealPriority.name" />
@@ -86,12 +116,13 @@
    @switch (activeTab()) {
       @case ('overview') {
          <meracq-transaction-workspace-deal-overview
+            [canEdit]="canEdit()"
             [deal]="deal()"
             [dealAccess]="dealAccess()" />
       }
    }
 
-   @if (hasWriteAccess) {
+   @if (canEdit() && hasWriteAccess) {
       <meracq-create-update-deal
          [deal]="deal()"
          [(open)]="editDealModalOpen"

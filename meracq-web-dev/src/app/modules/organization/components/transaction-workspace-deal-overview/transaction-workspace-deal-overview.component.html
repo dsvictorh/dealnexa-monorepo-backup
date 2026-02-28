@@ -54,6 +54,7 @@
                   @let finished = progress.value < deal().dealProgress.id;
                   <li
                      [class.active]="progress.value == deal().dealProgress.id"
+                     [class.disabled]="!canEdit()"
                      [class.finished]="finished">
                      <i>
                         @if (finished) {
@@ -65,7 +66,7 @@
                }
             </ul>
          </figure>
-         @if (hasWriteAccess) {
+         @if (canEdit() && hasWriteAccess) {
             <meracq-button-line position="end" spacing="close">
                <meracq-button size="small" variation="secondary">
                   Previous Stage

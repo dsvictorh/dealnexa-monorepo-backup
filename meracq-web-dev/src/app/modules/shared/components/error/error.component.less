@@ -1,0 +1,42 @@
+@import '@meracq/functions';
+
+.logo {
+   .svg('dealnexa-logo-full', 19rem, @ratio: 0.3333, @color: var(--color-primary));
+   margin: 4rem;
+}
+
+p {
+   font-family: Prompt;
+   font-size: 36px;
+   font-weight: 600;
+   text-align: center;
+
+   .mobile({
+      font-size: 30px;
+      width: 350px;
+    });
+}
+
+.content {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   height: 75%;
+   gap: 5rem;
+
+   .mobile({
+      height: unset;
+   });
+
+   h2 {
+      position: absolute;
+      color: #f2f2f2;
+      font-size: 500px;
+      z-index: -1;
+
+      .mobile({        
+         font-size: 180px;
+      });
+   }
+}

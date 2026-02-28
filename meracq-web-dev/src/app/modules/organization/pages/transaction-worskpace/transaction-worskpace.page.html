@@ -1,10 +1,12 @@
-<meracq-button
-   iconLeft="add"
-   size="large"
-   variation="primary"
-   (clicked)="createDealModalOpen.set(true)">
-   New Deal
-</meracq-button>
+@if (activeOrganization.organizationRole == OrganizationRoles.Admin) {
+   <meracq-button
+      iconLeft="add"
+      size="large"
+      variation="primary"
+      (clicked)="createDealModalOpen.set(true)">
+      New Deal
+   </meracq-button>
+}
 
 @for (deal of deals(); track deal.id) {
    <meracq-panel

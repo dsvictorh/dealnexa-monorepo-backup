@@ -1,4 +1,4 @@
-import { parse } from 'date-fns';
+import { isValid, parse } from 'date-fns';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- any to ensure all objects with constructor fit the type
 type Constructable = new (...args: any[]) => unknown;
@@ -25,7 +25,7 @@ export class BaseModel {
       >
    ): void {
       // Deep copy values
-      data = data ? JSON.parse(JSON.stringify(data)) : {};
+      data = data ? structuredClone(data) : {};
 
       // Iterate over all properties of derived class to ensure the model's structure
       for (const key in props) {
@@ -67,11 +67,29 @@ export class BaseModel {
       }
 
       if (type == Date) {
-         if (isDateOnly && typeof value == 'string') {
-            return parse(value, 'yyyy-MM-dd', new Date());
+         if (value == null) {
+            return null;
          }
 
-         return value != null ? new Date(value as number | string | Date) : null;
+         if (!isDateOnly) {
+            return new Date(value as string | number | Date);
+         }
+
+         if (typeof value == 'string') {
+            const parsed = parse(value, 'yyyy-MM-dd', new Date());
+            if (!isValid(parsed)) {
+               console.warn(
+                  'Returning Invalid Date: Attempted to pass a date string without the correct format {yyyy-MM-dd} to a property with isDateOnly descriptor'
+               );
+            }
+
+            return parsed;
+         }
+
+         const date = new Date(value as number | Date);
+         date.setHours(0, 0, 0, 0);
+
+         return date;
       }
 
       return new (type as Constructable).prototype.constructor(value);

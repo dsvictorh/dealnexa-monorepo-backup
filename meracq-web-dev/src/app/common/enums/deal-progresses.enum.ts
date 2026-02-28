@@ -33,7 +33,7 @@ export const dealProgressOptions: Option<DealProgresses>[] = [
 ];
 
 export const dealProgressColors: Record<DealProgresses, LevelColor> = {
-   [DealProgresses.None]: 'neutral',
+   [DealProgresses.None]: 'empty',
    [DealProgresses.InitialAssesment]: 'neutral',
    [DealProgresses.Level2Assesment]: 'info',
    [DealProgresses.LOIExclusivity]: 'warning',

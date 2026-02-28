@@ -13,6 +13,7 @@ import { Deal, DealAccess } from '@meracq/models';
 export class TransactionWorkspaceDealOverviewComponent {
    public readonly deal = input.required<Deal>();
    public readonly dealAccess = input.required<DealAccess>();
+   public readonly canEdit = input.required<boolean>();
 
    public readonly DealPermissions = DealPermissions;
    public readonly OrganizationCompanyRoles = OrganizationCompanyRoles;

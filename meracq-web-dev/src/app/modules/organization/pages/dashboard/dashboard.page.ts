@@ -1,4 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Signal } from '@angular/core';
+
+import { OrganizationRoles } from '@meracq/common/enums';
+import { UserOrganization } from '@meracq/models';
+import { State } from '@meracq/state';
 
 @Component({
    selector: 'meracq-dashboard',
@@ -7,4 +11,13 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
    styleUrl: './dashboard.page.less',
    changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DashboardPage {}
+export class DashboardPage {
+   public readonly activeOrganization: Signal<UserOrganization>;
+
+   public OrganizationRoles = OrganizationRoles;
+
+   private readonly state = inject(State);
+   public constructor() {
+      this.activeOrganization = this.state.activeOrganization.signal();
+   }
+}

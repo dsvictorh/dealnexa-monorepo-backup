@@ -49,7 +49,7 @@ const routes: Routes = [
    {
       path: 'not-found',
       component: ErrorComponent,
-      data: { code: 404, title: 'Not Found' }
+      data: { code: 404, description: "So sorry, we couldn't find what you were looking for…" }
    },
    {
       path: '**',

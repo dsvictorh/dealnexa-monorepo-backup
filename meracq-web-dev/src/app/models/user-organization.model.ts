@@ -8,6 +8,7 @@ export class UserOrganization extends BaseModel {
    public readonly name: string;
    public readonly url: string;
    public readonly appUser: AppUser;
+   public readonly createdOn: Date;
    public readonly organizationRole?: OrganizationRoles;
 
    public constructor(data?: PropObject) {
@@ -17,6 +18,7 @@ export class UserOrganization extends BaseModel {
          name: [String],
          url: [String],
          appUser: [AppUser],
+         createdOn: [Date],
          organizationRole: [Number]
       });
    }
