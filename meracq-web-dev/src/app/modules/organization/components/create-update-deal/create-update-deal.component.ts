@@ -60,18 +60,20 @@ export class CreateUpdateDealComponent {
       this.organizationId = this.state.activeOrganization.value.id;
 
       effect(() => {
-         const deal = this.deal() ?? new Deal();
+         const deal = this.deal();
+         if (!this.open() || deal == null) {
+            return;
+         }
 
-         this.dealName.set(deal.name ?? '');
-         this.dealSellerName.set(deal.sellerName ?? '');
+         this.dealName.set(deal.name);
+         this.dealSellerName.set(deal.sellerName);
          this.dealEvRangeLow.set(deal.evRangeLow);
          this.dealEvRangeHigh.set(deal.evRangeHigh);
          this.dealTargetCloseDate.set(deal.targetCloseDate);
-         this.dealOrganizationMember.set(deal.organizationMember.id != null ? deal.organizationMember : null);
-         this.dealOrganizationCompany.set(deal.organizationCompany.id != null ? deal.organizationCompany : null);
-         this.dealIndustry.set(deal.dealIndustry.id != null ? dealIndustryOptions[deal.dealIndustry.id - 1] : null);
-         this.dealPriorityId.set(deal.dealPriority.id ?? DealPriorities.P1);
-         this.dealValidations.set({});
+         this.dealOrganizationMember.set(deal.organizationMember);
+         this.dealOrganizationCompany.set(deal.organizationCompany);
+         this.dealIndustry.set(dealIndustryOptions[deal.dealIndustry.id - 1]);
+         this.dealPriorityId.set(deal.dealPriority.id);
       });
    }
 
@@ -102,8 +104,17 @@ export class CreateUpdateDealComponent {
       return dealIndustryOptions.filter((item) => item.label.toLowerCase().includes(search.toLowerCase()));
    }
 
-   public cleanValidation(key: string): void {
-      Validator.cleanSignal(key, this.dealValidations);
+   public handleCreateUpdateMilestoneModalClose(): void {
+      this.dealName.set('');
+      this.dealSellerName.set('');
+      this.dealEvRangeLow.set(null);
+      this.dealEvRangeHigh.set(null);
+      this.dealTargetCloseDate.set(null);
+      this.dealOrganizationMember.set(null);
+      this.dealOrganizationCompany.set(null);
+      this.dealIndustry.set(null);
+      this.dealPriorityId.set(DealPriorities.P1);
+      this.dealValidations.set({});
    }
 
    public async handleCreateDealModalSubmit(): Promise<void> {
@@ -126,13 +137,17 @@ export class CreateUpdateDealComponent {
       }
    }
 
+   public cleanValidation(key: string): void {
+      Validator.cleanSignal(key, this.dealValidations);
+   }
+
    private async createDeal(): Promise<GetDealDto> {
       const data = {
          name: this.dealName(),
          sellerName: this.dealSellerName(),
          evRangeLow: this.dealEvRangeLow(),
          evRangeHigh: this.dealEvRangeHigh(),
-         targetCloseDate: this.dealTargetCloseDate().toDateOnlyDto(),
+         targetCloseDate: this.dealTargetCloseDate()?.toDateOnlyDto(),
          organizationMemberId: this.dealOrganizationMember()?.id,
          organizationCompanyId: this.dealOrganizationCompany()?.id,
          dealIndustryId: this.dealIndustry()?.value,
@@ -170,7 +185,7 @@ export class CreateUpdateDealComponent {
          sellerName: this.dealSellerName(),
          evRangeLow: this.dealEvRangeLow(),
          evRangeHigh: this.dealEvRangeHigh(),
-         targetCloseDate: this.dealTargetCloseDate().toDateOnlyDto(),
+         targetCloseDate: this.dealTargetCloseDate()?.toDateOnlyDto(),
          organizationMemberId: this.dealOrganizationMember()?.id,
          dealIndustryId: this.dealIndustry()?.value,
          dealPriorityId: this.dealPriorityId()

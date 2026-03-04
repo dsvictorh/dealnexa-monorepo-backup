@@ -155,8 +155,22 @@ namespace BusinessLayer.Services
                 return null;
             }
 
+            var organizationMemberIsOwnerOfDeals = await this._context.Deal.Query.AnyAsync(d => d.OrganizationMemberId == organizationMember.Id);
+            if (organizationMemberIsOwnerOfDeals)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization member is owner on one or more deals. Change the owner to delete this member"]);
+                return null;
+            }
+
+            await using var transaction = await _context.BeginTransactionAsync();
+
+            await this._context.OrganizationTeamMember.Query.Where(otm => otm.OrganizationMemberId == organizationMember.Id).ExecuteDeleteAsync();
+            await this._context.OrganizationCompanyMember.Query.Where(ocm => ocm.OrganizationMemberId == organizationMember.Id).ExecuteDeleteAsync();
+
             this._context.OrganizationMember.Delete(organizationMember);
             await this._context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
 
             var result = organizationMember.Adapt<OrganizationMemberResult>();
             return result;

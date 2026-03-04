@@ -6,7 +6,6 @@ using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
 using WebApi.Extensions;
-using WebApi.Utils;
 
 namespace WebApi.Handlers
 {
@@ -56,9 +55,7 @@ namespace WebApi.Handlers
             var deal = await this._dealService.InsertDeal(command, response.Messages);
             if (deal == null)
             {
-                return response.Messages.Count > 0
-                    ? HttpErrors.Forbidden(response.Messages)
-                    : throw new Exception($"{nameof(DealResult).ResultLabel()} unexpectedly failed to insert.");
+                return HttpErrors.Forbidden(response.Messages);
 
             }
 
@@ -83,6 +80,120 @@ namespace WebApi.Handlers
             }
 
             response.Data = deal.Adapt<GetDealDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandlePauseDeal(ApiResponse response, UserAuthorizationClaims claims, long dealId)
+        {
+            var command = claims.Adapt<TransitionDeal>();
+            command.DealId = dealId;
+
+            var deal = await this._dealService.PauseDeal(command, response.Messages);
+            if (deal == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+
+            }
+
+            response.Data = deal.Adapt<GetDealStatusDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleResumeDeal(ApiResponse response, UserAuthorizationClaims claims, long dealId)
+        {
+            var command = claims.Adapt<TransitionDeal>();
+            command.DealId = dealId;
+
+            var dealStatus = await this._dealService.ResumeDeal(command, response.Messages);
+            if (dealStatus == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+
+            }
+
+            response.Data = dealStatus.Adapt<GetDealStatusDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleDiscontinueDeal(ApiResponse response, UserAuthorizationClaims claims, long dealId)
+        {
+            var command = claims.Adapt<TransitionDeal>();
+            command.DealId = dealId;
+
+            var dealStatus = await this._dealService.DiscontinueDeal(command, response.Messages);
+            if (dealStatus == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+
+            }
+
+            response.Data = dealStatus.Adapt<GetDealStatusDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleArchiveDeal(ApiResponse response, UserAuthorizationClaims claims, long dealId)
+        {
+            var command = claims.Adapt<TransitionDeal>();
+            command.DealId = dealId;
+
+            var dealStatus = await this._dealService.ArchiveDeal(command, response.Messages);
+            if (dealStatus == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+
+            }
+
+            response.Data = dealStatus.Adapt<GetDealStatusDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleMoveDealToNextStage(ApiResponse response, UserAuthorizationClaims claims, long dealId)
+        {
+           var command = claims.Adapt<TransitionDeal>();
+            command.DealId = dealId;
+
+            var dealProgress = await this._dealService.MoveDealToNextStage(command, response.Messages);
+            if (dealProgress == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+
+            }
+
+            response.Data = dealProgress.Adapt<GetDealProgressDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleMoveDealToPreviousStage(ApiResponse response, UserAuthorizationClaims claims, long dealId)
+        {
+            var command = claims.Adapt<TransitionDeal>();
+            command.DealId = dealId;
+
+            var dealProgress = await this._dealService.MoveDealToPreviousStage(command, response.Messages);
+            if (dealProgress == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+
+            }
+
+            response.Data = dealProgress.Adapt<GetDealProgressDto>();
 
             return response;
         }

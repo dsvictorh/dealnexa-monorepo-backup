@@ -37,4 +37,9 @@
         public required int DealPriorityId { get; set; }
         public required DateOnly TargetCloseDate { get; set; }
     }
+
+    public class TransitionDeal : AuthorizeCommand
+    {
+        public required long DealId { get; set; }
+    }
 }

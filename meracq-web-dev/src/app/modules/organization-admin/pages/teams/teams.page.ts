@@ -20,9 +20,9 @@ import { State } from '@meracq/state';
 })
 export class TeamsPage implements OnInit {
    public readonly teams = signal<OrganizationTeam[]>([]);
-   public readonly team = signal<OrganizationTeam>(null);
    public readonly teamSearch = signal('');
    public readonly teamDeleteId = signal<number>(null);
+   public readonly teamId = signal<number>(null);
    public readonly teamName = signal<string>(null);
    public readonly teamValidations = signal<Record<string, IMessage[]>>({});
    public readonly page = signal<Page>(new Page(Pagination.DEFAULT_PAGE));
@@ -72,12 +72,14 @@ export class TeamsPage implements OnInit {
    }
 
    public openCreateUpdateTeamModal(organizationTeam?: OrganizationTeam): void {
-      const team = organizationTeam ?? new OrganizationTeam({ name: null });
-
-      this.team.set(team);
-      this.teamName.set(team.name);
-
       this.createUpdateTeamModalOpen.set(true);
+
+      if (organizationTeam == null) {
+         return;
+      }
+
+      this.teamId.set(organizationTeam.id);
+      this.teamName.set(organizationTeam.name);
    }
 
    public openDeleteTeamModal(organizationTeam: OrganizationTeam): void {
@@ -86,7 +88,7 @@ export class TeamsPage implements OnInit {
    }
 
    public handleCreateUpdateTeamModalClose(): void {
-      this.team.set(null);
+      this.teamId.set(null);
       this.teamName.set(null);
       this.teamValidations.set({});
    }
@@ -103,11 +105,38 @@ export class TeamsPage implements OnInit {
       try {
          this.loading.set(true);
 
-         const save = (this.team()?.id == null ? this.createTeam : this.updateTeam).bind(this);
-         if (await save()) {
-            this.createUpdateTeamModalOpen.set(false);
-            this.searchTeams();
+         const isNew = this.teamId() == null;
+         const data = {
+            name: this.teamName()
+         };
+
+         const validations = OrganizationTeamValidator.validateInsertUpdate(data);
+         if (!Validator.isValid(validations)) {
+            this.teamValidations.set(validations);
+            return;
          }
+
+         const response = await firstValueFrom(
+            isNew
+               ? this.organizationTeamApi.insertOrganizationTeam(this.organizationId, data)
+               : this.organizationTeamApi.updateOrganizationTeam(this.organizationId, this.teamId(), data)
+         );
+
+         if (!response.success) {
+            this.teamValidations.set(Validator.responseToMessages(response.messages));
+            this.state.siteMessage.value = {
+               text: `Team could not be ${isNew ? 'created' : 'updated'}. Check the validation messages on each field`,
+               type: MessageTypes.Warning
+            };
+            return;
+         }
+
+         this.searchTeams();
+         this.createUpdateTeamModalOpen.set(false);
+         this.state.siteMessage.value = {
+            text: `Team ${isNew ? 'created' : 'updated'} successfully`,
+            type: MessageTypes.Success
+         };
       } finally {
          this.loading.set(false);
       }
@@ -129,78 +158,18 @@ export class TeamsPage implements OnInit {
             this.organizationTeamApi.deleteOrganizationTeam(this.organizationId, this.teamDeleteId())
          );
 
-         if (response.success) {
-            this.searchTeams();
-            this.deleteTeamModalOpen.set(false);
-            this.state.siteMessage.value = {
-               text: 'Team deleted successfully',
-               type: MessageTypes.Success
-            };
+         if (!response.success) {
+            return;
          }
+
+         this.searchTeams();
+         this.deleteTeamModalOpen.set(false);
+         this.state.siteMessage.value = {
+            text: 'Team deleted successfully',
+            type: MessageTypes.Success
+         };
       } finally {
          this.loading.set(false);
       }
-   }
-
-   private async createTeam(): Promise<boolean> {
-      const data = {
-         name: this.teamName()
-      };
-
-      const validations = OrganizationTeamValidator.validateInsertUpdate(data);
-      if (!Validator.isValid(validations)) {
-         this.teamValidations.set(validations);
-         return false;
-      }
-
-      const response = await firstValueFrom(this.organizationTeamApi.insertOrganizationTeam(this.organizationId, data));
-
-      if (!response.success) {
-         this.teamValidations.set(Validator.responseToMessages(response.messages));
-         this.state.siteMessage.value = {
-            text: 'Team could not be created. Check the validation message on name field',
-            type: MessageTypes.Warning
-         };
-         return false;
-      }
-
-      this.state.siteMessage.value = {
-         text: 'Team created successfully',
-         type: MessageTypes.Success
-      };
-
-      return true;
-   }
-
-   private async updateTeam(): Promise<boolean> {
-      const data = {
-         name: this.teamName()
-      };
-
-      const validations = OrganizationTeamValidator.validateInsertUpdate(data);
-      if (!Validator.isValid(validations)) {
-         this.teamValidations.set(validations);
-         return false;
-      }
-
-      const response = await firstValueFrom(
-         this.organizationTeamApi.updateOrganizationTeam(this.organizationId, this.team().id, data)
-      );
-
-      if (!response.success) {
-         this.teamValidations.set(Validator.responseToMessages(response.messages));
-         this.state.siteMessage.value = {
-            text: 'Team could not be updated. Check the validation messages on each field',
-            type: MessageTypes.Warning
-         };
-         return false;
-      }
-
-      this.state.siteMessage.value = {
-         text: 'Team updated successfully',
-         type: MessageTypes.Success
-      };
-
-      return true;
    }
 }

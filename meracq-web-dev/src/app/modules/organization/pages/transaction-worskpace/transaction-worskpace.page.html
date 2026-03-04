@@ -34,7 +34,13 @@
             <span>{{ deal.createdOn | toAgo }}</span>
          </li>
          <li>
-            <meracq-chip [color]="deal | progressColor" [text]="deal.dealProgress.name" />
+            @if (deal.dealStatus.id != DealStatuses.Paused) {
+               <meracq-chip
+                  [color]="deal | progressColor"
+                  [text]="deal.dealProgress.name" />
+            } @else {
+               <meracq-chip color="empty" [text]="deal.dealStatus.name" />
+            }
          </li>
          <li>
             <meracq-chip [color]="deal | priorityColor" [text]="deal.dealPriority.name" />

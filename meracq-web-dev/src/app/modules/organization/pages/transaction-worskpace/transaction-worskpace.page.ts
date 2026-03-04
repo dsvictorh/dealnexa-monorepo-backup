@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { DealApi } from '@meracq/apis';
 import { GetUserDealDto } from '@meracq/common/dtos';
-import { DealStatusses, OrganizationRoles } from '@meracq/common/enums';
+import { DealStatuses, OrganizationRoles } from '@meracq/common/enums';
 import { Deal, UserOrganization } from '@meracq/models';
 import { State } from '@meracq/state';
 
@@ -22,6 +22,7 @@ export class TransactionWorskpacePage implements OnInit {
    public readonly loading = signal(false);
 
    public readonly activeOrganization: UserOrganization;
+   public readonly DealStatuses = DealStatuses;
    public OrganizationRoles = OrganizationRoles;
 
    private readonly route = inject(ActivatedRoute);
@@ -46,7 +47,7 @@ export class TransactionWorskpacePage implements OnInit {
 
          const response = await firstValueFrom(
             this.dealApi.listUserDeals(this.activeOrganization.id, {
-               dealStatusId: [DealStatusses.Active, DealStatusses.Paused]
+               dealStatusId: [DealStatuses.Active, DealStatuses.Paused]
             })
          );
 

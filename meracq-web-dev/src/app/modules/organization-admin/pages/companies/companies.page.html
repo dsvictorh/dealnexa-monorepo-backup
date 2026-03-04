@@ -1,5 +1,5 @@
 @let messages = companyValidations();
-@let isNewCompany = company()?.id == null;
+@let isNewCompany = companyId() == null;
 
 <meracq-panel-controls>
    <meracq-button
@@ -88,6 +88,7 @@
       <span class="highlight">delete</span> in the textbox below:
    </p>
    <meracq-textbox
+      autocomplete="off"
       id="delete-url"
       name="url"
       placeholder="delete"

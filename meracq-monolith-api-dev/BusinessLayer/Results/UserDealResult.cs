@@ -10,5 +10,6 @@
         public required OrganizationCompanyResult OrganizationCompany { get; set; }
         public required DealPriorityResult DealPriority { get; set; }
         public required DealProgressResult DealProgress { get; set; }
+        public required DealStatusResult DealStatus { get; set; }
     }
 }

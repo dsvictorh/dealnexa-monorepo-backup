@@ -48,6 +48,7 @@ builder.Services.AddOrganizationAuthorization("Name=MeracqMonolithDb");
 //HANDLERS
 builder.Services.AddScoped<IAppUserHandler, AppUserHandler>();
 builder.Services.AddScoped<IDealHandler, DealHandler>();
+builder.Services.AddScoped<IDealMilestoneHandler, DealMilestoneHandler>();
 builder.Services.AddScoped<IOrganizationCompanyHandler, OrganizationCompanyHandler>();
 builder.Services.AddScoped<IOrganizationCompanyMemberHandler, OrganizationCompanyMemberHandler>();
 builder.Services.AddScoped<IOrganizationCompanyTeamHandler, OrganizationCompanyTeamHandler>();

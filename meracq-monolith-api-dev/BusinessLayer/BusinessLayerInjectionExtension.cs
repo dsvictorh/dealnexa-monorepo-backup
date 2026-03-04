@@ -12,6 +12,7 @@ namespace BusinessLayer
             //SERVICES
             services.AddScoped<IAppUserService, AppUserService>();
             services.AddScoped<IDealService, DealService>();
+            services.AddScoped<IDealMilestoneService, DealMilestoneService>();
             services.AddScoped<IOrganizationService, OrganizationService>();
             services.AddScoped<IOrganizationTeamService, OrganizationTeamService>();
             services.AddScoped<IOrganizationTeamMemberService, OrganizationTeamMemberService>();

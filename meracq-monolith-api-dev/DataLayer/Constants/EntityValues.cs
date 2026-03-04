@@ -16,19 +16,20 @@ namespace DataLayer.Constants
             [2] = new OrganizationCompanyRole { Id = 2, Name = "Read" }
         };
 
+        public static readonly Dictionary<int, DealMilestoneStatus> DealMilestoneStatuses = new()
+        {
+            [1] = new DealMilestoneStatus { Id = 1, Name = "Not Started" },
+            [2] = new DealMilestoneStatus { Id = 2, Name = "In Progress" },
+            [3] = new DealMilestoneStatus { Id = 3, Name = "Blocked" },
+            [4] = new DealMilestoneStatus { Id = 4, Name = "Done" },
+            [5] = new DealMilestoneStatus { Id = 5, Name = "Canceled" }
+        };
+
         public static readonly Dictionary<int, DealPriority> DealPriorities = new()
         {
             [1] = new DealPriority { Id = 1, Name = "P1" },
             [2] = new DealPriority { Id = 2, Name = "P2" },
             [3] = new DealPriority { Id = 3, Name = "P3" }
-        };
-
-        public static readonly Dictionary<int, DealStatus> DealStatuses = new()
-        {
-            [1] = new DealStatus { Id = 1, Name = "Active" },
-            [2] = new DealStatus { Id = 2, Name = "Paused" },
-            [3] = new DealStatus { Id = 4, Name = "Discontinued" },
-            [4] = new DealStatus { Id = 5, Name = "Archived" }
         };
 
         public static readonly Dictionary<int, DealProgress> DealProgresses = new()
@@ -40,6 +41,14 @@ namespace DataLayer.Constants
             [5] = new DealProgress { Id = 5, Name = "Closing" },
             [6] = new DealProgress { Id = 6, Name = "Post-Close Integration" },
             [7] = new DealProgress { Id = 7, Name = "Closed Won" }
+        };
+
+        public static readonly Dictionary<int, DealStatus> DealStatuses = new()
+        {
+            [1] = new DealStatus { Id = 1, Name = "Active" },
+            [2] = new DealStatus { Id = 2, Name = "Paused" },
+            [3] = new DealStatus { Id = 3, Name = "Discontinued" },
+            [4] = new DealStatus { Id = 4, Name = "Archived" }
         };
 
         public static readonly Dictionary<int, DealIndustry> DealIndustries = new()

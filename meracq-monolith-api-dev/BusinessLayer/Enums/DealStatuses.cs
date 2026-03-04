@@ -1,6 +1,6 @@
 ﻿namespace BusinessLayer.Enums
 {
-    public enum DealStatusses
+    public enum DealStatuses
     {   
         None,
         Active,

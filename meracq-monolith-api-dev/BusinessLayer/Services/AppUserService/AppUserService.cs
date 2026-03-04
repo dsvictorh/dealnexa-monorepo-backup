@@ -72,13 +72,9 @@ namespace BusinessLayer.Services
         public async Task<AppUserResult> UpdateAppUserInfo(UpdateAppUserInfo command)
         {
             var appUser = await this._context.AppUser.Query
-                 .FirstOrDefaultAsync(au => au.Id == command.AppUserId);
-
-            if (appUser == null)
-            {
-                throw new InvalidOperationException($"AppUser synchronization error: User with AppUserId={command.AppUserId} does not exist in database. This indicates the user was authenticated but not synced to the local database.");
-            }
-
+                 .FirstOrDefaultAsync(au => au.Id == command.AppUserId) 
+                 ?? throw new InvalidOperationException($"AppUser synchronization error: User with AppUserId={command.AppUserId} does not exist in database. This indicates the user was authenticated but not synced to the local database.");
+            
             var authEmailExists = await this._context.AppUser.Query
                 .AnyAsync(au => au.AuthEmail == command.AuthEmail && au.Id != appUser.Id);
             if (authEmailExists)

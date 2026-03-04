@@ -85,7 +85,6 @@ namespace WebApi.Controllers
 
         [HttpDelete]
         [Route("{organizationCompanyId:int}")]
-        [AuthorizeOrganizationCompany]
         public async Task<ActionResult<ApiResponse>> DeleteOrganizationCompany(int organizationCompanyId)
         {
             var response = new ApiResponse();

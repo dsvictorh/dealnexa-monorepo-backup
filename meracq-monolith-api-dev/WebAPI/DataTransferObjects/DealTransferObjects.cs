@@ -32,6 +32,7 @@
         public GetOrganizationCompanyDto OrganizationCompany { get; set; } = null!;
         public GetDealPriorityDto DealPriority { get; set; } = null!;
         public GetDealProgressDto DealProgress { get; set; } = null!;
+        public GetDealStatusDto DealStatus { get; set; } = null!;
     }
 
     public class GetWorkspaceDealDto : GetDealDto

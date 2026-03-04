@@ -51,10 +51,13 @@
          <figure>
             <ul>
                @for (progress of dealProgressOptions; track progress.value) {
-                  @let finished = progress.value < deal().dealProgress.id;
+                  @let finished =
+                     progress.value < deal().dealProgress.id || dealFinished();
                   <li
-                     [class.active]="progress.value == deal().dealProgress.id"
-                     [class.disabled]="!canEdit()"
+                     [class.active]="
+                        progress.value == deal().dealProgress.id && !dealFinished()
+                     "
+                     [class.disabled]="!canUpdate()"
                      [class.finished]="finished">
                      <i>
                         @if (finished) {
@@ -66,17 +69,66 @@
                }
             </ul>
          </figure>
-         @if (canEdit() && hasWriteAccess) {
+         @if (canUpdate() && hasWriteAccess) {
             <meracq-button-line position="end" spacing="close">
-               <meracq-button size="small" variation="secondary">
-                  Previous Stage
-               </meracq-button>
-               <meracq-button size="small" variation="primary">Next Stage</meracq-button>
+               @if (canMoveToPreviousStage()) {
+                  <meracq-button
+                     size="small"
+                     variation="secondary"
+                     [disabled]="loading()"
+                     (clicked)="handleMoveStageClicked('previous')">
+                     Previous Stage
+                  </meracq-button>
+               }
+
+               @if (!dealFinished()) {
+                  <meracq-button
+                     size="small"
+                     variation="primary"
+                     [disabled]="loading()"
+                     (clicked)="handleMoveStageClicked('next')">
+                     Next Stage
+                  </meracq-button>
+               }
             </meracq-button-line>
          }
       </meracq-panel>
       <meracq-panel [colFrom]="1" [colTo]="2">
-         <h2>Milestone Completion</h2>
+         <meracq-transaction-workspace-deal-milestones
+            [deal]="deal()"
+            [dealAccess]="dealAccess()"
+            [dealFinished]="dealFinished()"
+            [milestones]="[]" />
       </meracq-panel>
    </meracq-panel-grid>
+
+   <meracq-modal
+      size="none"
+      [closeOnClickOutside]="false"
+      [open]="moveStageModalOpen() != null"
+      [transparent]="true"
+      (close)="moveStageModalOpen.set(null)">
+      <p class="modal-message">
+         Moving to the next stage will prevent you from returning to previous stages. Are
+         you sure you want to continue?
+      </p>
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="moveStageModalOpen.set(null)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()"
+            (clicked)="moveStage(moveStageModalOpen())">
+            Confirm
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-modal>
 }

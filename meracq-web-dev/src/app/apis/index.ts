@@ -2,6 +2,7 @@ export * from './gateway/session.api';
 export * from './gateway/user.api';
 export * from './monolith/app-user.api';
 export * from './monolith/deal.api';
+export * from './monolith/deal-milestone.api';
 export * from './monolith/organization.api';
 export * from './monolith/organization-company.api';
 export * from './monolith/organization-company-member.api';

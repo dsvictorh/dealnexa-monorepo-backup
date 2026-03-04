@@ -35,6 +35,7 @@ export type GetUserDealDto = {
    organizationCompany: GetOrganizationCompanyDto;
    dealPriority: GetDealPriorityDto;
    dealProgress: GetDealProgressDto;
+   dealStatus: GetDealStatusDto;
 };
 
 export type GetWorkspaceDealDto = {

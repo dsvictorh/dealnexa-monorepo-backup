@@ -8,7 +8,7 @@ import { InsertDealDto, UpdateDealInfoDto } from './deal.dtos';
 
 export class DealValidations {
    public static readonly NAME_MAX_LENGTH = 50;
-   public static readonly SELLER_MAX_LENGTH = 50;
+   public static readonly SELLER_NAME_MAX_LENGTH = 500;
 }
 
 export class DealValidator {
@@ -28,13 +28,15 @@ export class DealValidator {
       Validator.check(
          dto,
          messages.sellerName,
-         `Seller Name cannot be longer than ${DealValidations.SELLER_MAX_LENGTH} characters`,
-         (value) => (value.sellerName?.length ?? 0) <= DealValidations.SELLER_MAX_LENGTH
+         `Seller Name cannot be longer than ${DealValidations.SELLER_NAME_MAX_LENGTH} characters`,
+         (value) => (value.sellerName?.length ?? 0) <= DealValidations.SELLER_NAME_MAX_LENGTH
       );
 
+      //EV Range Low
       Validator.check(dto, messages.evRangeLow, 'Low value is required', (value) => value.evRangeLow != null) &&
          Validator.check(dto, messages.evRangeLow, 'Low value must be greater than 0', (value) => value.evRangeLow > 0);
 
+      //EV Range High
       Validator.check(dto, messages.evRangeHigh, 'Hight value is required', (value) => value.evRangeHigh != null) &&
          Validator.check(
             dto,
@@ -116,13 +118,15 @@ export class DealValidator {
       Validator.check(
          dto,
          messages.sellerName,
-         `Seller Name cannot be longer than ${DealValidations.SELLER_MAX_LENGTH} characters`,
-         (value) => (value.sellerName?.length ?? 0) <= DealValidations.SELLER_MAX_LENGTH
+         `Seller Name cannot be longer than ${DealValidations.SELLER_NAME_MAX_LENGTH} characters`,
+         (value) => (value.sellerName?.length ?? 0) <= DealValidations.SELLER_NAME_MAX_LENGTH
       );
 
+      //EV Range Low
       Validator.check(dto, messages.evRangeLow, 'Low value is required', (value) => value.evRangeLow != null) &&
          Validator.check(dto, messages.evRangeLow, 'Low value must be greater than 0', (value) => value.evRangeLow > 0);
 
+      //EV Range High
       Validator.check(dto, messages.evRangeHigh, 'Hight value is required', (value) => value.evRangeHigh != null) &&
          Validator.check(
             dto,

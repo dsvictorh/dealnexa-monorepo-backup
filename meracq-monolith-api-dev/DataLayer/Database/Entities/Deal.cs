@@ -33,6 +33,8 @@ public partial class Deal
 
     public virtual DealIndustry DealIndustry { get; set; } = null!;
 
+    public virtual ICollection<DealMilestone> DealMilestone { get; set; } = new List<DealMilestone>();
+
     public virtual DealPriority DealPriority { get; set; } = null!;
 
     public virtual DealProgress DealProgress { get; set; } = null!;

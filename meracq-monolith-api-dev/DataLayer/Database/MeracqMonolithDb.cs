@@ -22,6 +22,10 @@ public partial class MeracqMonolithDb : DbContext
 
     public virtual DbSet<DealIndustry> DealIndustry { get; set; }
 
+    public virtual DbSet<DealMilestone> DealMilestone { get; set; }
+
+    public virtual DbSet<DealMilestoneStatus> DealMilestoneStatus { get; set; }
+
     public virtual DbSet<DealPermission> DealPermission { get; set; }
 
     public virtual DbSet<DealPermissionCategory> DealPermissionCategory { get; set; }
@@ -154,6 +158,57 @@ public partial class MeracqMonolithDb : DbContext
             entity.HasKey(e => e.Id).HasName("pk_deal_industry");
 
             entity.ToTable("deal_industry");
+
+            entity.Property(e => e.Id)
+                .ValueGeneratedNever()
+                .HasColumnName("id");
+            entity.Property(e => e.Name)
+                .HasMaxLength(50)
+                .HasColumnName("name");
+        });
+
+        modelBuilder.Entity<DealMilestone>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_deal_milestone");
+
+            entity.ToTable("deal_milestone");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.DealId).HasColumnName("deal_id");
+            entity.Property(e => e.DealMilestoneStatusId).HasColumnName("deal_milestone_status_id");
+            entity.Property(e => e.DueDate).HasColumnName("due_date");
+            entity.Property(e => e.Name)
+                .HasMaxLength(50)
+                .HasColumnName("name");
+            entity.Property(e => e.Notes)
+                .HasMaxLength(500)
+                .HasColumnName("notes");
+            entity.Property(e => e.UpdatedByAppUserId).HasColumnName("updated_by_app_user_id");
+            entity.Property(e => e.UpdatedOn)
+                .HasDefaultValueSql("now()")
+                .HasColumnName("updated_on");
+
+            entity.HasOne(d => d.Deal).WithMany(p => p.DealMilestone)
+                .HasForeignKey(d => d.DealId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_deal_milestone_deal");
+
+            entity.HasOne(d => d.DealMilestoneStatus).WithMany(p => p.DealMilestone)
+                .HasForeignKey(d => d.DealMilestoneStatusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_deal_milestone_deal_milestone_status");
+
+            entity.HasOne(d => d.UpdatedByAppUser).WithMany(p => p.DealMilestone)
+                .HasForeignKey(d => d.UpdatedByAppUserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_deal_milestone_app_user");
+        });
+
+        modelBuilder.Entity<DealMilestoneStatus>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("pk_deal_milestone_status");
+
+            entity.ToTable("deal_milestone_status");
 
             entity.Property(e => e.Id)
                 .ValueGeneratedNever()

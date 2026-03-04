@@ -4,6 +4,7 @@
 <meracq-side-panel
    [open]="open()"
    [panelTitle]="title"
+   (close)="handleCreateUpdateMilestoneModalClose()"
    (openChange)="openChange.emit($event)">
    <meracq-form (formSubmit)="handleCreateDealModalSubmit()">
       <meracq-textbox
@@ -92,11 +93,11 @@
          [(value)]="dealIndustry"
          (valueChange)="cleanValidation('dealIndustryId')" />
       <meracq-select
-         id="create-update-update-member-role"
+         id="create-update-deal-priority"
          inputKey="value"
-         label="Role"
+         label="Priority"
          labelKey="label"
-         name="role"
+         name="priority"
          outputKey="value"
          [messages]="messages['dealPriorityId']"
          [options]="dealPriorityOptions"

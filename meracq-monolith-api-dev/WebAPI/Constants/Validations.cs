@@ -31,4 +31,10 @@ namespace WebApi.Constants
         public const short NAME_MAX_LENGTH = 50;
         public const short SELLER_NAME_MAX_LENGTH = 50;
     }
+
+    public static partial class DealMilestoneValidations
+    {
+        public const short NAME_MAX_LENGTH = 50;
+        public const short NOTES_MAX_LENGTH = 500;
+    }
 }

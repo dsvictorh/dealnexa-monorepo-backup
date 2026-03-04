@@ -57,9 +57,7 @@ namespace WebApi.Handlers
             var organizationTeamMember = await this._organizationTeamMemberService.InsertOrganizationTeamMember(command, response.Messages);
             if (organizationTeamMember == null)
             {
-                return response.Messages.Count > 0
-                    ? HttpErrors.Forbidden(response.Messages)
-                    : throw new Exception($"{nameof(OrganizationCompanyMemberResult).ResultLabel()} unexpectedly failed to insert.");
+                return HttpErrors.Forbidden(response.Messages);
             }
 
             response.Data = organizationTeamMember.Adapt<GetOrganizationTeamMemberDto>();

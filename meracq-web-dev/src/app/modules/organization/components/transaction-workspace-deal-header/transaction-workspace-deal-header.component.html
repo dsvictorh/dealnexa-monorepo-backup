@@ -1,0 +1,201 @@
+@if (deal()) {
+   @let hasWriteAccess =
+      dealAccess() | hasAccess: { role: OrganizationCompanyRoles.Write };
+
+   <div class="sticky">
+      <header>
+         <p>
+            <span>{{ deal().dealIndustry.name }}</span>
+            @if (deal().sellerName) {
+               <span>&bull;</span>
+               <span>{{ deal().sellerName }}</span>
+            }
+         </p>
+         <div>
+            @if (hasWriteAccess) {
+               <meracq-icon
+                  data-global-click="workspace-deal-menu"
+                  [accessibleClick]="true"
+                  [icon]="toggleMenu[dealMenuOpen().toString()]"
+                  (accessibleClick)="dealMenuOpen.set(!dealMenuOpen())" />
+               <meracq-floating-panel
+                  globalClickId="workspace-deal-menu"
+                  [(active)]="dealMenuOpen">
+                  <ul>
+                     @if (canUpdate()) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleEditDealClick()">
+                           Edit Deal
+                        </li>
+
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handlePauseDealClick()">
+                           Pause Deal
+                        </li>
+                     } @else if (canPauseResume()) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleResumeDealClick()">
+                           Resume Deal
+                        </li>
+                     }
+
+                     @if (canDiscontinue() && !dealFinished()) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleMarkDiscontinuedClick()">
+                           Mark Discontinued
+                        </li>
+                     } @else if (canArchive()) {
+                        <li
+                           [accessibleClick]="true"
+                           (accessibleClick)="handleArchiveDealClick()">
+                           Archive Deal
+                        </li>
+                     }
+                  </ul>
+               </meracq-floating-panel>
+            }
+
+            @if (canUpdate() || dealFinished()) {
+               <meracq-chip
+                  [color]="deal() | progressColor"
+                  [text]="deal().dealProgress.name" />
+            } @else {
+               <meracq-chip color="empty" [text]="deal().dealStatus.name" />
+            }
+
+            @if (deal().dealStatus.id != DealStatuses.Discontinued) {
+               <meracq-chip
+                  [color]="deal() | priorityColor"
+                  [text]="deal().dealPriority.name" />
+            }
+         </div>
+      </header>
+      <nav class="tabs">
+         <ul #tabsContainer role="listbox" (wheel)="handleWheelScroll($event)">
+            @for (tab of tabs; track tab.id) {
+               @let enabled =
+                  tab.blockedUntil == null || deal().dealProgress.id >= tab.blockedUntil;
+
+               @let blockedMessage =
+                  {
+                     text: `Not available until ${dealProgressLabels[tab.blockedUntil]}`,
+                     type: MessageTypes.Warning
+                  };
+
+               @if (dealAccess() | hasAccess: { permission: tab.dealPermission }) {
+                  <li
+                     [accessibleClick]="enabled"
+                     [class.active]="activeTab() == tab.id"
+                     [tooltip]="blockedMessage"
+                     [tooltipDisabled]="enabled"
+                     (accessibleClick)="activeTabChange.emit(tab.id)">
+                     <span>{{ tab.title }}</span>
+                     @if (!enabled) {
+                        <meracq-icon icon="lock" />
+                     }
+                  </li>
+               }
+            }
+         </ul>
+         <div>
+            <meracq-icon
+               icon="chevron_left"
+               [accessibleClick]="!tabsContainerIsLeft()"
+               (accessibleClick)="handleTabArrowsClick(-1)" />
+            <meracq-icon
+               icon="chevron_right"
+               [accessibleClick]="!tabsContainerIsRight()"
+               (accessibleClick)="handleTabArrowsClick(1)" />
+         </div>
+      </nav>
+   </div>
+
+   <meracq-create-update-deal
+      [deal]="deal()"
+      [(open)]="editDealModalOpen"
+      (dealChange)="handleDealChange($event)" />
+
+   <meracq-modal
+      size="medium"
+      [closeOnClickOutside]="false"
+      [transparent]="true"
+      [(open)]="discontinueDealModalOpen">
+      <p class="modal-message">
+         Marking a deal as discontinued will remove all editting capabilities and cannot
+         be undone. To confirm this operation type
+         <span class="highlight">{{ deal().name }}</span> in the textbox below:
+      </p>
+      <meracq-textbox
+         autocomplete="off"
+         id="delete-name"
+         name="url"
+         type="text"
+         [placeholder]="deal().name"
+         [(value)]="discontinueDealConfirm"
+         (close)="discontinueDealConfirm.set('')" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="discontinueDealModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            color="danger"
+            size="large"
+            variation="primary"
+            [disabled]="discontinueDealConfirm() != deal().name"
+            [fullWidth]="true"
+            [loading]="loading()"
+            (clicked)="discontinueDeal()">
+            Delete
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-modal>
+
+   <meracq-modal
+      size="medium"
+      [closeOnClickOutside]="false"
+      [transparent]="true"
+      [(open)]="archiveDealModalOpen"
+      (close)="archiveDealConfirm.set('')">
+      <p class="modal-message">
+         Archiving a deal will remove it from the deal pipeline and workspace, all users
+         will lose access. This action cannot be undone. To confirm this operation type
+         <span class="highlight">archive</span> in the textbox below:
+      </p>
+      <meracq-textbox
+         autocomplete="off"
+         id="delete-name"
+         name="url"
+         placeholder="archive"
+         type="text"
+         [(value)]="archiveDealConfirm" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="archiveDealModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            color="danger"
+            size="large"
+            variation="primary"
+            [disabled]="archiveDealConfirm() != 'archive'"
+            [fullWidth]="true"
+            [loading]="loading()"
+            (clicked)="archiveDeal()">
+            Delete
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-modal>
+}

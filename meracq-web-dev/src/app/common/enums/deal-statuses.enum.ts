@@ -1,6 +1,6 @@
 import { Option } from '../interfaces';
 
-export enum DealStatusses {
+export enum DealStatuses {
    None,
    Active,
    Paused,
@@ -8,21 +8,21 @@ export enum DealStatusses {
    Archived
 }
 
-export const dealStatusOptions: Option<DealStatusses>[] = [
+export const dealStatusOptions: Option<DealStatuses>[] = [
    {
       label: 'Active',
-      value: DealStatusses.Active
+      value: DealStatuses.Active
    },
    {
       label: 'Paused',
-      value: DealStatusses.Paused
+      value: DealStatuses.Paused
    },
    {
       label: 'Discontinued',
-      value: DealStatusses.Discontinued
+      value: DealStatuses.Discontinued
    },
    {
       label: 'Archived',
-      value: DealStatusses.Archived
+      value: DealStatuses.Archived
    }
 ];

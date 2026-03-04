@@ -1,0 +1,78 @@
+@let messages = milestoneValidations();
+@let isNewMilestone = milestoneId() == null;
+
+<header>
+   <div>
+      <h2>Milestone Completion</h2>
+   </div>
+   <meracq-button
+      iconLeft="add"
+      size="medium"
+      variation="primary"
+      (clicked)="openCreateUpdateMilestoneModal()">
+      Add Milestone
+   </meracq-button>
+</header>
+<meracq-modal
+   size="small"
+   [(open)]="createUpdateMilestoneModalOpen"
+   (close)="handleCreateUpdateMilestoneModalClose()">
+   <h3>{{ isNewMilestone ? 'New' : 'Edit' }} Milestone</h3>
+   <meracq-form (formSubmit)="handleCreateUpdateMilestoneModalSubmit()">
+      <meracq-textbox
+         id="create-update-milestone-name"
+         label="Name"
+         name="name"
+         type="text"
+         [messages]="messages['name']"
+         [required]="true"
+         [(value)]="milestoneName"
+         (input)="cleanValidation('name')" />
+      <meracq-textbox
+         id="create-update-milestone-notes"
+         label="Notes"
+         name="notes"
+         type="text"
+         [messages]="messages['notes']"
+         [(value)]="milestoneNotes"
+         (input)="cleanValidation('notes')" />
+      <meracq-datepicker
+         id="create-update-milestone-due-date"
+         label="Due Date"
+         name="dueDate"
+         [messages]="messages['dueDate']"
+         [required]="true"
+         [(value)]="milestoneDueDate"
+         (valueChange)="cleanValidation('dueDate')" />
+      <meracq-select
+         id="create-update-milestone-status"
+         inputKey="value"
+         label="Status"
+         labelKey="label"
+         name="status"
+         outputKey="value"
+         [messages]="messages['dealMilestoneStatusId']"
+         [options]="dealMilestoneStatusOptions"
+         [required]="true"
+         [(value)]="milestoneStatusId"
+         (change)="cleanValidation('dealMilestoneStatusId')" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="createUpdateMilestoneModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            {{ isNewMilestone ? 'Create' : 'Update' }}
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-modal>

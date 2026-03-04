@@ -5,7 +5,6 @@ import { SharedModule } from '@meracq/shared/shared-module';
 
 import { CompanyMembersComponent } from './components/company-members/company-members.component';
 import { CompanyTeamsComponent } from './components/company-teams/company-teams.component';
-import { OrganizationTeamMembersComponent } from './components/organization-team-members/organization-team-members.component';
 import { OrganizationAdminRoutingModule } from './organization-admin-routing-module';
 import { CompaniesPage } from './pages/companies/companies.page';
 import { CompanyPage } from './pages/company/company.page';
@@ -22,7 +21,6 @@ import { TeamsPage } from './pages/teams/teams.page';
       CompanyPage,
       TeamsPage,
       TeamMembersPage,
-      OrganizationTeamMembersComponent,
       CompanyMembersComponent,
       CompanyTeamsComponent
    ],

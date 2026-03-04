@@ -52,9 +52,7 @@ namespace WebApi.Handlers
             var organizationCompanyMember = await this._organizationCompanyMemberService.InsertOrganizationCompanyMember(command, response.Messages);
             if (organizationCompanyMember == null)
             {
-                return response.Messages.Count > 0
-                    ? HttpErrors.Forbidden(response.Messages)
-                    : throw new Exception($"{nameof(OrganizationCompanyMemberResult).ResultLabel()} unexpectedly failed to insert.");
+                return HttpErrors.Forbidden(response.Messages);
             }
 
             response.Data = organizationCompanyMember.Adapt<GetOrganizationCompanyMemberDto>();

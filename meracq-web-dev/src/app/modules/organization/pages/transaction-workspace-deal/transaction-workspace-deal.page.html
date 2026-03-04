@@ -1,131 +1,21 @@
-<!-- eslint-disable @angular-eslint/template/cyclomatic-complexity -- Deal parent page requires lots of conditions -->
-
 @if (deal()) {
-   @let hasWriteAccess =
-      dealAccess() | hasAccess: { role: OrganizationCompanyRoles.Write };
+   <meracq-transaction-workspace-deal-header
+      [deal]="deal()"
+      [dealAccess]="dealAccess()"
+      [dealFinished]="dealFinished()"
+      [(activeTab)]="activeTab"
+      (dealChange)="handleDealChange($event)" />
 
-   <div class="sticky">
-      <header>
-         <p>
-            <span>{{ deal().dealIndustry.name }}</span>
-            @if (deal().sellerName) {
-               <span>&bull;</span>
-               <span>{{ deal().sellerName }}</span>
-            }
-         </p>
-         <div>
-            @if (hasWriteAccess) {
-               <meracq-icon
-                  data-global-click="workspace-deal-menu"
-                  [accessibleClick]="true"
-                  [icon]="toggleMenu[dealMenuOpen().toString()]"
-                  (accessibleClick)="dealMenuOpen.set(!dealMenuOpen())" />
-               <meracq-floating-panel
-                  globalClickId="workspace-deal-menu"
-                  [(active)]="dealMenuOpen">
-                  <ul>
-                     @if (canEdit()) {
-                        <li
-                           [accessibleClick]="true"
-                           (accessibleClick)="handleEditDealClick()">
-                           Edit Deal
-                        </li>
-                        <li
-                           [accessibleClick]="true"
-                           (accessibleClick)="handlePauseDealClick()">
-                           Pause Deal
-                        </li>
-                     } @else if (deal().dealStatus.id == DealStatusses.Paused) {
-                        <li
-                           [accessibleClick]="true"
-                           (accessibleClick)="handleResumeDealClick()">
-                           Resume Deal
-                        </li>
-                     }
-
-                     @if (deal().dealStatus.id < DealStatusses.Discontinued) {
-                        <li
-                           [accessibleClick]="true"
-                           (accessibleClick)="handleMarkDiscontinuedClick()">
-                           Mark Discontinued
-                        </li>
-                     } @else if (deal().dealStatus.id == DealStatusses.Discontinued) {
-                        <li
-                           [accessibleClick]="true"
-                           (accessibleClick)="handleArchiveDealClick()">
-                           Archive Deal
-                        </li>
-                     }
-                  </ul>
-               </meracq-floating-panel>
-            }
-
-            @if (canEdit()) {
-               <meracq-chip
-                  [color]="deal() | progressColor"
-                  [text]="deal().dealProgress.name" />
-            } @else {
-               <meracq-chip color="empty" [text]="deal().dealStatus.name" />
-            }
-
-            <meracq-chip
-               [color]="deal() | priorityColor"
-               [text]="deal().dealPriority.name" />
-         </div>
-      </header>
-      <nav class="tabs">
-         <ul #tabsContainer role="listbox" (wheel)="handleWheelScroll($event)">
-            @for (tab of tabs; track tab.id) {
-               @let enabled =
-                  tab.blockedUntil == null || tab.blockedUntil == deal().dealProgress.id;
-
-               @let blockedMessage =
-                  {
-                     text: `Not available until ${dealProgressLabels[tab.blockedUntil]}`,
-                     type: MessageTypes.Warning
-                  };
-
-               @if (dealAccess() | hasAccess: { permission: tab.dealPermission }) {
-                  <li
-                     [accessibleClick]="enabled"
-                     [class.active]="activeTab() == tab.id"
-                     [tooltip]="blockedMessage"
-                     [tooltipDisabled]="enabled"
-                     (accessibleClick)="activeTab.set(tab.id)">
-                     <span>{{ tab.title }}</span>
-                     @if (!enabled) {
-                        <meracq-icon icon="lock" />
-                     }
-                  </li>
-               }
-            }
-         </ul>
-         <div>
-            <meracq-icon
-               icon="chevron_left"
-               [accessibleClick]="!tabsContainerIsLeft()"
-               (accessibleClick)="handleTabArrowsClick(-1)" />
-            <meracq-icon
-               icon="chevron_right"
-               [accessibleClick]="!tabsContainerIsRight()"
-               (accessibleClick)="handleTabArrowsClick(1)" />
-         </div>
-      </nav>
-   </div>
-
-   @switch (activeTab()) {
-      @case ('overview') {
-         <meracq-transaction-workspace-deal-overview
-            [canEdit]="canEdit()"
-            [deal]="deal()"
-            [dealAccess]="dealAccess()" />
+   <div class="tab">
+      @switch (activeTab()) {
+         @case ('overview') {
+            <meracq-transaction-workspace-deal-overview
+               [canUpdate]="canUpdate()"
+               [deal]="deal()"
+               [dealAccess]="dealAccess()"
+               [dealFinished]="dealFinished()"
+               (dealChange)="handleDealChange($event)" />
+         }
       }
-   }
-
-   @if (canEdit() && hasWriteAccess) {
-      <meracq-create-update-deal
-         [deal]="deal()"
-         [(open)]="editDealModalOpen"
-         (dealChange)="handleDealChange($event)" />
-   }
+   </div>
 }

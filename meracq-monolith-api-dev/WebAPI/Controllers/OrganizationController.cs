@@ -9,6 +9,7 @@ namespace WebApi.Controllers
 {
     [ApiController]
     [Route("organizations")]
+    [Authorize]
     public class OrganizationController : ControllerBase
     {
         private readonly IOrganizationHandler _organizationHandler;
@@ -21,7 +22,6 @@ namespace WebApi.Controllers
         }
 
         [HttpGet]
-        [Authorize]
         public async Task<ActionResult<ApiResponse>> ListUserOrganizations()
         { 
             var response = new ApiResponse();
@@ -32,7 +32,6 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
-        [Authorize]
         public async Task<ActionResult<ApiResponse>> InsertOrganization(InsertUpdateOrganizationDto data)
         {
             var response = new ApiResponse();

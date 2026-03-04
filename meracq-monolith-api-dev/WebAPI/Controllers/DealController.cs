@@ -8,7 +8,7 @@ namespace WebApi.Controllers
 {
     [ApiController]
     [Route("organizations/{organizationId:int}/deals")]
-    [AuthorizeOrganization(OrganizationRoles.Admin)]
+    [AuthorizeOrganization(allOrganization: true)]
     public class DealController : ControllerBase
     {
         private readonly IDealHandler _dealHandler;
@@ -42,6 +42,7 @@ namespace WebApi.Controllers
         }
 
         [HttpPost]
+        [AuthorizeOrganization(OrganizationRoles.Admin)]
         public async Task<ActionResult<ApiResponse>> InsertDeal(InsertDealDto data)
         {
             var response = new ApiResponse();
@@ -61,6 +62,78 @@ namespace WebApi.Controllers
             var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
             return await this._dealHandler.HandleUpdateDealInfo(response, claims, data, dealId);
+        }
+
+        [HttpPatch]
+        [Route("{dealId:long}/status/paused")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> PauseDeal(long dealId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandlePauseDeal(response, claims, dealId);
+        }
+
+        [HttpPatch]
+        [Route("{dealId:long}/status/active")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> ResumeDeal(long dealId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleResumeDeal(response, claims, dealId);
+        }
+
+        [HttpPatch]
+        [Route("{dealId:long}/status/discontinued")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> DiscontinueDeal(long dealId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleDiscontinueDeal(response, claims, dealId);
+        }
+
+        [HttpPatch]
+        [Route("{dealId:long}/status/archived")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> ArchiveDeal(long dealId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleArchiveDeal(response, claims, dealId);
+        }
+
+        [HttpPatch]
+        [Route("{dealId:long}/stage/next")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> MoveDealToNextStage(long dealId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleMoveDealToNextStage(response, claims, dealId);
+        }
+
+        [HttpPatch]
+        [Route("{dealId:long}/stage/previous")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> MoveDealToPreviousStage(long dealId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleMoveDealToPreviousStage(response, claims, dealId);
         }
     }
 }

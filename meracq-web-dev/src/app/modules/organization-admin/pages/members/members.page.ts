@@ -25,9 +25,9 @@ import { State } from '@meracq/state';
 })
 export class MembersPage implements OnInit {
    public readonly members = signal<OrganizationMember[]>([]);
-   public readonly member = signal<OrganizationMember>(null);
    public readonly memberSearch = signal('');
    public readonly memberDeleteId = signal<number>(null);
+   public readonly memberId = signal<number>(null);
    public readonly memberAppUser = signal<AppUser>(null);
    public readonly memberOrganizationRoleId = signal<OrganizationRoles>(null);
    public readonly memberIsSuspended = signal<boolean>(null);
@@ -99,16 +99,16 @@ export class MembersPage implements OnInit {
    }
 
    public openCreateUpdateMemberModal(organizationMember?: OrganizationMember): void {
-      const member =
-         organizationMember ??
-         new OrganizationMember({ isSuspended: false, organizationRole: { id: OrganizationRoles.Member } });
-
-      this.member.set(member);
-      this.memberAppUser.set(member.appUser);
-      this.memberOrganizationRoleId.set(member.organizationRole.id);
-      this.memberIsSuspended.set(member.isSuspended);
-
       this.createUpdateMemberModalOpen.set(true);
+
+      if (organizationMember == null) {
+         return;
+      }
+
+      this.memberId.set(organizationMember.id);
+      this.memberAppUser.set(organizationMember.appUser);
+      this.memberOrganizationRoleId.set(organizationMember.organizationRole.id);
+      this.memberIsSuspended.set(organizationMember.isSuspended);
    }
 
    public openDeleteMemberModal(organizationMember: OrganizationMember): void {
@@ -117,7 +117,7 @@ export class MembersPage implements OnInit {
    }
 
    public handleCreateUpdateMemberModalClose(): void {
-      this.member.set(null);
+      this.memberId.set(null);
       this.memberAppUser.set(null);
       this.memberOrganizationRoleId.set(null);
       this.memberIsSuspended.set(null);
@@ -136,11 +136,14 @@ export class MembersPage implements OnInit {
       try {
          this.loading.set(true);
 
-         const save = (this.member()?.id == null ? this.createMember : this.updateMember).bind(this);
-         if (await save()) {
-            this.createUpdateMemberModalOpen.set(false);
-            this.searchMembers();
+         const isNew = this.memberId() == null;
+         const save = (isNew ? this.createMember : this.updateMember).bind(this);
+         if (!(await save())) {
+            return;
          }
+
+         this.createUpdateMemberModalOpen.set(false);
+         this.searchMembers();
       } finally {
          this.loading.set(false);
       }
@@ -162,14 +165,16 @@ export class MembersPage implements OnInit {
             this.organizationMemberApi.deleteOrganizationMember(this.organizationId, this.memberDeleteId())
          );
 
-         if (response.success) {
-            this.searchMembers();
-            this.deleteMemberModalOpen.set(false);
-            this.state.siteMessage.value = {
-               text: 'Member deleted successfully',
-               type: MessageTypes.Success
-            };
+         if (!response.success) {
+            return;
          }
+
+         this.searchMembers();
+         this.deleteMemberModalOpen.set(false);
+         this.state.siteMessage.value = {
+            text: 'Member deleted successfully',
+            type: MessageTypes.Success
+         };
       } finally {
          this.loading.set(false);
       }
@@ -221,7 +226,7 @@ export class MembersPage implements OnInit {
       }
 
       const response = await firstValueFrom(
-         this.organizationMemberApi.updateOrganizationMember(this.organizationId, this.member().id, data)
+         this.organizationMemberApi.updateOrganizationMember(this.organizationId, this.memberId(), data)
       );
 
       if (!response.success) {

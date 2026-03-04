@@ -4,6 +4,8 @@ import { NgModule } from '@angular/core';
 import { SharedModule } from '@meracq/shared/shared-module';
 
 import { CreateUpdateDealComponent } from './components/create-update-deal/create-update-deal.component';
+import { TransactionWorkspaceDealHeaderComponent } from './components/transaction-workspace-deal-header/transaction-workspace-deal-header.component';
+import { TransactionWorkspaceDealMilestonesComponent } from './components/transaction-workspace-deal-milestones/transaction-workspace-deal-milestones.component';
 import { TransactionWorkspaceDealOverviewComponent } from './components/transaction-workspace-deal-overview/transaction-workspace-deal-overview.component';
 import { OrganizationRoutingModule } from './organization-routing-module';
 import { DashboardPage } from './pages/dashboard/dashboard.page';
@@ -22,7 +24,9 @@ import { ProgressColorPipe } from './pipes/progress-color/progress-color-pipe';
       ProgressColorPipe,
       TransactionWorkspaceDealOverviewComponent,
       HasAccessPipe,
-      CreateUpdateDealComponent
+      CreateUpdateDealComponent,
+      TransactionWorkspaceDealHeaderComponent,
+      TransactionWorkspaceDealMilestonesComponent
    ],
    imports: [CommonModule, OrganizationRoutingModule, SharedModule]
 })

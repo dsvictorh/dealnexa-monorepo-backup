@@ -86,7 +86,7 @@ namespace BusinessLayer.Services
                 .Include(d => d.DealStatus)
                 .FirstOrDefaultAsync(d => d.Id == command.DealId
                     && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId
-                    && d.DealStatusId != (int)DealStatusses.Archived);
+                    && d.DealStatusId != (int)DealStatuses.Archived);
 
             if (deal == null)
             {
@@ -173,7 +173,15 @@ namespace BusinessLayer.Services
 
             if (Deals.NonUpdateStatusses.Contains(deal.DealStatusId))
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal cannot be updated while in its current status"]);
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            if (deal.DealProgressId == EntityValues.DealProgresses.Count)
+            {
+                var forbiddenProgress = EntityValues.DealProgresses[deal.DealProgressId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current stage: {forbiddenProgress.Name}"]);
                 return null;
             }
 
@@ -182,7 +190,7 @@ namespace BusinessLayer.Services
             {
                 var organizationMember = this._context.OrganizationMember.Query
                     .Include(om => om.AppUser)
-                    .FirstOrDefault(om => om.Id == deal.OrganizationMemberId 
+                    .FirstOrDefault(om => om.Id == deal.OrganizationMemberId
                         && om.OrganizationId == command.Claims.OrganizationId);
 
                 if (organizationMember == null)
@@ -199,9 +207,9 @@ namespace BusinessLayer.Services
 
                 deal.OrganizationMember = organizationMember;
             }
-           
-            _context.Deal.Update(deal);
-            await _context.SaveChangesAsync();
+
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
 
             deal.DealPriority = EntityValues.DealPriorities[deal.DealPriorityId];
             deal.DealIndustry = EntityValues.DealIndustries[deal.DealIndustryId];
@@ -211,5 +219,205 @@ namespace BusinessLayer.Services
             var result = deal.Adapt<DealResult>();
             return result;
         }
+
+        public async Task<DealStatusResult?> PauseDeal(TransitionDeal command, Dictionary<string, List<string>> forbiddenOperationMessages)
+        {
+            var deal = await _context.Deal.Query
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            if (Deals.NonPauseResumeStatusses.Contains(deal.DealStatusId))
+            {
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be paused while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            if (deal.DealProgressId == EntityValues.DealProgresses.Count)
+            {
+                var forbiddenProgress = EntityValues.DealProgresses[deal.DealProgressId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be paused while in its current stage: {forbiddenProgress.Name}"]);
+                return null;
+            }
+
+            deal.DealStatusId = (int)DealStatuses.Paused;
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
+
+            var result = EntityValues.DealStatuses[deal.DealStatusId];
+            return result.Adapt<DealStatusResult>();
+        }
+
+        public async Task<DealStatusResult?> ResumeDeal(TransitionDeal command, Dictionary<string, List<string>> forbiddenOperationMessages)
+        {
+            var deal = await _context.Deal.Query
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            if (Deals.NonPauseResumeStatusses.Contains(deal.DealStatusId))
+            {
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be resumed while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            deal.DealStatusId = (int)DealStatuses.Active;
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
+
+            var result = EntityValues.DealStatuses[deal.DealStatusId];
+            return result.Adapt<DealStatusResult>();
+        }
+
+        public async Task<DealStatusResult?> DiscontinueDeal(TransitionDeal command, Dictionary<string, List<string>> forbiddenOperationMessages)
+        {
+            var deal = await _context.Deal.Query
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            if (Deals.NonDiscontinueStatusses.Contains(deal.DealStatusId))
+            {
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be discontinued while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            if (deal.DealProgressId == EntityValues.DealProgresses.Count)
+            {
+                var forbiddenProgress = EntityValues.DealProgresses[deal.DealProgressId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be discontinued while in its current stage: {forbiddenProgress.Name}"]);
+                return null;
+            }
+
+            deal.DealStatusId = (int)DealStatuses.Discontinued;
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
+
+            var result = EntityValues.DealStatuses[deal.DealStatusId];
+            return result.Adapt<DealStatusResult>();
+        }
+
+        public async Task<DealStatusResult?> ArchiveDeal(TransitionDeal command, Dictionary<string, List<string>> forbiddenOperationMessages)
+        {
+            var deal = await _context.Deal.Query
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            if (deal.DealProgressId != EntityValues.DealProgresses.Count && Deals.NonArchiveStatusses.Contains(deal.DealStatusId))
+            {
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be archived while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            await using var transaction = await _context.BeginTransactionAsync();
+
+            await this._context.DealUserPermission.Query
+                .Where(dup => dup.DealUser.DealId == deal.Id)
+                .ExecuteDeleteAsync();
+
+            await this._context.DealUser.Query
+                .Where(dup => dup.DealId == deal.Id)
+                .ExecuteDeleteAsync();
+
+            deal.DealStatusId = (int)DealStatuses.Archived;
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            var result = EntityValues.DealStatuses[deal.DealStatusId];
+            return result.Adapt<DealStatusResult>();
+        }
+
+        public async Task<DealProgressResult?> MoveDealToNextStage(TransitionDeal command, Dictionary<string, List<string>> forbiddenOperationMessages)
+        {
+            var deal = await _context.Deal.Query
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            if (Deals.NonUpdateStatusses.Contains(deal.DealStatusId))
+            {
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            if (deal.DealProgressId >= EntityValues.DealProgresses.Count)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal is already in its final stage"]);
+                return null;
+            }
+
+            deal.DealProgressId += 1;
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
+
+            var result = EntityValues.DealProgresses[deal.DealProgressId];
+            return result.Adapt<DealProgressResult>();
+        }
+
+        public async Task<DealProgressResult?> MoveDealToPreviousStage(TransitionDeal command, Dictionary<string, List<string>> forbiddenOperationMessages)
+        {
+            var deal = await _context.Deal.Query
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            if (Deals.NonUpdateStatusses.Contains(deal.DealStatusId))
+            {
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            if (deal.DealProgressId <= 1)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal is already in its initial stage"]);
+                return null;
+            }
+
+            if (Deals.NonReversibleProgresses.Contains(deal.DealProgressId))
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal can no longer be reversed to the previous stage"]);
+                return null;
+            }
+
+            deal.DealProgressId -= 1;
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
+
+            var result = EntityValues.DealProgresses[deal.DealProgressId];
+            return result.Adapt<DealProgressResult>();
+        }
     }
-} 
+}
