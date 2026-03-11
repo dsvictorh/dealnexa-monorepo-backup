@@ -4,6 +4,7 @@ import { OrganizationRole } from './organization-role.model';
 
 export class DealAccess extends BaseModel {
    public readonly organizationRole?: OrganizationRole;
+   public readonly isDealOwner: boolean;
    public readonly organizationCompanyRole?: OrganizationCompanyRole;
    public readonly dealPermissions: number[];
 
@@ -11,6 +12,7 @@ export class DealAccess extends BaseModel {
       super();
       this.init(data, {
          organizationRole: [OrganizationRole],
+         isDealOwner: [Boolean],
          organizationCompanyRole: [OrganizationCompanyRole],
          dealPermissions: [Number, { isArray: true }]
       });

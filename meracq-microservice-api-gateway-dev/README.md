@@ -11,7 +11,7 @@ This repository stores the source code for the Merge & Acquisitions platform Mic
 2. If you haven't already logged in to DealNexa's docker artifactory execute the following command: `echo GITHUB_PAT_HERE | docker login ghcr.io -u GITHUB_USER_HERE --password-stdin`
 3. Restore solution projects.
 4. Build solution projects.
-5. Copy `.env.example` variables to local `.env` file, set all the appropriate and set `GLOBAL_REGISTRY_ROOT` to the root folder of this project.
+5. Copy `.env.example` variables to local `.env` file, set all the appropriate values and set `GLOBAL_REGISTRY_ROOT` to the root folder of this project.
 6. Run composers to create containers.
 
 ## Composers

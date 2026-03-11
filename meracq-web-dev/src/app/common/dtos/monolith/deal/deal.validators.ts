@@ -4,7 +4,7 @@ import { DealIndustries } from '@meracq/common/enums';
 import { IMessage } from '@meracq/common/interfaces';
 import { Validator } from '@meracq/common/utils';
 
-import { InsertDealDto, UpdateDealInfoDto } from './deal.dtos';
+import { InsertDealDto, InsertDealUserDto, UpdateDealFinancialsDto, UpdateDealInfoDto } from './deal.dtos';
 
 export class DealValidations {
    public static readonly NAME_MAX_LENGTH = 50;
@@ -33,21 +33,26 @@ export class DealValidator {
       );
 
       //EV Range Low
-      Validator.check(dto, messages.evRangeLow, 'Low value is required', (value) => value.evRangeLow != null) &&
-         Validator.check(dto, messages.evRangeLow, 'Low value must be greater than 0', (value) => value.evRangeLow > 0);
+      Validator.check(dto, messages.evRangeLow, 'EV low value is required', (value) => value.evRangeLow != null) &&
+         Validator.check(
+            dto,
+            messages.evRangeLow,
+            'EV low value must be greater than 0',
+            (value) => value.evRangeLow > 0
+         );
 
       //EV Range High
-      Validator.check(dto, messages.evRangeHigh, 'Hight value is required', (value) => value.evRangeHigh != null) &&
+      Validator.check(dto, messages.evRangeHigh, 'EV high value is required', (value) => value.evRangeHigh != null) &&
          Validator.check(
             dto,
             messages.evRangeHigh,
-            'High value must be greater than 0',
+            'EV high value must be greater than 0',
             (value) => value.evRangeHigh > 0
          ) &&
          Validator.check(
             dto,
             messages.evRangeHigh,
-            'High value must be greater than or equal to low value',
+            'EV high value must be greater than or equal to low value',
             (value) => value.evRangeHigh >= value.evRangeLow
          );
 
@@ -102,7 +107,7 @@ export class DealValidator {
       return messages;
    }
 
-   public static validateUpdate(dto: UpdateDealInfoDto): Record<string, IMessage[]> {
+   public static validateUpdateInfo(dto: UpdateDealInfoDto): Record<string, IMessage[]> {
       const messages = Validator.createDtoMessagesStructure(dto);
 
       //Name
@@ -123,21 +128,21 @@ export class DealValidator {
       );
 
       //EV Range Low
-      Validator.check(dto, messages.evRangeLow, 'Low value is required', (value) => value.evRangeLow != null) &&
+      Validator.check(dto, messages.evRangeLow, 'EV low value is required', (value) => value.evRangeLow != null) &&
          Validator.check(dto, messages.evRangeLow, 'Low value must be greater than 0', (value) => value.evRangeLow > 0);
 
       //EV Range High
-      Validator.check(dto, messages.evRangeHigh, 'Hight value is required', (value) => value.evRangeHigh != null) &&
+      Validator.check(dto, messages.evRangeHigh, 'EV high value is required', (value) => value.evRangeHigh != null) &&
          Validator.check(
             dto,
             messages.evRangeHigh,
-            'High value must be greater than 0',
+            'EV high value must be greater than 0',
             (value) => value.evRangeHigh > 0
          ) &&
          Validator.check(
             dto,
             messages.evRangeHigh,
-            'High value must be greater than or equal to low value',
+            'EV high value must be greater than or equal to low value',
             (value) => value.evRangeHigh >= value.evRangeLow
          );
 
@@ -180,6 +185,94 @@ export class DealValidator {
             `Target close date must be a later date`,
             (value) => parse(value.targetCloseDate, 'yyyy-MM-dd', new Date()) > new Date()
          );
+
+      return messages;
+   }
+
+   public static validateUpdateFinancials(dto: UpdateDealFinancialsDto): Record<string, IMessage[]> {
+      const messages = Validator.createDtoMessagesStructure(dto);
+      //EV Range Low
+      Validator.check(dto, messages.evRangeLow, 'EV Low value is required', (value) => value.evRangeLow != null) &&
+         Validator.check(
+            dto,
+            messages.evRangeLow,
+            'EV Low value must be greater than 0',
+            (value) => value.evRangeLow > 0
+         );
+
+      //EV Range High
+      Validator.check(dto, messages.evRangeHigh, 'EV high value is required', (value) => value.evRangeHigh != null) &&
+         Validator.check(
+            dto,
+            messages.evRangeHigh,
+            'EV high value must be greater than 0',
+            (value) => value.evRangeHigh > 0
+         ) &&
+         Validator.check(
+            dto,
+            messages.evRangeHigh,
+            'EV high value must be greater than or equal to EV low value',
+            (value) => value.evRangeHigh >= value.evRangeLow
+         );
+
+      //Potential EV Range Low
+      Validator.check(
+         dto,
+         messages.potentialEvRangeLow,
+         'EV low value must be greater than 0',
+         (value) => value.potentialEvRangeLow == null || value.potentialEvRangeLow > 0
+      ) &&
+         Validator.check(
+            dto,
+            messages.potentialEvRangeLow,
+            'EV low value needs to be set when EV high value is set',
+            (value) => value.potentialEvRangeLow == null || value.potentialEvRangeHigh != null
+         );
+
+      //Potential EV Range High
+      Validator.check(
+         dto,
+         messages.evRangeHigh,
+         'EV high value must be greater than 0',
+         (value) => value.potentialEvRangeHigh == null || value.potentialEvRangeHigh > 0
+      ) &&
+         Validator.check(
+            dto,
+            messages.potentialEvRangeHigh,
+            'EV high value needs to be set when EV low value is set',
+            (value) => value.potentialEvRangeHigh == null || value.potentialEvRangeLow != null
+         ) &&
+         Validator.check(
+            dto,
+            messages.potentialEvRangeHigh,
+            'EV high value must be greater than or equal to EV low value',
+            (value) => value.potentialEvRangeHigh >= value.potentialEvRangeLow
+         );
+
+      //Estimated Revenue
+      Validator.check(
+         dto,
+         messages.estimatedRevenue,
+         'Estimated revenue must be greater than 0',
+         (value) => value.estimatedRevenue == null || value.estimatedRevenue > 0
+      );
+
+      //Estimated EBITDA
+      Validator.check(
+         dto,
+         messages.estimatedEbitda,
+         'Estimated EBITDA must be greater than 0',
+         (value) => value.estimatedEbitda == null || value.estimatedEbitda > 0
+      );
+
+      return messages;
+   }
+
+   public static validateUserInsert(dto: InsertDealUserDto): Record<string, IMessage[]> {
+      const messages = Validator.createDtoMessagesStructure(dto);
+
+      //App User
+      Validator.check(dto, messages.appUserId, 'User is required', (value) => value.appUserId != null);
 
       return messages;
    }

@@ -12,7 +12,7 @@ export class OrganizationCompanyTeamValidator {
       const messages = Validator.createDtoMessagesStructure(dto);
 
       // Organization Team
-      Validator.check(dto, messages.organizationTeamId, 'Organization team is required', (value) => value != null);
+      Validator.check(dto, messages.organizationTeamId, 'Team is required', (value) => value != null);
 
       return messages;
    }

@@ -1,7 +1,9 @@
 using System.Net;
 using Payments.Agents;
+using Payments.Constants;
 using Payments.Exceptions;
 using Payments.Models;
+using Payments.Schemas;
 using Stripe;
 
 namespace Payments.Services
@@ -20,9 +22,9 @@ namespace Payments.Services
             this._customerService = customerService;
         }
 
-        public async Task<StripeServiceResponse<PaymentMethodData>> AttachPaymentMethod(string stripeCustomerId, string paymentMethodId, CancellationToken cancellationToken)
+        public async Task<StripeServiceResponse<PaymentMethodDto>> AttachPaymentMethod(string stripeCustomerId, string paymentMethodId, CancellationToken cancellationToken)
         {
-            var response = new StripeServiceResponse<PaymentMethodData>();
+            var response = new StripeServiceResponse<PaymentMethodDto>();
 
             try
             {
@@ -32,6 +34,13 @@ namespace Payments.Services
                 var existing = await this._stripeClientAgent.PaymentMethodService.ListAsync(
                     new PaymentMethodListOptions { Customer = stripeCustomerId },
                     cancellationToken: cancellationToken);
+
+                if (existing.Data.Count >= PaymentMethods.MAX_PER_CUSTOMER)
+                {
+                    response.Exception = new PaymentServiceException(
+                        HttpStatusCode.Conflict, PaymentErrorCode.PaymentMethodLimitReached);
+                    return response;
+                }
 
                 var fingerprint = newMethod.Card?.Fingerprint;
 
@@ -54,7 +63,7 @@ namespace Payments.Services
                     await this._customerService.UpdateDefaultPaymentMethod(stripeCustomerId, paymentMethodId, cancellationToken);
                 }
 
-                response.Data = new PaymentMethodData
+                response.Data = new PaymentMethodDto
                 {
                     StripePaymentMethodId = attachedMethod.Id,
                     Type = attachedMethod.Type ?? "card",
@@ -74,17 +83,17 @@ namespace Payments.Services
         }
 
 
-        public async Task<StripeServiceResponse<List<PaymentMethodData>>> ListPaymentMethods(int organizationId, CancellationToken cancellationToken)
+        public async Task<StripeServiceResponse<List<PaymentMethodDto>>> ListPaymentMethods(PaymentMethodFilter data, CancellationToken cancellationToken)
         {
-            var response = new StripeServiceResponse<List<PaymentMethodData>>();
+            var response = new StripeServiceResponse<List<PaymentMethodDto>>();
 
             try
             {
-                var findCustomerResponse = await this._customerService.FindCustomerByOrganization(organizationId, cancellationToken);
+                var findCustomerResponse = await this._customerService.FindCustomer(data.CustomerId, cancellationToken);
 
                 if (findCustomerResponse.Data == null)
                 {
-                    response.Data = new List<PaymentMethodData>();
+                    response.Data = new List<PaymentMethodDto>();
                     return response;
                 }
 
@@ -95,7 +104,7 @@ namespace Payments.Services
                     new PaymentMethodListOptions { Customer = customer.Id },
                     cancellationToken: cancellationToken);
 
-                response.Data = methods.Data.Select(m => new PaymentMethodData
+                response.Data = methods.Data.Select(m => new PaymentMethodDto
                 {
                     StripePaymentMethodId = m.Id,
                     Type = m.Type ?? "card",
@@ -114,13 +123,13 @@ namespace Payments.Services
             return response;
         }
 
-        public async Task<StripeServiceResponse<PaymentMethodData>> DeletePaymentMethod(int organizationId, string paymentMethodId, CancellationToken cancellationToken)
+        public async Task<StripeServiceResponse<PaymentMethodDto>> DeletePaymentMethod(PaymentMethodIdentifier data, CancellationToken cancellationToken)
         {
-            var response = new StripeServiceResponse<PaymentMethodData>();
+            var response = new StripeServiceResponse<PaymentMethodDto>();
 
             try
             {
-                var findCustomerResponse = await this._customerService.FindCustomerByOrganization(organizationId, cancellationToken);
+                var findCustomerResponse = await this._customerService.FindCustomer(data.CustomerId, cancellationToken);
 
                 if (findCustomerResponse.Data == null)
                 {
@@ -130,10 +139,10 @@ namespace Payments.Services
 
                 var customer = findCustomerResponse.Data;
                 var defaultPaymentMethodId = customer.InvoiceSettings.DefaultPaymentMethodId;
-                var wasDefault = paymentMethodId == defaultPaymentMethodId;
+                var wasDefault = data.PaymentMethodId == defaultPaymentMethodId;
 
                 var detached = await this._stripeClientAgent.PaymentMethodService.DetachAsync(
-                    paymentMethodId, cancellationToken: cancellationToken);
+                    data.PaymentMethodId, cancellationToken: cancellationToken);
 
                 if (wasDefault)
                 {
@@ -147,7 +156,7 @@ namespace Payments.Services
                     }
                 }
 
-                response.Data = new PaymentMethodData
+                response.Data = new PaymentMethodDto
                 {
                     StripePaymentMethodId = detached.Id,
                     Type = detached.Type ?? "card",
@@ -166,13 +175,13 @@ namespace Payments.Services
             return response;
         }
 
-        public async Task<StripeServiceResponse<PaymentMethodData>> SetDefaultPaymentMethod(int organizationId, string paymentMethodId, CancellationToken cancellationToken)
+        public async Task<StripeServiceResponse<PaymentMethodDto>> SetDefaultPaymentMethod(PaymentMethodIdentifier data, CancellationToken cancellationToken)
         {
-            var response = new StripeServiceResponse<PaymentMethodData>();
+            var response = new StripeServiceResponse<PaymentMethodDto>();
 
             try
             {
-                var findCustomerResponse = await this._customerService.FindCustomerByOrganization(organizationId, cancellationToken);
+                var findCustomerResponse = await this._customerService.FindCustomer(data.CustomerId, cancellationToken);
 
                 if (findCustomerResponse.Data == null)
                 {
@@ -181,12 +190,12 @@ namespace Payments.Services
                 }
 
                 var customer = findCustomerResponse.Data;
-                await this._customerService.UpdateDefaultPaymentMethod(customer.Id, paymentMethodId, cancellationToken);
+                await this._customerService.UpdateDefaultPaymentMethod(customer.Id, data.PaymentMethodId, cancellationToken);
 
                 var method = await this._stripeClientAgent.PaymentMethodService.GetAsync(
-                    paymentMethodId, cancellationToken: cancellationToken);
+                    data.PaymentMethodId, cancellationToken: cancellationToken);
 
-                response.Data = new PaymentMethodData
+                response.Data = new PaymentMethodDto
                 {
                     StripePaymentMethodId = method.Id,
                     Type = method.Type ?? "card",
@@ -205,13 +214,13 @@ namespace Payments.Services
             return response;
         }
 
-        public async Task<StripeServiceResponse<PaymentMethodData>> ReplacePaymentMethod(int organizationId, string oldPaymentMethodId, string newPaymentMethodId, CancellationToken cancellationToken)
+        public async Task<StripeServiceResponse<PaymentMethodDto>> ReplacePaymentMethod(PaymentMethodReplacement data, CancellationToken cancellationToken)
         {
-            var response = new StripeServiceResponse<PaymentMethodData>();
+            var response = new StripeServiceResponse<PaymentMethodDto>();
 
             try
             {
-                var findCustomerResponse = await this._customerService.FindCustomerByOrganization(organizationId, cancellationToken);
+                var findCustomerResponse = await this._customerService.FindCustomer(data.CustomerId, cancellationToken);
 
                 if (findCustomerResponse.Data == null)
                 {
@@ -221,7 +230,7 @@ namespace Payments.Services
 
                 var customer = findCustomerResponse.Data;
                 var newMethod = await this._stripeClientAgent.PaymentMethodService.GetAsync(
-                    newPaymentMethodId, cancellationToken: cancellationToken);
+                    data.NewPaymentMethodId, cancellationToken: cancellationToken);
 
                 var fingerprint = newMethod.Card?.Fingerprint;
 
@@ -231,7 +240,7 @@ namespace Payments.Services
                         new PaymentMethodListOptions { Customer = customer.Id },
                         cancellationToken: cancellationToken);
 
-                    if (existing.Data.Any(m => m.Id != oldPaymentMethodId && m.Card?.Fingerprint == fingerprint))
+                    if (existing.Data.Any(m => m.Id != data.PaymentMethodId && m.Card?.Fingerprint == fingerprint))
                     {
                         response.Exception = new PaymentServiceException(
                             HttpStatusCode.Conflict, PaymentErrorCode.DuplicateCard);
@@ -240,16 +249,16 @@ namespace Payments.Services
                 }
 
                 var attached = await this._stripeClientAgent.PaymentMethodService.AttachAsync(
-                    newPaymentMethodId,
+                    data.NewPaymentMethodId,
                     new PaymentMethodAttachOptions { Customer = customer.Id },
                     cancellationToken: cancellationToken);
 
-                await this._customerService.UpdateDefaultPaymentMethod(customer.Id, newPaymentMethodId, cancellationToken);
+                await this._customerService.UpdateDefaultPaymentMethod(customer.Id, data.NewPaymentMethodId, cancellationToken);
 
                 await this._stripeClientAgent.PaymentMethodService.DetachAsync(
-                    oldPaymentMethodId, cancellationToken: cancellationToken);
+                    data.PaymentMethodId, cancellationToken: cancellationToken);
 
-                response.Data = new PaymentMethodData
+                response.Data = new PaymentMethodDto
                 {
                     StripePaymentMethodId = attached.Id,
                     Type = attached.Type ?? "card",
@@ -268,13 +277,13 @@ namespace Payments.Services
             return response;
         }
 
-        public async Task<StripeServiceResponse<PaymentMethodData>> EditPaymentMethod(int organizationId, string paymentMethodId, long expMonth, long expYear, CancellationToken cancellationToken)
+        public async Task<StripeServiceResponse<PaymentMethodDto>> EditPaymentMethod(PaymentMethodExpiration data, CancellationToken cancellationToken)
         {
-            var response = new StripeServiceResponse<PaymentMethodData>();
+            var response = new StripeServiceResponse<PaymentMethodDto>();
 
             try
             {
-                var findCustomerResponse = await this._customerService.FindCustomerByOrganization(organizationId, cancellationToken);
+                var findCustomerResponse = await this._customerService.FindCustomer(data.CustomerId, cancellationToken);
 
                 if (findCustomerResponse.Data == null)
                 {
@@ -286,17 +295,17 @@ namespace Payments.Services
                 var defaultPaymentMethodId = customer.InvoiceSettings?.DefaultPaymentMethodId;
 
                 var updated = await this._stripeClientAgent.PaymentMethodService.UpdateAsync(
-                    paymentMethodId,
+                    data.PaymentMethodId,
                     new PaymentMethodUpdateOptions
                     {
                         Card = new PaymentMethodCardOptions
                         {
-                            ExpMonth = expMonth,
-                            ExpYear = expYear
+                            ExpMonth = data.ExpMonth,
+                            ExpYear = data.ExpYear
                         }
                     }, cancellationToken: cancellationToken);
 
-                response.Data = new PaymentMethodData
+                response.Data = new PaymentMethodDto
                 {
                     StripePaymentMethodId = updated.Id,
                     Type = updated.Type ?? "card",

@@ -53,6 +53,15 @@ namespace BusinessLayer.Services
         {
             var organizationTeamMember = command.Adapt<OrganizationTeamMember>();
 
+            var organizationTeamMemberExists = await this.OrganizationTeamMemberExists(otm => otm.OrganizationTeamId == command.OrganizationTeamId
+                && otm.OrganizationMemberId == command.OrganizationMemberId);
+
+            if (organizationTeamMemberExists)
+            {
+                forbiddenOperationMessages.Add(nameof(command.OrganizationMemberId), [$"User is already in team"]);
+                return null;
+            }
+
             var organizationMember = await this._context.OrganizationMember.Query
                 .Include(om => om.AppUser)
                 .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId
@@ -60,13 +69,13 @@ namespace BusinessLayer.Services
 
             if (organizationMember == null)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization member needs to belong to the same organization than the team on which its being added"]);
+                forbiddenOperationMessages.Add(nameof(command.OrganizationMemberId), [$"User does not belong to organization"]);
                 return null;
             }
 
             if (organizationMember.IsSuspended)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization member is suspended and cannot be assigned to organization teams"]);
+                forbiddenOperationMessages.Add(nameof(command.OrganizationMemberId), [$"User is suspended from organization"]);
                 return null;
             }
 

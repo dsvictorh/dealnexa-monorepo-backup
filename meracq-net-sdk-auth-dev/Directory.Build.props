@@ -19,7 +19,7 @@
         <PackageIcon>logo.png</PackageIcon>
 
         <!-- Version Management -->
-        <VersionPrefix>0.0.36</VersionPrefix>
+        <VersionPrefix>0.0.44</VersionPrefix>
         <AssemblyVersion>$(VersionPrefix)</AssemblyVersion>
         <FileVersion>$(VersionPrefix)</FileVersion>
         <Version>$(VersionPrefix)</Version>

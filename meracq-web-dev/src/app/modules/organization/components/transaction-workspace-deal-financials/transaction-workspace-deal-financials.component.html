@@ -1,0 +1,172 @@
+@let userCanLoad =
+   dealAccess()
+      | hasAccess
+         : {
+              role: OrganizationCompanyRoles.Read,
+              permission: DealPermissions.FinancialsView
+           };
+
+@let userCanEditFinancials =
+   dealEditable() &&
+   (dealAccess() | hasAccess: { permission: DealPermissions.FinancialsEdit });
+
+@let messages = dealFinancialsValidations();
+
+@if (deal() != null && userCanLoad) {
+   <meracq-panel-grid [columns]="2">
+      <meracq-panel>
+         <h2>
+            <span> Financial Memory</span>
+            @if (userCanEditFinancials) {
+               <meracq-icon
+                  icon="edit"
+                  [accessibleClick]="true"
+                  [filled]="true"
+                  (accessibleClick)="updateModalOpen.set(true)" />
+            }
+         </h2>
+         <ul class="info-icon-list">
+            <li>
+               <h5>Estimated EV Range</h5>
+               <figure>
+                  <meracq-icon icon="local_atm" />
+                  <span>
+                     {{ deal().evRangeLow | toMoney }} -
+                     {{ deal().evRangeHigh | toMoney }}
+                  </span>
+               </figure>
+            </li>
+            <li>
+               <h5>Potential EV Range</h5>
+               <figure>
+                  <meracq-icon icon="local_atm" />
+                  <span>
+                     @if (deal().potentialEvRangeLow != null) {
+                        {{ deal().potentialEvRangeLow | toMoney }} -
+                        {{ deal().potentialEvRangeHigh | toMoney }}
+                     } @else {
+                        -
+                     }
+                  </span>
+               </figure>
+            </li>
+            <li>
+               <h5>Estimated Revenue</h5>
+               <figure>
+                  <meracq-icon icon="local_atm" />
+                  <span>
+                     @if (deal().estimatedRevenue != null) {
+                        {{ deal().estimatedRevenue | toMoney }}
+                     } @else {
+                        -
+                     }
+                  </span>
+               </figure>
+            </li>
+            <li>
+               <h5>Estimated EBITDA</h5>
+               <figure>
+                  <meracq-icon icon="local_atm" />
+                  <span>
+                     @if (deal().estimatedEbitda != null) {
+                        {{ deal().estimatedEbitda | toMoney }}
+                     } @else {
+                        -
+                     }
+                  </span>
+               </figure>
+            </li>
+         </ul>
+      </meracq-panel>
+   </meracq-panel-grid>
+}
+
+<meracq-modal size="medium" [(open)]="updateModalOpen" (close)="resetFormValues()">
+   <h3>Edit Financial Memory</h3>
+   <meracq-form (formSubmit)="handleCreateDealModalSubmit()">
+      <div class="ev-range">
+         <meracq-textbox
+            icon="attach_money"
+            id="create-update-deal-ev-range-low"
+            label="EV Range"
+            name="evRangeLow"
+            type="number"
+            [messages]="messages['evRangeLow']"
+            [required]="true"
+            [(value)]="dealEvRangeLow"
+            (input)="cleanValidation('evRangeLow')" />
+         <i>-</i>
+         <meracq-textbox
+            icon="attach_money"
+            id="create-update-deal-ev-range-high"
+            name="evRangeHigh"
+            type="number"
+            [messages]="messages['evRangeHigh']"
+            [required]="true"
+            [topSpaceOnNoLabel]="true"
+            [(value)]="dealEvRangeHigh"
+            (input)="cleanValidation('evRangeHigh')" />
+      </div>
+      <div class="ev-range">
+         <meracq-textbox
+            icon="attach_money"
+            id="create-update-deal-potential-ev-range-low"
+            label="Potential EV Range"
+            name="potentialEvRangeLow"
+            type="number"
+            [messages]="messages['potentialEvRangeLow']"
+            [required]="true"
+            [(value)]="dealPotentialEvRangeLow"
+            (input)="cleanValidation('potentialEvRangeLow')" />
+         <i>-</i>
+         <meracq-textbox
+            icon="attach_money"
+            id="create-update-deal-potential-ev-range-high"
+            name="potentialEvRangeHigh"
+            type="number"
+            [messages]="messages['potentialEvRangeHigh']"
+            [required]="true"
+            [topSpaceOnNoLabel]="true"
+            [(value)]="dealPotentialEvRangeHigh"
+            (input)="cleanValidation('potentialEvRangeHigh')" />
+      </div>
+      <meracq-textbox
+         icon="attach_money"
+         id="create-update-deal-estimated-revenue"
+         label="Estimated Revenue"
+         name="estimatedRevenue"
+         type="number"
+         [messages]="messages['estimatedRevenue']"
+         [required]="true"
+         [(value)]="dealEstimatedRevenue"
+         (input)="cleanValidation('estimatedRevenue')" />
+      <meracq-textbox
+         icon="attach_money"
+         id="create-update-deal-estimated-ebitda"
+         label="Estimated EBITDA"
+         name="estimatedEbitda"
+         type="number"
+         [messages]="messages['estimatedEbitda']"
+         [required]="true"
+         [(value)]="dealEstimatedEbitda"
+         (input)="cleanValidation('estimatedEbitda')" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="updateModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            Save Changes
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-modal>

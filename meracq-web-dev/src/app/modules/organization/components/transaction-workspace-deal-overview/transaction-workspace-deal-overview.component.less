@@ -1,37 +1,61 @@
 @import '@meracq/functions';
 
-.summary ul {
+.health {
    display: flex;
-   gap: 4rem;
-   flex-wrap: wrap;
-   max-width: 95rem;
+   flex-direction: column;
 
-   .mobile-mini({
-      flex-direction: column;
-   });
-
-   li {
-      max-width: 100%;
-      width: 20rem;
+   div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
    }
 
-   figure {
-      display: flex;
-      gap: 1.5rem;
-      align-items: center;
+   meracq-panel {
+      width: calc(33.33% - 0.67rem);
+      margin: 0;
+
+      .laptop({
+         width: calc(50% - 0.5rem);
+      });
+
+      .laptop-small({
+         width: 100%;
+      });
+   }
+
+   h5 {
+      span {
+         display: inline-block;
+         overflow: hidden;
+         text-overflow: ellipsis;
+         font-weight: 900;
+
+         &.warning {
+            width: calc(100% - 2rem);
+         }
+      }
 
       meracq-icon {
          font-size: 2rem;
-         font-weight: 200;
+         color: var(--color-red-3);
+         margin-top: -1rem;
       }
    }
 
-   h5,
-   span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 0.3rem;
+   i {
+      font-size: 6rem;
+      display: inline-block;
+      font-family: var(--font-prompt);
+      font-weight: 600;
+      color: var(--color-gray-2);
+
+      &.danger {
+         color: var(--color-red-3);
+      }
+
+      &.success {
+         color: var(--color-green-3);
+      }
    }
 }
 

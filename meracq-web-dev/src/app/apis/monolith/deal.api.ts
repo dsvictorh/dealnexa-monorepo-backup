@@ -3,7 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-import { FilterUserDealsDto, InsertDealDto, UpdateDealInfoDto } from '@meracq/common/dtos';
+import {
+   FilterPaginatedDto,
+   FilterUserDealsDto,
+   InsertDealDto,
+   InsertDealUserDto,
+   UpdateDealFinancialsDto,
+   UpdateDealInfoDto
+} from '@meracq/common/dtos';
 import { IApiResponse } from '@meracq/common/interfaces';
 import { HttpService } from '@meracq/services';
 
@@ -20,6 +27,28 @@ export class DealApi {
       return this.httpService.get(`${this._baseUrl(organizationId)}`, { accessToken: true, params });
    }
 
+   public listDealUsers(organizationId: number, dealId: number, params: FilterPaginatedDto): Observable<IApiResponse> {
+      return this.httpService.get(`${this._baseUrl(organizationId)}/${dealId}/users`, { accessToken: true, params });
+   }
+
+   public insertDealUser(organizationId: number, dealId: number, data: InsertDealUserDto): Observable<IApiResponse> {
+      return this.httpService.post(`${this._baseUrl(organizationId)}/${dealId}/users`, data, { accessToken: true });
+   }
+
+   public deleteDealUser(organizationId: number, dealId: number, dealUserId: number): Observable<IApiResponse> {
+      return this.httpService.delete(`${this._baseUrl(organizationId)}/${dealId}/users/${dealUserId}`, {
+         accessToken: true
+      });
+   }
+
+   public listPaginatedWorkspaceDealOrganizationMembers(
+      organizationId: number,
+      dealId: number,
+      params: FilterPaginatedDto
+   ): Observable<IApiResponse> {
+      return this.httpService.get(`${this._baseUrl(organizationId)}/${dealId}/members`, { accessToken: true, params });
+   }
+
    public getWorkspaceSpace(organizationId: number, dealId: number): Observable<IApiResponse> {
       return this.httpService.get(`${this._baseUrl(organizationId)}/${dealId}/workspace`, { accessToken: true });
    }
@@ -30,6 +59,16 @@ export class DealApi {
 
    public updateDealInfo(organizationId: number, dealId: number, data: UpdateDealInfoDto): Observable<IApiResponse> {
       return this.httpService.patch(`${this._baseUrl(organizationId)}/${dealId}/info`, data, {
+         accessToken: true
+      });
+   }
+
+   public updateDealFinancials(
+      organizationId: number,
+      dealId: number,
+      data: UpdateDealFinancialsDto
+   ): Observable<IApiResponse> {
+      return this.httpService.patch(`${this._baseUrl(organizationId)}/${dealId}/financials`, data, {
          accessToken: true
       });
    }

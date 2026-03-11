@@ -41,13 +41,20 @@ namespace BusinessLayer.Services
         {
             var organizationCompanyTeam = command.Adapt<OrganizationCompanyTeam>();
 
+            var organizationCompanyTeamExists = await this.OrganizationCompanyTeamExists(oct => oct.OrganizationCompanyId == command.OrganizationCompanyId && oct.OrganizationTeamId == command.OrganizationTeamId);
+            if (organizationCompanyTeamExists)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Team is already in portfolio company"]);
+                return null;
+            }
+
             var organizationTeam = await this._context.OrganizationTeam.Query
                 .FirstOrDefaultAsync(ot => ot.Id == command.OrganizationTeamId
                     && ot.OrganizationId == command.Claims.OrganizationId);
 
             if (organizationTeam == null)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization team needs to belong to the same organization than the company on which its being added"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Team does not belong to organization"]);
                 return null;
             }
 

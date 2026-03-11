@@ -84,7 +84,7 @@ export class DatepickerComponent extends FormControlBase<Date> implements OnDest
    public readonly globalClickId: string;
    public readonly datePattern: string;
 
-   public monthLabels = monthLabels;
+   public readonly monthLabels = monthLabels;
 
    private readonly datePatternRegex: RegExp;
    private readonly unsubscribe: Subject<void>;

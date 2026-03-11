@@ -1,0 +1,18 @@
+@let customerMsgs = customerValidations();
+<meracq-form class="customer-email-section" (formSubmit)="saveCustomer()">
+   <meracq-textbox
+      id="customerEmail"
+      label="Billing Email"
+      name="customerEmail"
+      type="email"
+      [messages]="customerMsgs['email']"
+      [(value)]="customerEmail"
+      (input)="cleanCustomerValidation('email')" />
+   <meracq-button
+      type="submit"
+      variation="primary"
+      [disabled]="hasCustomer() && !emailChanged()"
+      [loading]="savingCustomer()">
+      {{ hasCustomer() ? 'Update Email' : 'Save Email' }}
+   </meracq-button>
+</meracq-form>

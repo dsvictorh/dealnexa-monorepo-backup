@@ -1,5 +1,4 @@
-﻿using WebApi.Utils;
-using WebApi.DataTransferObjects;
+﻿using WebApi.DataTransferObjects;
 
 using Validations = WebApi.Constants.OrganizationValidations;
 
@@ -12,19 +11,19 @@ namespace WebApi.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Name
-                var (nameKey, nameLabel) = ValidationField.Set(nameof(dto.Name));
+                var nameKey = nameof(dto.Name);
                 _ = Check(
                         nameKey,
                         dto,
                         errors,
-                        $"{nameLabel} is required",
+                        "Name is required",
                         (dto) => !string.IsNullOrWhiteSpace(dto.Name)
                     ) &&
                     Check(
                         nameKey,
                         dto,
                         errors,
-                         $"{nameLabel} cannot be longer than {Validations.NAME_MAX_LENGTH} characters",
+                         $"Name cannot be longer than {Validations.NAME_MAX_LENGTH} characters",
                         (dto) => dto.Name!.Length <= Validations.NAME_MAX_LENGTH
                     );
             });

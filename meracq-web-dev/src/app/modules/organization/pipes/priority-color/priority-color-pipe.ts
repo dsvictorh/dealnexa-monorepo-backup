@@ -10,6 +10,6 @@ import { Deal } from '@meracq/models';
 })
 export class PriorityColorPipe implements PipeTransform {
    public transform(value: Deal): LevelColor {
-      return dealPriorityColors[value.dealPriority.id as DealPriorities] ?? 'neutral';
+      return dealPriorityColors[value.dealPriority.id as DealPriorities] ?? 'empty';
    }
 }

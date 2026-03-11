@@ -1,0 +1,27 @@
+name: Deploy - Update ECS Service (Prod)
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to deploy (e.g., 0.0.1). Defaults to latest.'
+        required: false
+        type: string
+        default: 'latest'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-prod:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/deploy-service-ecs.yml@v2
+    with:
+      aws_account_id: '077437902091'
+      aws_region: 'us-east-1'
+      aws_role_arn: 'arn:aws:iam::077437902091:role/dnx-prod-gha-oidc-apps-apply'
+      cluster_name: 'meracq-compute-prod-cluster'
+      service_name: 'meracq-compute-prod-monolith-api'
+      task_definition_family: 'meracq-compute-prod-monolith-api'
+      container_name: 'monolith-api'
+      image_uri: '077437902091.dkr.ecr.us-east-1.amazonaws.com/dnx-prod-meracq-monolith-api:${{ inputs.image_tag }}'

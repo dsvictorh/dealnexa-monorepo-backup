@@ -1,0 +1,32 @@
+name: Release - Prepare Branch (Docker)
+
+on:
+  # Only manual triggering
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: |
+          Version for the new release (e.g., 0.0.2):
+          (use "auto" to auto-increment from last release)
+            ⚠️ Trigger from the "dev" branch ⚠️
+        required: true
+        default: 'auto'
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: read
+
+jobs:
+  prepare-release-branch:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/release-prepare-docker.yml@v2
+    with:
+      release_version: ${{ github.event.inputs.release_version }}
+      image_name: 'meracq-monolith-api'
+      dockerfile: './docker/Dockerfile.monolith-api'
+      docker_context: '.'
+      run_tests: false
+      comment_on_pr: true
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}

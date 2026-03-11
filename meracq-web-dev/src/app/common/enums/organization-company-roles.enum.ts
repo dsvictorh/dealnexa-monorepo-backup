@@ -6,6 +6,12 @@ export enum OrganizationCompanyRoles {
    Read
 }
 
+export const organizationCompanyRoleLabels: Record<OrganizationCompanyRoles, string> = {
+   [OrganizationCompanyRoles.None]: 'None',
+   [OrganizationCompanyRoles.Write]: 'Write',
+   [OrganizationCompanyRoles.Read]: 'Read'
+};
+
 export const organizationCompanyRoleOptions: Option<OrganizationCompanyRoles>[] = [
    {
       label: 'Read',

@@ -1,5 +1,4 @@
-﻿using WebApi.Utils;
-using WebApi.DataTransferObjects;
+﻿using WebApi.DataTransferObjects;
 
 namespace WebApi.Validators
 {
@@ -10,12 +9,12 @@ namespace WebApi.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Organization Team
-                var (organizationTeamKey, organizationTeamLabel) = ValidationField.Set(nameof(dto.OrganizationTeamId), ["Id"]);
+                var organizationTeamKey = nameof(dto.OrganizationTeamId);
                 _ = Check(
                         organizationTeamKey,
                         dto,
                         errors,
-                        $"{organizationTeamLabel} is required",
+                        "Team is required",
                         (dto) => dto.OrganizationTeamId.HasValue
                     );
             });

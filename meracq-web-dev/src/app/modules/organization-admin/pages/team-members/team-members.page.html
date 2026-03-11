@@ -64,6 +64,7 @@
       [page]="page()"
       (pageChange)="handlePageChange($event)" />
 </meracq-panel>
+
 <meracq-modal
    size="small"
    [(open)]="createUpdateTeamMemberModalOpen"
@@ -115,13 +116,16 @@
       </meracq-button-line>
    </meracq-form>
 </meracq-modal>
+
 <meracq-modal
-   size="none"
+   size="small"
    [closeOnClickOutside]="false"
-   [transparent]="true"
    [(open)]="deleteTeamMemberModalOpen"
    (close)="handleDeleteTeamMemberModalClose()">
-   <p class="modal-message">Are you sure you want to remove this member from the team?</p>
+   <div class="modal-message">
+      <h2>Remove Member</h2>
+      <p>Are you sure you want to remove this member from the team?</p>
+   </div>
    <meracq-button-line position="stretch">
       <meracq-button
          size="large"

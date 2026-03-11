@@ -31,11 +31,18 @@ export class CompaniesPage implements OnInit {
    public readonly deleteCompanyModalOpen = signal(false);
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
+   public readonly deleteMessage: IMessage;
+
+   private readonly organizationId: number;
 
    private readonly state = inject(State);
    private readonly organizationCompanyApi = inject(OrganizationCompanyApi);
    public constructor() {
+      this.deleteMessage = {
+         text: 'Performing this action will archive all deals belonging to the company. All stakeholders and members will lose access to any deal belonging to it',
+         type: MessageTypes.Warning
+      };
+
       this.organizationId = this.state.activeOrganization.value.id;
    }
 
@@ -153,16 +160,13 @@ export class CompaniesPage implements OnInit {
          return;
       }
 
+      //TODO: cancel all subscription payments through a background worker in the payment  microservice for all deals in this company.
       try {
          this.loading.set(true);
 
-         const response = await firstValueFrom(
+         await firstValueFrom(
             this.organizationCompanyApi.deleteOrganizationCompany(this.organizationId, this.companyDelete().id)
          );
-
-         if (!response.success) {
-            return;
-         }
 
          this.searchCompanies();
          this.deleteCompanyModalOpen.set(false);

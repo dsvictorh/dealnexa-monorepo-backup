@@ -31,15 +31,23 @@ public partial class Deal
 
     public long EvRangeHigh { get; set; }
 
-    public virtual DealIndustry DealIndustry { get; set; } = null!;
+    public long? PotentialEvRangeLow { get; set; }
 
-    public virtual ICollection<DealMilestone> DealMilestone { get; set; } = new List<DealMilestone>();
+    public long? PotentialEvRangeHigh { get; set; }
+
+    public long? EstimatedRevenue { get; set; }
+
+    public long? EstimatedEbitda { get; set; }
+
+    public virtual DealIndustry DealIndustry { get; set; } = null!;
 
     public virtual DealPriority DealPriority { get; set; } = null!;
 
     public virtual DealProgress DealProgress { get; set; } = null!;
 
     public virtual DealStatus DealStatus { get; set; } = null!;
+
+    public virtual ICollection<DealTask> DealTask { get; set; } = new List<DealTask>();
 
     public virtual ICollection<DealUser> DealUser { get; set; } = new List<DealUser>();
 

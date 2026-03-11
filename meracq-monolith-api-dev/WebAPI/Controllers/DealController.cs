@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using WebApi.Constants;
 using WebApi.DataTransferObjects;
 using WebApi.Handlers;
+using WebApi.Validators;
 
 namespace WebApi.Controllers
 {
@@ -20,6 +21,8 @@ namespace WebApi.Controllers
             this._dealHandler = dealHandler;
         }
 
+
+
         [HttpGet]
         public async Task<ActionResult<ApiResponse>> ListUserDeals([FromQuery] FilterUserDealDto data)
         {
@@ -28,6 +31,82 @@ namespace WebApi.Controllers
             var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
             return await this._dealHandler.HandleListUserDeals(response, claims, data);
+        }
+
+        [HttpGet("{dealId:long}/users-members")]
+        [AuthorizeDeal(DealPermissions.TasksCreateEdit)]
+        public async Task<ActionResult<ApiResponse>> ListUserDealUsersAndMembers([FromQuery] FilterAppUserDto data)
+        {
+            var response = new ApiResponse();
+            response.Success = PaginationValidator.ValidateListPaginated(data, response.Messages);
+
+            if (!response.Success)
+            {
+                return response;
+            }
+
+            return await this._dealHandler.HandleListDealUsersAndMembers(response, data);
+        }
+
+        [HttpGet]
+        [Route("{dealId:long}/users")]
+        [AuthorizeDeal(DealPermissions.StakeholdersView)]
+        public async Task<ActionResult<ApiResponse>> ListDealUsers([FromQuery] FilterPaginatedDto data, long dealId)
+        {
+            var response = new ApiResponse();
+            response.Success = PaginationValidator.ValidateListPaginated(data, response.Messages);
+            if (!response.Success)
+            {
+                return response;
+            }
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandlePaginatedListDealUsers(response, claims, data, dealId);
+        }
+
+        [HttpPost]
+        [Route("{dealId:long}/users")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> InsertDealUser(InsertDealUserDto data, long dealId)
+        {
+            var response = new ApiResponse();
+            response.Success = DealUserValidator.ValidateInsert(data, response.Messages);
+            if (!response.Success)
+            {
+                return response;
+            }
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleInsertDealUser(response, claims, data, dealId);
+        }
+
+        [HttpDelete]
+        [Route("{dealId:int}/users/{dealUserId:long}")]
+        [AuthorizeDeal]
+        public async Task<ActionResult<ApiResponse>> DeleteDealUser(long dealId, int dealUserId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleDeleteDealUser(response, claims, dealId, dealUserId);
+        }
+
+        [HttpGet]
+        [Route("{dealId:long}/members")]
+        [AuthorizeDeal(DealPermissions.MembersView)]
+        public async Task<ActionResult<ApiResponse>> ListPaginatedWorkspaceDealOrganizationMembers([FromQuery] FilterPaginatedDto data)
+        {
+            var response = new ApiResponse();
+            response.Success = PaginationValidator.ValidateListPaginated(data, response.Messages);
+            if (!response.Success)
+            {
+                return response;
+            }
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+            return await this._dealHandler.HandleListPaginatedWorkspaceDealOrganizationMembers(response, claims, data);
         }
 
         [HttpGet]
@@ -62,6 +141,18 @@ namespace WebApi.Controllers
             var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
 
             return await this._dealHandler.HandleUpdateDealInfo(response, claims, data, dealId);
+        }
+
+        [HttpPatch]
+        [Route("{dealId:long}/financials")]
+        [AuthorizeDeal(DealPermissions.FinancialsEdit)]
+        public async Task<ActionResult<ApiResponse>> UpdateDealFinancials(UpdateDealFinancialsDto data, long dealId)
+        {
+            var response = new ApiResponse();
+
+            var claims = (UserAuthorizationClaims)HttpContext.Items[Authorization.CLAIMS_CONTEXT_KEY]!;
+
+            return await this._dealHandler.HandleUpdateDealFinancials(response, claims, data, dealId);
         }
 
         [HttpPatch]

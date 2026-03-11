@@ -62,14 +62,14 @@
    </meracq-form>
 </meracq-modal>
 <meracq-modal
-   size="none"
+   size="small"
    [closeOnClickOutside]="false"
-   [transparent]="true"
    [(open)]="deleteTeamModalOpen"
    (close)="handleDeleteTeamModalClose()">
-   <p class="modal-message">
-      Are you sure you want to remove this team from the company?
-   </p>
+   <div class="modal-message">
+      <h2>Remove Team</h2>
+      <p>Are you sure you want to remove this team from the company?</p>
+   </div>
    <meracq-button-line position="stretch">
       <meracq-button
          size="large"

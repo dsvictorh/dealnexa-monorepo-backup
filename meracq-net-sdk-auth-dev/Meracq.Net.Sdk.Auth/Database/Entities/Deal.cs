@@ -31,6 +31,14 @@ public partial class Deal
 
     public long EvRangeHigh { get; set; }
 
+    public long? PotentialEvRangeLow { get; set; }
+
+    public long? PotentialEvRangeHigh { get; set; }
+
+    public long? EstimatedRevenue { get; set; }
+
+    public long? EstimatedEbitda { get; set; }
+
     public virtual ICollection<DealUser> DealUser { get; set; } = new List<DealUser>();
 
     public virtual OrganizationCompany OrganizationCompany { get; set; } = null!;

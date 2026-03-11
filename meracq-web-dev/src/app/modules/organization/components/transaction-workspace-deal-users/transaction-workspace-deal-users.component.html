@@ -1,0 +1,139 @@
+@let messages = userValidations();
+@let userCanLoad =
+   dealAccess()
+      | hasAccess
+         : {
+              role: OrganizationCompanyRoles.Read,
+              permission: DealPermissions.StakeholdersView
+           };
+
+@if (deal() != null && userCanLoad) {
+   <meracq-panel-controls>
+      <meracq-button
+         iconLeft="add"
+         size="large"
+         variation="primary"
+         (clicked)="openCreateUserModal()">
+         Add Stakeholder
+      </meracq-button>
+      <meracq-textbox
+         ariaLabel="Search"
+         autocomplete="off"
+         deference="input"
+         icon="search"
+         id="filter-stakeholders-search"
+         name="search"
+         placeholder="Find Stakeholders..."
+         type="search"
+         [readOnly]="loading()"
+         [(value)]="userSearch"
+         (undefered)="loadDealUsers()" />
+   </meracq-panel-controls>
+   <meracq-panel type="slim">
+      <meracq-panel-scrollable-area>
+         <meracq-table columnIcon="person" dataKey="dealUserId" [data]="users()">
+            <meracq-table-column
+               header="Stakeholder Name"
+               key="authName"
+               mobileHeader="Name"
+               [proportion]="1.2" />
+            <meracq-table-column
+               header="Username"
+               key="username"
+               mobileHeader="Username" />
+            <meracq-table-column
+               header="Email Address"
+               key="authEmail"
+               mobileHeader="Email"
+               [proportion]="1.5" />
+            <meracq-table-column
+               header="Permissions"
+               mobileHeader="Permissions"
+               [proportion]="0.5">
+               <span *cellTemplate="let stakeholder = row"> Permissions </span>
+            </meracq-table-column>
+            <meracq-table-column header="" mobileHeader="" [proportion]="0.5">
+               <meracq-button-line *cellTemplate="let stakeholder = row" position="end">
+                  <meracq-button
+                     color="danger"
+                     (clicked)="openDeleteUserModal(stakeholder)">
+                     Remove
+                  </meracq-button>
+               </meracq-button-line>
+            </meracq-table-column>
+         </meracq-table>
+      </meracq-panel-scrollable-area>
+      <meracq-pagination
+         [disabled]="loading()"
+         [page]="page()"
+         (pageChange)="handlePageChange($event)" />
+   </meracq-panel>
+   <meracq-modal
+      size="small"
+      [(open)]="createUserModalOpen"
+      (close)="handleCreateUserModalClose()">
+      <h3>Add Stakeholder</h3>
+      <meracq-form (formSubmit)="handleCreateUserModalSubmit()">
+         <meracq-typeahead
+            descriptionKey="authEmail"
+            id="create-update-deal-user"
+            label="User"
+            labelKey="authName"
+            name="user"
+            postLabelKey="username"
+            [messages]="messages['appUserId']"
+            [required]="true"
+            [searchFunction]="searchUsers.bind(this)"
+            [(value)]="dealUser"
+            (input)="cleanValidation('appUserId')" />
+         <meracq-button-line position="stretch">
+            <meracq-button
+               size="large"
+               variation="secondary"
+               [disabled]="loading()"
+               [fullWidth]="true"
+               (clicked)="createUserModalOpen.set(false)">
+               Cancel
+            </meracq-button>
+            <meracq-button
+               size="large"
+               type="submit"
+               variation="primary"
+               [fullWidth]="true"
+               [loading]="loading()">
+               Create
+            </meracq-button>
+         </meracq-button-line>
+      </meracq-form>
+   </meracq-modal>
+
+   <meracq-modal
+      size="small"
+      [closeOnClickOutside]="false"
+      [(open)]="deleteUserModalOpen"
+      (close)="handleDeleteUserModalClose()">
+      <div class="modal-message">
+         <h2>Remove Stakeholder</h2>
+         <p>Are you sure you want to continue?</p>
+      </div>
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="deleteUserModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            color="danger"
+            size="large"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()"
+            (clicked)="deleteUser()">
+            Remove
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-modal>
+}

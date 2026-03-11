@@ -118,10 +118,6 @@ export class LoginPage {
    public async startMfa(mfaToken: string): Promise<void> {
       const response = await firstValueFrom(this.sessionApi.startMfa(mfaToken));
 
-      if (!response.success) {
-         return;
-      }
-
       this._mfaToken = mfaToken;
       this.mfaInfo.set(response.data as MfaInfoDto);
    }

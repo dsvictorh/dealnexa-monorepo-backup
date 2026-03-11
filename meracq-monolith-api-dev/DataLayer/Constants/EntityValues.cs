@@ -16,13 +16,13 @@ namespace DataLayer.Constants
             [2] = new OrganizationCompanyRole { Id = 2, Name = "Read" }
         };
 
-        public static readonly Dictionary<int, DealMilestoneStatus> DealMilestoneStatuses = new()
+        public static readonly Dictionary<int, DealTaskStatus> DealTaskStatuses = new()
         {
-            [1] = new DealMilestoneStatus { Id = 1, Name = "Not Started" },
-            [2] = new DealMilestoneStatus { Id = 2, Name = "In Progress" },
-            [3] = new DealMilestoneStatus { Id = 3, Name = "Blocked" },
-            [4] = new DealMilestoneStatus { Id = 4, Name = "Done" },
-            [5] = new DealMilestoneStatus { Id = 5, Name = "Canceled" }
+            [1] = new DealTaskStatus { Id = 1, Name = "Not Started" },
+            [2] = new DealTaskStatus { Id = 2, Name = "In Progress" },
+            [3] = new DealTaskStatus { Id = 3, Name = "Blocked" },
+            [4] = new DealTaskStatus { Id = 4, Name = "Done" },
+            [5] = new DealTaskStatus { Id = 5, Name = "Canceled" }
         };
 
         public static readonly Dictionary<int, DealPriority> DealPriorities = new()

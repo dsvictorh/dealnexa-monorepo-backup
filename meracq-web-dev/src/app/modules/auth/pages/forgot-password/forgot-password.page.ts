@@ -19,6 +19,7 @@ export class ForgotPasswordPage {
    public readonly loading = signal(false);
    public readonly email = signal('');
    public readonly sent = signal(false);
+
    private readonly userApi = inject(UserApi);
 
    public cleanValidation(key: string): void {

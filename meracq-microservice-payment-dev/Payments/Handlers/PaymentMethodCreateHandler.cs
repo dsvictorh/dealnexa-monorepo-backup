@@ -9,7 +9,7 @@ using DealNexa.Net.Sdk.Topic.Core;
 namespace Payments.Handlers
 {
     [Topic(ConsumerTopics.PAYMENT_METHOD_CREATE)]
-    public class PaymentMethodCreateHandler : TopicHandlerBase<PaymentMethodCreate>
+    public class PaymentMethodCreateHandler : TopicHandlerBase<PaymentMethodRegistration>
     {
         private readonly ICustomerService _customerService;
         private readonly IPaymentService _paymentService;
@@ -26,14 +26,14 @@ namespace Payments.Handlers
             this._paymentService = paymentService;
         }
 
-        public override async Task Handle(ConsumeResult<string, Event<PaymentMethodCreate>> result, CancellationToken cancellationToken)
+        public override async Task Handle(ConsumeResult<string, Event<PaymentMethodRegistration>> result, CancellationToken cancellationToken)
         {
             var correlationId = result.Message.Value.CorrelationId;
             var respondToGateway = result.Message.Value.RespondToGateway;
             var data = result.Message.Value.Payload;
 
-            var customerResponse = await this._customerService.GetOrCreateCustomer(
-                data.OrganizationId, data.Email, cancellationToken);
+            var customerResponse = await this._customerService.FindCustomer(
+                data.CustomerId, cancellationToken);
 
             var gatewayResponse = await customerResponse.ToGatewayResponse(
                 correlationId,
@@ -42,6 +42,18 @@ namespace Payments.Handlers
 
             if (gatewayResponse == null)
             {
+                return;
+            }
+
+            if (customerResponse.Data == null)
+            {
+                gatewayResponse.StatusCode = System.Net.HttpStatusCode.NotFound;
+                gatewayResponse.Success = false;
+                gatewayResponse.Messages.Add(Messages.GLOBAL_ERROR_KEY,
+                    ["A billing customer must be created before adding payment methods"]);
+
+                var notFoundEvent = Event.ChainCorrelation(correlationId, gatewayResponse);
+                await this._topicClientApp.PostEventAsync(ProducerTopics.GATEWAY_RESPOND, notFoundEvent);
                 return;
             }
 

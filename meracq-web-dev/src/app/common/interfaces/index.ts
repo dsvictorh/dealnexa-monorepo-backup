@@ -7,4 +7,6 @@ export * from './id-token.interface';
 export * from './level-color.interface';
 export * from './message.interface';
 export * from './option.interface';
+export * from './payment-method.interface';
+export * from './seat-summary.interface';
 export * from './tooltip-position.interface';

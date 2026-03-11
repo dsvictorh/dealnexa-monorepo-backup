@@ -1,0 +1,18 @@
+name: Sync Master to Dev
+
+on:
+  # Allow manual triggering for ad-hoc syncs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-to-dev:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/sync-branches.yml@v2
+    with:
+      source_branch: 'master'
+      target_branch: 'dev'
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}

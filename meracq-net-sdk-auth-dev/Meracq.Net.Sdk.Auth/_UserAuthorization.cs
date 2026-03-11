@@ -108,6 +108,11 @@ namespace Meracq.Net.Sdk.Auth
                 var token = chunks[1];
                 var tokenHandler = new JwtSecurityTokenHandler();
                 var validationResult = await tokenHandler.ValidateTokenAsync(token, validationParameters);
+                if (!validationResult.IsValid)
+                {
+                    throw validationResult.Exception ?? new SecurityTokenException();
+                }
+
                 var claimsDictionary = validationResult.Claims;
                 var authId = (string)claimsDictionary[ClaimTypes.NameIdentifier];
                 var authName = (string)claimsDictionary["name"];
@@ -214,7 +219,7 @@ namespace Meracq.Net.Sdk.Auth
                     }
 
                     //Check if user has the appropriate organization access to perform the action
-                    var (valid, organizationAppUserId) = await this._accessChecks.AccessOrganization(organizationId, claims.AppUserId, (int)authorizeOrganization.OrganizationRole);
+                    var (valid, organizationAppUserId) = await this._accessChecks.AccessOrganization(organizationId, claims.AppUserId, (int)authorizeOrganization.OrganizationRole, authorizeOrganization.AllOrganization);
                     if (!valid)
                     {
                         return (null, new UserAuthorizationError

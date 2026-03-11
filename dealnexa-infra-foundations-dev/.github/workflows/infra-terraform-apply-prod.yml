@@ -1,0 +1,131 @@
+name: infra-terraform-apply-prod
+
+on:
+  push:
+    branches: 
+      - 'master'
+    paths:
+      - 'infra/terraform/modules/**'
+      - 'infra/terraform/accounts/prod/**'
+      - '.github/workflows/infra-terraform-apply-prod.yml'
+  workflow_dispatch:
+    inputs:
+      run_all_stacks:
+        description: 'Run all stacks regardless of changes (true/false)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+env:
+  AWS_ACCOUNT_ID: '077437902091'
+  AWS_REGION: 'us-east-1'
+  ENVIRONMENT: 'prod'
+  IAM_ROLE_NAME: 'dnx-prod-gha-oidc-foundations-apply'
+  TF_BASE_PATH: 'infra/terraform'
+  TF_VERSION: '1.14.5'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  detect:
+    name: Detect changed prod stacks
+    runs-on: ubuntu-latest
+    outputs:
+      stacks: ${{ steps.detect.outputs.stacks }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - id: detect
+        name: Build matrix (prod)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Check if run_all_stacks flag is set to true
+          if [[ "${{ github.event.inputs.run_all_stacks }}" == "true" ]]; then
+            stacks=$(find ${{ env.TF_BASE_PATH }}/accounts/${{ env.ENVIRONMENT }} -mindepth 1 -maxdepth 1 -type d -printf '%p\n' \
+              | sort \
+              | jq -R -s -c 'split("\n") | map(select(length>0))')
+            echo "Manual execution with run_all_stacks=true -> applying ALL ${{ env.ENVIRONMENT }} stacks"
+            echo "stacks=$stacks" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          BEFORE_SHA="${{ github.event.before }}"
+          AFTER_SHA="${{ github.sha }}"
+
+          changed="$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA" || true)"
+          echo "$changed" | sed '/^$/d' || true
+
+          # If modules changed, run ALL prod stacks (any stack can be impacted)
+          if echo "$changed" | grep -q '^${{ env.TF_BASE_PATH }}/modules/'; then
+            stacks=$(find ${{ env.TF_BASE_PATH }}/accounts/${{ env.ENVIRONMENT }} -mindepth 1 -maxdepth 1 -type d -printf '%p\n' \
+              | sort \
+              | jq -R -s -c 'split("\n") | map(select(length>0))')
+            echo "Detected modules change -> applying ALL ${{ env.ENVIRONMENT }} stacks"
+            echo "stacks=$stacks" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Otherwise derive stack dirs from changed paths
+          stacks=$(echo "$changed" \
+            | (grep '^${{ env.TF_BASE_PATH }}/accounts/${{ env.ENVIRONMENT }}/' || true) \
+            | cut -d/ -f1-5 \
+            | sort -u \
+            | jq -R -s -c 'split("\n") | map(select(length>0))')
+
+          # Ensure we always have valid JSON, default to empty array
+          stacks=${stacks:-"[]"}
+          echo "stacks=$stacks" >> "$GITHUB_OUTPUT"
+
+  apply:
+    name: Apply (dnx-prod)
+    needs: detect
+    if: needs.detect.outputs.stacks != '[]'
+    runs-on: ubuntu-latest
+    environment: prod
+    strategy:
+      fail-fast: false
+      matrix:
+        stack_dir: ${{ fromJson(needs.detect.outputs.stacks) }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Configure AWS (prod apply)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/${{ env.IAM_ROLE_NAME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform fmt check
+        run: terraform fmt -check -recursive -diff
+        working-directory: ${{ env.TF_BASE_PATH }}
+
+      - name: Plan stack
+        run: |
+          set -euo pipefail
+          cd "${{ matrix.stack_dir }}"
+          terraform init -input=false -upgrade
+          terraform plan -input=false -out=tfplan -var-file="terraform.tfvars"
+
+      - name: Apply stack
+        run: |
+          set -euo pipefail
+          cd "${{ matrix.stack_dir }}"
+          terraform apply -input=false tfplan

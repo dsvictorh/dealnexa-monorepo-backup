@@ -38,8 +38,14 @@
       "userId": "string",
       "password": "string"
    },
-   "paymentMethodRegistration": {
+   "customerInfo": {
       "email": "string",
+      "customerId": "number"
+   },
+   "customerIdentifier": {
+      "customerId": "number"
+   },
+   "paymentMethodRegistration": {
       "paymentMethodId": "string",
       "customerId": "number"
    },

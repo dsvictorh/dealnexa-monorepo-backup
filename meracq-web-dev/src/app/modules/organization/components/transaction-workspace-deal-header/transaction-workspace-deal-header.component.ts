@@ -40,8 +40,9 @@ import { State } from '@meracq/state';
 export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
    public readonly deal = input.required<Deal>();
    public readonly dealAccess = input.required<DealAccess>();
-   public readonly activeTab = input.required<string>();
    public readonly dealFinished = input.required<boolean>();
+   public readonly userCanManageDeal = input.required<boolean>();
+   public readonly activeTab = input.required<string>();
    public readonly dealChange = output<Deal>();
    public readonly activeTabChange = output<string>();
 
@@ -69,7 +70,6 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
 
    public readonly tabsContainerRef = viewChild<ElementRef>('tabsContainer');
 
-   public readonly organizationId: number;
    public readonly toggleMenu: Record<string, string>;
    public readonly tabs: {
       id: string;
@@ -84,6 +84,7 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
    public readonly MessageTypes = MessageTypes;
    public readonly dealProgressLabels = dealProgressLabels;
 
+   private readonly organizationId: number;
    private readonly resizeObserver: ResizeObserver;
 
    private readonly route = inject(ActivatedRoute);
@@ -104,30 +105,25 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
             dealPermission: DealPermissions.OverviewView
          },
          {
+            id: 'documents',
+            title: 'Data Room',
+            dealPermission: DealPermissions.DocumentsView
+         },
+         {
             id: 'approvals',
             title: 'Approvals',
             dealPermission: DealPermissions.ApprovalsView
+         },
+         {
+            id: 'financials',
+            title: 'Financials',
+            dealPermission: DealPermissions.FinancialsView
          },
          {
             id: 'dilligence',
             title: 'Due Dilligence',
             dealPermission: DealPermissions.DueDiligenceView,
             blockedUntil: DealProgresses.LOIExclusivity
-         },
-         {
-            id: 'documents',
-            title: 'Documents',
-            dealPermission: DealPermissions.DocumentsView
-         },
-         {
-            id: 'financial',
-            title: 'Financials',
-            dealPermission: DealPermissions.FinancialView
-         },
-         {
-            id: 'communication',
-            title: 'Communication',
-            dealPermission: DealPermissions.CommunicationView
          },
          {
             id: 'postclose',
@@ -145,6 +141,11 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
             id: 'members',
             title: 'Members',
             dealPermission: DealPermissions.None
+         },
+         {
+            id: 'audit',
+            title: 'Audit Trail',
+            dealPermission: DealPermissions.AuditTrailView
          }
       ];
 
@@ -222,10 +223,6 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
          this.loading.set(true);
          const response = await firstValueFrom(this.dealApi.discontinueDeal(this.organizationId, this.deal().id));
 
-         if (!response.success) {
-            return;
-         }
-
          const dealStatus = new DealStatus(response.data as GetDealStatusDto);
          this.dealChange.emit(new Deal({ ...this.deal(), dealStatus }));
          this.discontinueDealModalOpen.set(false);
@@ -245,11 +242,7 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
 
       try {
          this.loading.set(true);
-         const response = await firstValueFrom(this.dealApi.archiveDeal(this.organizationId, this.deal().id));
-
-         if (!response.success) {
-            return;
-         }
+         await firstValueFrom(this.dealApi.archiveDeal(this.organizationId, this.deal().id));
 
          this.router.navigate(['..'], { relativeTo: this.route });
          this.state.siteMessage.value = {
@@ -270,10 +263,6 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
          this.loading.set(true);
          const response = await firstValueFrom(this.dealApi.pauseDeal(this.organizationId, this.deal().id));
 
-         if (!response.success) {
-            return;
-         }
-
          const dealStatus = new DealStatus(response.data as GetDealStatusDto);
          this.dealChange.emit(new Deal({ ...this.deal(), dealStatus }));
          this.state.siteMessage.value = { text: 'Deal has been paused. Editting disabled', type: MessageTypes.Warning };
@@ -290,10 +279,6 @@ export class TransactionWorkspaceDealHeaderComponent implements OnDestroy {
       try {
          this.loading.set(true);
          const response = await firstValueFrom(this.dealApi.resumeDeal(this.organizationId, this.deal().id));
-
-         if (!response.success) {
-            return;
-         }
 
          const dealStatus = new DealStatus(response.data as GetDealStatusDto);
          this.dealChange.emit(new Deal({ ...this.deal(), dealStatus }));

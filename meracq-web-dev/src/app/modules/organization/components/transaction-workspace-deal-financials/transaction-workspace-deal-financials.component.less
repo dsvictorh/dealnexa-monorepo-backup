@@ -1,0 +1,39 @@
+@import '@meracq/functions';
+
+h2 {
+   display: flex;
+   gap: 1rem;
+   align-items: center;
+
+   meracq-icon {
+      font-size: 1.8rem;
+      cursor: pointer;
+
+      &:hover {
+         color: var(--color-secondary);
+      }
+   }
+}
+
+.ev-range {
+   display: grid;
+   grid-template-columns: 1fr 0.5rem 1fr;
+   gap: 2rem;
+
+   .mobile-mini({
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+
+      meracq-textbox:first-child ::ng-deep meracq-form-control {
+         margin-bottom: 0;
+      }
+   });
+
+   i {
+      margin-top: 4rem;
+
+      .mobile-mini({
+         display: none;
+      });
+   }
+}

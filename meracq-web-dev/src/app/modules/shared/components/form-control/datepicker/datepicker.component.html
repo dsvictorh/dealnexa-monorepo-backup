@@ -87,6 +87,7 @@
                         <li class="out-of-month">{{ day }}</li>
                      }
                      @for (day of currentMonthDays(); track day) {
+                        @let date = `${calendarYear()}-${calendarMonth() + 1}-${day}`;
                         <!-- 
                            eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, 
                            @angular-eslint/template/interactive-supports-focus 
@@ -97,6 +98,7 @@
                            [class.active]="
                               value()?.getDate() == day && isSameMonthAndYear()
                            "
+                           [class.today]="date | isToday"
                            (click)="selectDay(day)">
                            {{ day }}
                         </li>

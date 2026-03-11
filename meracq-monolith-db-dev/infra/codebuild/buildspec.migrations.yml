@@ -1,0 +1,70 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_REGION: us-east-1
+    DB_DRIVER: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: meracq
+    DB_MULTIPLE_STATEMENTS: "true"
+
+phases:
+  install:
+    commands:
+      - echo "Installing AWS CLI v2..."
+      - curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip"
+      - unzip -q /tmp/awscliv2.zip -d /tmp && /tmp/aws/install
+      - echo ">>> Node $(node -v) | npm $(npm -v)"
+
+  pre_build:
+    commands:
+      - set -e
+
+      - echo ">>> Git SHA=$CODEBUILD_RESOLVED_SOURCE_VERSION"
+
+      - echo "Installing dependencies..."
+      - npm ci
+
+      - echo "Resolving RDS endpoint..."
+      - DB_HOST=$(aws rds describe-db-instances --db-instance-identifier "$DB_INSTANCE_ID" --region "$AWS_REGION" --query "DBInstances[0].Endpoint.Address" --output text)
+      - export DB_HOST
+      - echo "DB_HOST=$DB_HOST"
+
+      - echo "Loading DB admin secret from Secrets Manager..."
+      - SECRET_JSON=$(aws secretsmanager get-secret-value --secret-id "$DB_SECRET_NAME" --region "$AWS_REGION" --query SecretString --output text)
+      - export SECRET_JSON
+      - DB_USERNAME=$(node -e "process.stdout.write(JSON.parse(process.env.SECRET_JSON).username)")
+      - export DB_USERNAME
+      - DB_PASSWORD=$(node -e "process.stdout.write(JSON.parse(process.env.SECRET_JSON).password)")
+      - export DB_PASSWORD
+
+      - echo "DB_APP_SECRET_NAME=${DB_APP_SECRET_NAME:-not set - app user migration will be skipped}"
+      - test -z "$DB_APP_SECRET_NAME" || APP_SECRET_JSON=$(aws secretsmanager get-secret-value --secret-id "$DB_APP_SECRET_NAME" --region "$AWS_REGION" --query SecretString --output text)
+      - test -z "$DB_APP_SECRET_NAME" || export APP_SECRET_JSON
+      - test -z "$DB_APP_SECRET_NAME" || DB_APP_USERNAME=$(node -e "process.stdout.write(JSON.parse(process.env.APP_SECRET_JSON).username)")
+      - test -z "$DB_APP_SECRET_NAME" || export DB_APP_USERNAME
+      - test -z "$DB_APP_SECRET_NAME" || DB_APP_PASSWORD=$(node -e "process.stdout.write(JSON.parse(process.env.APP_SECRET_JSON).password)")
+      - test -z "$DB_APP_SECRET_NAME" || export DB_APP_PASSWORD
+
+      - echo "DB_GATEWAY_SECRET_NAME=${DB_GATEWAY_SECRET_NAME:-not set - gateway user migration will be skipped}"
+      - test -z "$DB_GATEWAY_SECRET_NAME" || GATEWAY_SECRET_JSON=$(aws secretsmanager get-secret-value --secret-id "$DB_GATEWAY_SECRET_NAME" --region "$AWS_REGION" --query SecretString --output text)
+      - test -z "$DB_GATEWAY_SECRET_NAME" || export GATEWAY_SECRET_JSON
+      - test -z "$DB_GATEWAY_SECRET_NAME" || DB_GATEWAY_USERNAME=$(node -e "process.stdout.write(JSON.parse(process.env.GATEWAY_SECRET_JSON).username)")
+      - test -z "$DB_GATEWAY_SECRET_NAME" || export DB_GATEWAY_USERNAME
+      - test -z "$DB_GATEWAY_SECRET_NAME" || DB_GATEWAY_PASSWORD=$(node -e "process.stdout.write(JSON.parse(process.env.GATEWAY_SECRET_JSON).password)")
+      - test -z "$DB_GATEWAY_SECRET_NAME" || export DB_GATEWAY_PASSWORD
+
+      - echo "Starting migrations using DB_MIGRATE_ENV=$DB_MIGRATE_ENV"
+
+  build:
+    commands:
+      - npm run migrate:up -- --env "$DB_MIGRATE_ENV"
+
+  post_build:
+    commands:
+      - echo "**************************************************************"
+      - echo ">>> Migration complete"
+      - echo ">>> Environment=$DB_MIGRATE_ENV"
+      - echo ">>> SHA=$CODEBUILD_RESOLVED_SOURCE_VERSION"
+      - echo ">>> Build status=$CODEBUILD_BUILD_SUCCEEDING"
+      - echo "**************************************************************"

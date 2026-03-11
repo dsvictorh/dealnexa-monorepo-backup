@@ -1,11 +1,9 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Results;
 using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
-using WebApi.Extensions;
 
 namespace WebApi.Handlers
 {
@@ -37,7 +35,7 @@ namespace WebApi.Handlers
             var appUser = await this._appUserService.GetAppUser(command);
             if (appUser == null)
             {
-                return HttpErrors.NotFound($"{nameof(AppUserResult).ResultLabel()} does not exist in the system");
+                return HttpErrors.NotFound("User does not exist");
             }
 
             response.Data = appUser.Adapt<GetAppUserDto>();
@@ -63,7 +61,7 @@ namespace WebApi.Handlers
             var appUser = await this._appUserService.UpdateAppUserUsername(command);
             if (appUser == null)
             {
-                return HttpErrors.NotFound($"{nameof(AppUserResult).ResultLabel()} does not exist in the system");
+                return HttpErrors.NotFound("User does not exist");
             }
 
             response.Data = appUser.Adapt<GetAppUserDto>();

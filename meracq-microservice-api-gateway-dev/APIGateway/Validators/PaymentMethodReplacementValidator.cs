@@ -9,20 +9,20 @@ namespace ApiGateway.Validators
         {
             return Validate(dto, errors, (dto, errors) =>
             {
-                //NewPaymentMethodId
-                var (newPaymentMethodIdKey, newPaymentMethodIdLabel) = ValidationField.Set(nameof(dto.NewPaymentMethodId));
+                //New Payment Method
+                var newPaymentMethodIdKey = nameof(dto.NewPaymentMethodId);
                 _ = Check(
                         newPaymentMethodIdKey,
                         dto,
                         errors,
-                        $"{newPaymentMethodIdLabel} is required",
+                        "Payment method is required",
                         (dto) => !string.IsNullOrEmpty(dto.NewPaymentMethodId)
                     ) &&
                     Check(
                         newPaymentMethodIdKey,
                         dto,
                         errors,
-                        $"{newPaymentMethodIdLabel} must start with 'pm_'",
+                        "Payment method must start with 'pm_'",
                         (dto) => dto.NewPaymentMethodId!.StartsWith("pm_")
                     );
             });

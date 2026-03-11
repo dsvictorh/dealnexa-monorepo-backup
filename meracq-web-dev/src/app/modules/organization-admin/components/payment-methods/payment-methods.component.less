@@ -1,0 +1,69 @@
+.payment-methods-container {
+   border: 0.1rem solid var(--color-gray-2);
+   border-radius: 1rem;
+   margin-bottom: 2.5rem;
+}
+
+.payment-method-row {
+   padding: 1.5rem 1.7rem;
+}
+
+.method-divider {
+   border: none;
+   border-top: 0.1rem solid var(--color-gray-2);
+   margin: 0 1.7rem;
+}
+
+.payment-method-info {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   margin-bottom: 0.8rem;
+
+   * {
+      font-size: 1.4rem;
+   }
+}
+
+.payment-method-brand {
+   font-weight: 400;
+   text-transform: capitalize;
+}
+
+.payment-method-dots {
+   font-weight: 700;
+   font-size: 1.4rem;
+}
+
+.payment-method-last4 {
+   font-weight: 400;
+}
+
+.payment-method-default {
+   margin-left: 0.4rem;
+   padding: 0.45rem 0.5rem;
+   border-radius: 5px;
+   max-height: 2.3rem;
+   background-color: var(--color-gray-5);
+   font-weight: bolder;
+}
+
+.inline-action {
+   margin-top: 0.5rem;
+}
+
+.limit-message {
+   color: var(--color-gray-2);
+   font-style: italic;
+}
+
+// ---- Modals ----
+
+.expiry-fields {
+   display: flex;
+   gap: 1.5rem;
+
+   meracq-textbox {
+      flex: 1;
+   }
+}

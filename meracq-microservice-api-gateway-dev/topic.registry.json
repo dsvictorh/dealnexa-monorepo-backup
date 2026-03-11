@@ -29,6 +29,15 @@
    "user.reset-password": {
       "schema": "userIdentifier"
    },
+   "customer.create": {
+      "schema": "customerInfo"
+   },
+   "customer.get": {
+      "schema": "customerIdentifier"
+   },
+   "customer.update": {
+      "schema": "customerInfo"
+   },
    "payment-method.create": {
       "schema": "paymentMethodRegistration"
    },
@@ -36,10 +45,10 @@
       "schema": "paymentMethodFilter"
    },
    "payment-method.delete": {
-      "schema": "paymentMethodIndentifier"
+      "schema": "paymentMethodIdentifier"
    },
    "payment-method.default": {
-      "schema": "paymentMethodIndentifier"
+      "schema": "paymentMethodIdentifier"
    },
    "payment-method.replace": {
       "schema": "paymentMethodReplacement"

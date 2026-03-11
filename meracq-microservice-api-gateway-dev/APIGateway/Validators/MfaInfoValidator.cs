@@ -10,7 +10,7 @@ namespace ApiGateway.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //OOB
-                var (oobKey, _) = ValidationField.Set(nameof(MfaInfoDto.Oob));
+                var oobKey = nameof(MfaInfoDto.Oob);
                 _ = Check(
                         oobKey,
                         dto,
@@ -20,12 +20,12 @@ namespace ApiGateway.Validators
                     );
 
                 //Code
-                var (codeKey, codeLabel) = ValidationField.Set(nameof(dto.Code));
+                var codeKey = nameof(dto.Code);
                 _ = Check(
                         codeKey,
                         dto,
                         errors,
-                        $"{codeLabel} is required",
+                        "Code is required",
                         (dto) => !string.IsNullOrEmpty(dto.Code)
                     );
             });

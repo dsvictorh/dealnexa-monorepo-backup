@@ -12,6 +12,10 @@ export class Deal extends BaseModel {
    public readonly sellerName?: string;
    public readonly evRangeLow: number;
    public readonly evRangeHigh: number;
+   public readonly potentialEvRangeLow?: number;
+   public readonly potentialEvRangeHigh?: number;
+   public readonly estimatedRevenue: number;
+   public readonly estimatedEbitda: number;
    public readonly targetCloseDate: Date;
    public readonly createdOn: Date;
    public readonly organizationMember: OrganizationMember;
@@ -29,6 +33,10 @@ export class Deal extends BaseModel {
          sellerName: [String],
          evRangeLow: [Number],
          evRangeHigh: [Number],
+         potentialEvRangeLow: [Number],
+         potentialEvRangeHigh: [Number],
+         estimatedRevenue: [Number],
+         estimatedEbitda: [Number],
          targetCloseDate: [Date, { isDateOnly: true }],
          createdOn: [Date],
          organizationMember: [OrganizationMember],

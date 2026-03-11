@@ -1,15 +1,26 @@
-@let canLoad =
-   deal() != null && dealAccess()
-      | hasAccess: { permission: DealPermissions.OverviewView };
+@let userCanLoad =
+   dealAccess()
+      | hasAccess
+         : {
+              role: OrganizationCompanyRoles.Read,
+              permission: DealPermissions.TasksViewComment
+           };
 
-@if (canLoad) {
-   @let hasWriteAccess =
-      dealAccess() | hasAccess: { role: OrganizationCompanyRoles.Write };
+@let userCanCreateEditTasks =
+   dealEditable() &&
+   !dealFinished() &&
+   (dealAccess() | hasAccess: { permission: DealPermissions.TasksCreateEdit });
 
+@let userCanDeleteTasks =
+   dealEditable() &&
+   !dealFinished() &&
+   (dealAccess() | hasAccess: { permission: DealPermissions.TasksDelete });
+
+@if (deal() != null && userCanLoad) {
    <meracq-panel-grid [columns]="2">
-      <meracq-panel class="summary">
+      <meracq-panel>
          <h2>Summary</h2>
-         <ul>
+         <ul class="info-icon-list">
             <li>
                <h5>Owner</h5>
                <figure>
@@ -43,8 +54,28 @@
             </li>
          </ul>
       </meracq-panel>
-      <meracq-panel>
+      <meracq-panel class="health">
          <h2>Health Indicators</h2>
+         <div>
+            <meracq-panel type="slim">
+               @let warning = overdueTasks() > 0;
+               <h5>
+                  <span [class.warning]="warning">OVERDUE</span>
+                  @if (warning) {
+                     <meracq-icon icon="warning" />
+                  }
+               </h5>
+               <i [class.danger]="warning">{{ overdueTasks() }}</i>
+            </meracq-panel>
+            <meracq-panel type="slim">
+               <h5>PENDING</h5>
+               <i>{{ pendingTasks().length }}</i>
+            </meracq-panel>
+            <meracq-panel type="slim">
+               <h5>COMPLETE</h5>
+               <i class="success">{{ completedTasks() }}</i>
+            </meracq-panel>
+         </div>
       </meracq-panel>
       <meracq-panel class="progress" [colFrom]="1" [colTo]="2">
          <h2>Progress</h2>
@@ -57,7 +88,7 @@
                      [class.active]="
                         progress.value == deal().dealProgress.id && !dealFinished()
                      "
-                     [class.disabled]="!canUpdate()"
+                     [class.disabled]="!dealEditable()"
                      [class.finished]="finished">
                      <i>
                         @if (finished) {
@@ -69,7 +100,7 @@
                }
             </ul>
          </figure>
-         @if (canUpdate() && hasWriteAccess) {
+         @if (dealEditable() && userCanWrite()) {
             <meracq-button-line position="end" spacing="close">
                @if (canMoveToPreviousStage()) {
                   <meracq-button
@@ -94,24 +125,27 @@
          }
       </meracq-panel>
       <meracq-panel [colFrom]="1" [colTo]="2">
-         <meracq-transaction-workspace-deal-milestones
+         <meracq-transaction-workspace-deal-tasks
             [deal]="deal()"
-            [dealAccess]="dealAccess()"
-            [dealFinished]="dealFinished()"
-            [milestones]="[]" />
+            [tasks]="dealTasks()"
+            [userCanCreateEditTasks]="userCanCreateEditTasks"
+            [userCanDeleteTasks]="userCanDeleteTasks"
+            (tasksUpdated)="loadTasks()" />
       </meracq-panel>
    </meracq-panel-grid>
 
    <meracq-modal
-      size="none"
+      size="small"
       [closeOnClickOutside]="false"
       [open]="moveStageModalOpen() != null"
-      [transparent]="true"
       (close)="moveStageModalOpen.set(null)">
-      <p class="modal-message">
-         Moving to the next stage will prevent you from returning to previous stages. Are
-         you sure you want to continue?
-      </p>
+      <div class="modal-message">
+         <h2>Next Stage</h2>
+         <p>
+            You will not be able to return to previous stages. Are you sure you want to
+            move your deal to the next stage?
+         </p>
+      </div>
       <meracq-button-line position="stretch">
          <meracq-button
             size="large"

@@ -6,6 +6,7 @@ using ApiGateway.Handlers;
 using ApiGateway.Middlewares;
 using ApiGateway.ResponseManager;
 using ApiGateway.Schemas;
+using ApiGateway.Utils;
 using ApiGateway.Workers;
 using DealNexa.Net.Sdk.Service.Configuration.Provider;
 using DealNexa.Net.Sdk.Service.Extensions;
@@ -14,6 +15,7 @@ using DealNexa.Net.Sdk.Topic.Core;
 using DealNexaLibs.Core.Utils;
 using Mapster;
 using Meracq.Net.Sdk.Auth.Extensions;
+using System.Text.Json;
 
 var appName = $"{TopicClient.APP_KEY}-{Guid.NewGuid()}";
 var builder = WebApplication.CreateBuilder(args);
@@ -26,8 +28,12 @@ builder.Services.BindLoggingServices<App>(configuration);
 builder.Services.Configure<Jwt>(configuration.GetSection("JWT"));
 
 builder.Services.AddControllers()
-   .AddJsonOptions(options => {
-     options.JsonSerializerOptions.Converters.Add(new DateTimeConverter());
+   .AddJsonOptions(options =>
+   {
+       options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+       options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
+       options.JsonSerializerOptions.Converters.Add(new TrimmedStringConverter());
+       options.JsonSerializerOptions.Converters.Add(new DateTimeConverter());
    })
    .ConfigureApiBehaviorOptions(options =>
    {
@@ -37,7 +43,7 @@ builder.Services.AddControllers()
            var errors = context.ModelState
                                .Where(ms => ms.Value!.Errors.Any() && ms.Key.StartsWith("$."))
                                .ToDictionary(
-                                    ms => ms.Key.Replace("$.", "").ToCamelCase(),
+                                    ms => ms.Key.Replace("$.", ""),
                                     ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToList()
                                );
 
@@ -53,6 +59,7 @@ builder.Services.AddSingleton<IResponseManager, ResponseManager>();
 builder.Services.AddScoped<ISessionHandler, SessionHandler>();
 builder.Services.AddScoped<IUserHandler, UserHandler>();
 builder.Services.AddScoped<IOrganizationPaymentMethodHandler, OrganizationPaymentMethodHandler>();
+builder.Services.AddScoped<IOrganizationCustomerHandler, OrganizationCustomerHandler>();
 
 //PRODUCERS
 builder.Services.AddTopicClientProducer<UserIdentifier>(appName);
@@ -62,6 +69,8 @@ builder.Services.AddTopicClientProducer<UserRegistration>(appName);
 builder.Services.AddTopicClientProducer<UserUpdate>(appName);
 builder.Services.AddTopicClientProducer<UserTokens>(appName);
 builder.Services.AddTopicClientProducer<UserPassword>(appName);
+builder.Services.AddTopicClientProducer<CustomerInfo>(appName);
+builder.Services.AddTopicClientProducer<CustomerIdentifier>(appName);
 builder.Services.AddTopicClientProducer<PaymentMethodRegistration>(appName);
 builder.Services.AddTopicClientProducer<PaymentMethodFilter>(appName);
 builder.Services.AddTopicClientProducer<PaymentMethodIdentifier>(appName);

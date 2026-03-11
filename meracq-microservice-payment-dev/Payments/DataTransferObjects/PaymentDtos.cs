@@ -1,6 +1,6 @@
 namespace Payments.Models
 {
-    public class PaymentMethodData
+    public class PaymentMethodDto
     {
         public required string StripePaymentMethodId { get; set; }
         public required string Type { get; set; }

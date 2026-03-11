@@ -8,7 +8,7 @@ namespace DataLayer.Repositories
     {
         IRepository<AppUser> AppUser { get; }
         IRepository<Deal> Deal { get; }
-        IRepository<DealMilestone> DealMilestone { get; }
+        IRepository<DealTask> DealTask { get; }
         IRepository<DealUser> DealUser { get; }
         IRepository<DealUserPermission> DealUserPermission { get; }
         IRepository<Organization> Organization { get; }

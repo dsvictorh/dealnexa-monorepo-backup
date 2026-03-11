@@ -12,6 +12,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 })
 export class PanelGridComponent {
    public readonly columns = input.required<number>();
+   public readonly laptopColumns = input<number>();
 
-   public readonly class = computed(() => `cols-${this.columns()}`);
+   public readonly class = computed(() => `cols-${this.columns()} ${this.laptopClass()}`);
+   public readonly laptopClass = computed(() => (this.laptopColumns() != null ? `cols-laptop-${this.columns()}` : ''));
 }

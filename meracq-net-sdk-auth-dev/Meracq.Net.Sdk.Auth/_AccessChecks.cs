@@ -85,10 +85,11 @@ namespace Meracq.Net.Sdk.Auth
         /// <param name="organizationId">Organization identifier.</param>
         /// <param name="appUserId">User unique id.</param>
         /// <param name="organizationRoleId">Minimum organization rank required.</param>
+        /// <param name="allOrganization">Boolean flag that allows access to all users related to the organization.</param>
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        public async Task<(bool valid, int? organizationAppUserId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId)
+        public async Task<(bool valid, int? organizationAppUserId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId, bool allOrganization)
         {
             var organization = await this._database.Organization
                 .AsNoTracking()
@@ -99,12 +100,20 @@ namespace Meracq.Net.Sdk.Auth
                         // User is the organizaton owner
                         o.AppUserId == appUserId
 
-                        // As organization member user is role of similar or greater rank
+                        // As organization member user is role of similar or greater rank, or all organization is enabled
                         || this._database.OrganizationMember.Any(om =>
                                     om.OrganizationId == o.Id
                                     && om.AppUserId == appUserId
-                                    && om.OrganizationRoleId <= organizationRoleId
+                                    && (allOrganization || om.OrganizationRoleId <= organizationRoleId)
                                     && !om.IsSuspended)
+                        ||
+                        (
+                            //If all organization is enabled include deal users
+                            allOrganization
+                            && this._database.DealUser.Any(du =>
+                                    du.Deal.OrganizationCompany.OrganizationId == o.Id
+                                    && du.AppUserId == appUserId)
+                        )
                     )
                 );
 

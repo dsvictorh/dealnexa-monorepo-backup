@@ -61,6 +61,10 @@ meracq-form-control {
          width: 100%;
          .transition(~'background-color 0.1s linear, border-color 0.15s linear');
 
+         .mobile({
+            padding: 1.45rem 1.8rem;
+         });
+
          &:disabled {
             cursor: not-allowed;
          }
@@ -95,6 +99,13 @@ meracq-form-control {
          &:read-only {
             cursor: default;
          }
+      }
+
+      textarea {
+         min-height: 13rem;
+         max-height: 25rem;
+         resize: vertical;
+         white-space: pre-wrap;
       }
 
       select {

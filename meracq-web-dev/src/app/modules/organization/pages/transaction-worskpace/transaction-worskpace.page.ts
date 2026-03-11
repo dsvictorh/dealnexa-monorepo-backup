@@ -23,7 +23,7 @@ export class TransactionWorskpacePage implements OnInit {
 
    public readonly activeOrganization: UserOrganization;
    public readonly DealStatuses = DealStatuses;
-   public OrganizationRoles = OrganizationRoles;
+   public readonly OrganizationRoles = OrganizationRoles;
 
    private readonly route = inject(ActivatedRoute);
    private readonly router = inject(Router);

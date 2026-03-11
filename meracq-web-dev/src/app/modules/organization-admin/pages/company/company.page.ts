@@ -19,8 +19,7 @@ import { State } from '@meracq/state';
 export class CompanyPage implements OnDestroy {
    public readonly company = signal<OrganizationCompany>(null);
 
-   public readonly organizationId: number;
-
+   private readonly organizationId: number;
    private readonly unsubscribe: Subject<void>;
 
    private readonly route = inject(ActivatedRoute);

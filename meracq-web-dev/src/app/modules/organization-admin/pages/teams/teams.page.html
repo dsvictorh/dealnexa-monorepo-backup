@@ -75,13 +75,19 @@
       </meracq-button-line>
    </meracq-form>
 </meracq-modal>
+
 <meracq-modal
-   size="none"
+   size="small"
    [closeOnClickOutside]="false"
-   [transparent]="true"
    [(open)]="deleteTeamModalOpen"
    (close)="handleDeleteTeamModalClose()">
-   <p>Deleting a team cannot be undone. Are you sure you want to continue?</p>
+   <div class="modal-message">
+      <h2>Delete Team</h2>
+      <p>
+         Deleting a team will remove all members' access to companies assigned to this
+         team. Are you sure you want to continue?
+      </p>
+   </div>
    <meracq-button-line position="stretch">
       <meracq-button
          size="large"

@@ -9,4 +9,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class IconComponent {
    public readonly icon = input.required<string>();
+   public readonly filled = input<boolean>(false);
 }

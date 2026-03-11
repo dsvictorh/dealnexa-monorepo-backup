@@ -13,7 +13,7 @@
         <PackageReference Include="DealNexa.Net.Sdk.Service" Version="0.0.8" />
         <PackageReference Include="DealNexa.Net.Sdk.Topic.Client" Version="0.0.19" />
         <PackageReference Include="Mapster" Version="7.4.0" />
-        <PackageReference Include="Meracq.Net.Sdk.Auth" Version="0.0.36" />
+        <PackageReference Include="Meracq.Net.Sdk.Auth" Version="0.0.42" />
         <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.16.0" />
         <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.16.0" />
     </ItemGroup>

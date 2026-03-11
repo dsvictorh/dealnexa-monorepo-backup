@@ -1,0 +1,32 @@
+name: meracq-platform
+
+services:
+  monolith-api:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.monolith-api
+      args:
+        GITHUB_DN_USERNAME: "${GITHUB_DN_USERNAME}"
+        GITHUB_DN_TOKEN: "${GITHUB_DN_TOKEN}"
+    ports:
+    - "${HOST_PORT}:${CONTAINER_PORT}"
+    image: meracq-monolith-api:latest
+    container_name: monolith-api
+    environment:
+      ASPNETCORE_URLS: "${CONTAINER_PROTOCOL}://+:${CONTAINER_PORT}"
+      APP__APPENVIRONMENT: "${APP__APPENVIRONMENT}"
+      CONNECTIONSTRINGS__MERACQMONOLITHDB: "${CONNECTIONSTRINGS__MERACQMONOLITHDB}"
+      CORS__ORIGINS: "${CORS__ORIGINS}"
+      JWT__ISSUER: "${JWT__ISSUER}"
+      JWT__AUDIENCE: "${JWT__AUDIENCE}"
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT}"
+      LOGGINGSETTINGS__LOKILOGGER__LOKIBASEURL: "${LOGGINGSETTINGS__LOKILOGGER__LOKIBASEURL}"
+      LOGGINGSETTINGS__LOKILOGGER__LOKIUSERNAME: "${LOGGINGSETTINGS__LOKILOGGER__LOKIUSERNAME}"
+      LOGGINGSETTINGS__LOKILOGGER__LOKIPASSWORD: "${LOGGINGSETTINGS__LOKILOGGER__LOKIPASSWORD}"
+    networks:
+      - global-network
+
+networks:
+  global-network:
+    name: ${GLOBAL_NETWORK}
+    external: true

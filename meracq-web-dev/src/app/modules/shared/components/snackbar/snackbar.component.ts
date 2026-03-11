@@ -13,7 +13,7 @@ import { IMessage } from '@meracq/common/interfaces';
    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SnackbarComponent {
-   public readonly messages = input<IMessage | IMessage[]>();
+   public readonly messages = input.required<IMessage | IMessage[]>();
    public readonly timeout = input<number>();
    public readonly maxDisplay = input<number>();
    public readonly slim = input<boolean>(false);

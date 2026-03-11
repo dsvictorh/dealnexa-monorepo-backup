@@ -1,5 +1,4 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Constants;
 using BusinessLayer.Results;
 using DataLayer.Database.Entities;
 using DataLayer.Extensions;
@@ -7,7 +6,6 @@ using DataLayer.Repositories;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using System.Net;
 
 namespace BusinessLayer.Services
 {
@@ -38,6 +36,9 @@ namespace BusinessLayer.Services
                         && (!command.ExcludedOrganizationId.HasValue
                             || !this._context.OrganizationMember.Query.Any(om => om.AppUserId == au.Id
                                 && om.OrganizationId == command.ExcludedOrganizationId))
+                        && (!command.ExcludedDealId.HasValue
+                            || !this._context.DealUser.Query.Any(dm => dm.AppUserId == au.Id
+                                && dm.DealId == command.ExcludedDealId))
                     )
                     .OrderBy(au => au.AuthName)
                     .ThenBy(au => au.Username)
@@ -72,9 +73,9 @@ namespace BusinessLayer.Services
         public async Task<AppUserResult> UpdateAppUserInfo(UpdateAppUserInfo command)
         {
             var appUser = await this._context.AppUser.Query
-                 .FirstOrDefaultAsync(au => au.Id == command.AppUserId) 
+                 .FirstOrDefaultAsync(au => au.Id == command.AppUserId)
                  ?? throw new InvalidOperationException($"AppUser synchronization error: User with AppUserId={command.AppUserId} does not exist in database. This indicates the user was authenticated but not synced to the local database.");
-            
+
             var authEmailExists = await this._context.AppUser.Query
                 .AnyAsync(au => au.AuthEmail == command.AuthEmail && au.Id != appUser.Id);
             if (authEmailExists)

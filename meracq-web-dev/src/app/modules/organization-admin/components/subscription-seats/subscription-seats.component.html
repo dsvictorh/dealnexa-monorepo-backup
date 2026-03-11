@@ -1,0 +1,40 @@
+<meracq-panel>
+   <section class="seats-header">
+      <h2>Seats</h2>
+      <div class="renewal-info">
+         <span class="renewal-label">Next Renewal Date:</span>
+         <span class="renewal-value">{{ renewalDateFormatted() }}</span>
+         <meracq-button color="danger" variation="flat" (clicked)="cancelSubscription()">
+            CANCEL SUBSCRIPTION
+         </meracq-button>
+      </div>
+   </section>
+
+   <ul class="stats-row">
+      <li class="stat-block">
+         <span class="stat-label">Active Seats</span>
+         <span class="stat-value">{{ seatSummary().activeSeats }}</span>
+      </li>
+      <li class="stat-block">
+         <span class="stat-label">Used Seats</span>
+         <span class="stat-value">{{ seatSummary().usedSeats }}</span>
+      </li>
+      <li class="stat-block">
+         <span class="stat-label">Inactive Seats</span>
+         <span class="stat-value">{{ seatSummary().inactiveSeats }}</span>
+      </li>
+      <li class="stat-block">
+         <span class="stat-label">Total Seats</span>
+         <span class="stat-value">{{ seatSummary().totalSeats }}</span>
+      </li>
+   </ul>
+
+   <meracq-button-line position="start" spacing="close">
+      <meracq-button iconLeft="add" variation="primary" (clicked)="addSeats()">
+         Add Seats
+      </meracq-button>
+      <meracq-button variation="secondary" (clicked)="removeSeats()">
+         Remove Seats
+      </meracq-button>
+   </meracq-button-line>
+</meracq-panel>

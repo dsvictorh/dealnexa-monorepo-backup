@@ -15,7 +15,9 @@ public partial class AppUser
 
     public string AuthEmail { get; set; } = null!;
 
-    public virtual ICollection<DealMilestone> DealMilestone { get; set; } = new List<DealMilestone>();
+    public virtual ICollection<DealTask> DealTaskAppUser { get; set; } = new List<DealTask>();
+
+    public virtual ICollection<DealTask> DealTaskUpdatedByAppUser { get; set; } = new List<DealTask>();
 
     public virtual ICollection<DealUser> DealUser { get; set; } = new List<DealUser>();
 

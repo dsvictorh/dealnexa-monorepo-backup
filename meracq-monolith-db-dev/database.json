@@ -1,12 +1,26 @@
 {
     "local": {
-        "driver": "postgres",
-        "host": "localhost",
-        "port": "5432",
-        "database": "meracq",
-        "user": "postgres",
-        "password": "postgres",
-        "multipleStatements": "true"
+        "driver": {
+            "ENV": "DB_DRIVER"
+        },
+        "host": {
+            "ENV": "DB_HOST"
+        },
+        "port": {
+            "ENV": "DB_PORT"
+        },
+        "database": {
+            "ENV": "DB_DATABASE"
+        },
+        "user": {
+            "ENV": "DB_USERNAME"
+        },
+        "password": {
+            "ENV": "DB_PASSWORD"
+        },
+        "multipleStatements": {
+            "ENV": "DB_MULTIPLE_STATEMENTS"
+        }
     },
     "development": {
         "driver": {
@@ -22,7 +36,7 @@
             "ENV": "DB_DATABASE"
         },
         "ssl": {
-            "ENV": "DB_SSL"
+            "rejectUnauthorized": false
         },
         "user": {
             "ENV": "DB_USERNAME"
@@ -48,7 +62,7 @@
             "ENV": "DB_DATABASE"
         },
         "ssl": {
-            "ENV": "DB_SSL"
+            "rejectUnauthorized": false
         },
         "user": {
             "ENV": "DB_USERNAME"
@@ -74,7 +88,7 @@
             "ENV": "DB_DATABASE"
         },
         "ssl": {
-            "ENV": "DB_SSL"
+            "rejectUnauthorized": false
         },
         "user": {
             "ENV": "DB_USERNAME"

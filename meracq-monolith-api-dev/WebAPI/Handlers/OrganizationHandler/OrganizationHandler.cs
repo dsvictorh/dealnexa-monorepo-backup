@@ -1,12 +1,9 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Results;
 using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
-using WebApi.Extensions;
-using WebApi.Utils;
 
 namespace WebApi.Handlers
 {
@@ -39,8 +36,7 @@ namespace WebApi.Handlers
             var organizationUrlExists = await this._organizationService.OrganizationExists(o => o.Url == command.Url);
             if (organizationUrlExists)
             {
-                var (urlKey, urlLabel) = ValidationField.Set(nameof(command.Url));
-                response.Messages[urlKey] = [$"{nameof(OrganizationResult).ResultLabel()} with {urlLabel.ToLower()} {command.Url} already exists in the system"];
+                response.Messages[nameof(command.Url)] = [$"Organization with url {command.Url} already exists"];
                 response.Success = false;
                 return response;
             }
@@ -59,8 +55,7 @@ namespace WebApi.Handlers
             var organizationUrlExists = await this._organizationService.OrganizationExists(o => o.Url == command.Url && o.Id != claims.OrganizationId);
             if (organizationUrlExists)
             {
-                var (urlKey, urlLabel) = ValidationField.Set(nameof(data.Url), toCapital: false);
-                response.Messages[urlKey] = [$"{nameof(OrganizationResult).ResultLabel()} with {urlLabel} {data.Url} already exists in the system"];
+                response.Messages[nameof(data.Url)] = [$"Organization with url {data.Url} already exists"];
                 response.Success = false;
                 return response;
             }

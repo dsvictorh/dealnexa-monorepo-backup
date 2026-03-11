@@ -25,10 +25,11 @@
       (keydown.arrowup)="decrease($event)"
       (keydown.enter)="handleEnter($event)"
       (keydown.escape)="setOptions()"
+      (keydown.shift.tab)="setOptions()"
       (keydown.tab)="setOptions()"
       (keyup)="handleKeyup($event)" />
    @if (options().length != 0) {
-      <meracq-panel class="options" type="spaceless" variation="semicurved">
+      <meracq-panel class="options" tabindex="-1" type="spaceless" variation="semicurved">
          <ul>
             @for (option of options(); track $index) {
                <!-- 

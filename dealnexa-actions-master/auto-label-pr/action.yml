@@ -68,17 +68,27 @@ runs:
           const patterns = [
             {
               label: 'infrastructure',
-              patterns: [/\.tf$/, /\.tfvars$/, /terraform/, /cloudformation/, /\.yaml$/, /\.hcl$/],
+              patterns: [/\.tf$/, /\.tfvars$/, /terraform/, /cloudformation/, /\.hcl$/],
               description: 'Infrastructure changes (Terraform, CloudFormation)'
             },
             {
               label: 'ci',
-              patterns: [/\.github\/.*\.(yml|yaml|sh)$/i, /azure-pipelines/, /Jenkinsfile/],
-              description: 'CI/CD workflow changes'
+              patterns: [/\.github\/.*\.(yml|yaml|sh)$/i, /azure-pipelines/, /Jenkinsfile/, /buildspec.*\.yml$/i],
+              description: 'CI/CD workflow and build changes'
+            },
+            {
+              label: 'database',
+              patterns: [/migrations\//i, /\.sql$/i, /database\.json$/i],
+              description: 'Database migration and schema changes'
+            },
+            {
+              label: 'docker',
+              patterns: [/dockerfile/i, /docker-compose/i, /\.dockerignore$/, /docker\//i],
+              description: 'Docker and container changes'
             },
             {
               label: 'documentation',
-              patterns: [/\.md$/i, /docs\//i, /README/i],
+              patterns: [/\.md$/i, /docs\//i, /README/i, /\.puml$/i, /\.plantuml$/i],
               description: 'Documentation changes'
             },
             {
@@ -107,6 +117,11 @@ runs:
                 /Cargo\.lock$/
               ],
               description: 'Dependency changes'
+            },
+            {
+              label: 'scripts',
+              patterns: [/\.ps1$/i, /\.psm1$/i, /scripts\//i, /\.sh$/],
+              description: 'Utility and automation script changes'
             },
             {
               label: 'tests',

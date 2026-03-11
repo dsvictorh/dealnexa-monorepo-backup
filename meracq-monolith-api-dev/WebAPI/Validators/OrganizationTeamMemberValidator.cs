@@ -1,5 +1,4 @@
-﻿using WebApi.Utils;
-using WebApi.DataTransferObjects;
+﻿using WebApi.DataTransferObjects;
 using Meracq.Net.Sdk.Auth;
 
 namespace WebApi.Validators
@@ -10,28 +9,28 @@ namespace WebApi.Validators
         {
             return Validate(dto, errors, (dto, errors) =>
             {
-                var (organizationMemberIdKey, organizationMemberIdLabel) = ValidationField.Set(nameof(dto.OrganizationMemberId), ["Id"]);
+                var organizationMemberIdKey = nameof(dto.OrganizationMemberId);
                 _ = Check(
                         organizationMemberIdKey,
                         dto,
                         errors,
-                        $"{organizationMemberIdLabel} is required",
+                        "User is required",
                         (dto) => dto.OrganizationMemberId.HasValue
                     );
 
-                var (companyRoleIdKey, companyRoleIdLabel) = ValidationField.Set(nameof(dto.OrganizationCompanyRoleId), ["Id"]);
+                var companyRoleIdKey = nameof(dto.OrganizationCompanyRoleId);
                 _ = Check(
                         companyRoleIdKey,
                         dto,
                         errors,
-                        $"{companyRoleIdLabel} is required",
+                        "Role is required",
                         (dto) => dto.OrganizationCompanyRoleId.HasValue
                     ) &&
                     Check(
                         companyRoleIdKey,
                         dto,
                         errors,
-                        $"{companyRoleIdLabel} is not a valid option",
+                        "Role is not a valid option",
                         (dto) => Enum.IsDefined(typeof(OrganizationCompanyRoles), dto.OrganizationCompanyRoleId!)
                     );
             });
@@ -41,19 +40,19 @@ namespace WebApi.Validators
         {
             return Validate(dto, errors, (dto, errors) =>
             {
-                var (companyRoleIdKey, companyRoleIdLabel) = ValidationField.Set(nameof(dto.OrganizationCompanyRoleId), ["Id"]);
+                var companyRoleIdKey = nameof(dto.OrganizationCompanyRoleId);
                 _ = Check(
                         companyRoleIdKey,
                         dto,
                         errors,
-                        $"{companyRoleIdLabel} is required",
+                        "Role is required",
                         (dto) => dto.OrganizationCompanyRoleId.HasValue
                     ) &&
                     Check(
                         companyRoleIdKey,
                         dto,
                         errors,
-                        $"{companyRoleIdLabel} is not a valid option",
+                        "Role is not a valid option",
                         (dto) => Enum.IsDefined(typeof(OrganizationCompanyRoles), dto.OrganizationCompanyRoleId!)
                     );
             });

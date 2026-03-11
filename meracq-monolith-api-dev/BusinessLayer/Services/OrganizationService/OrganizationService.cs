@@ -46,6 +46,7 @@ namespace BusinessLayer.Services
                         OrganizationRole = (int?)null
                     })
                 )
+                .OrderBy(u => u.Organization.Name)
                 .AsNoTracking()
                 .ToListAsync();
 
@@ -55,9 +56,8 @@ namespace BusinessLayer.Services
                 {
                     g.First().Organization,
                     g.First().AppUser,
-                    OrganizationRole = g.Max(x => x.OrganizationRole)
+                    OrganizationRole = g.Min(x => x.OrganizationRole)
                 }.Adapt<UserOrganizationModel>())
-                .OrderBy(g => g.Organization.Name)
                 .ToList()
                 .Adapt<List<UserOrganizationResult>>();
 

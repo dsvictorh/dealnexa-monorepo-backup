@@ -33,8 +33,9 @@ export class CompanyTeamsComponent {
    public readonly deleteTeamModalOpen = signal(false);
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
    public readonly organizationCompanyRoleOptions = organizationCompanyRoleOptions;
+
+   private readonly organizationId: number;
 
    private readonly state = inject(State);
    private readonly organizationCompanyTeamApi = inject(OrganizationCompanyTeamApi);
@@ -169,14 +170,16 @@ export class CompanyTeamsComponent {
             )
          );
 
-         if (response.success) {
-            this.searchTeams();
-            this.deleteTeamModalOpen.set(false);
-            this.state.siteMessage.value = {
-               text: 'Team removed successfully from team',
-               type: MessageTypes.Success
-            };
+         if (!response.success) {
+            return;
          }
+
+         this.searchTeams();
+         this.deleteTeamModalOpen.set(false);
+         this.state.siteMessage.value = {
+            text: 'Team removed successfully from team',
+            type: MessageTypes.Success
+         };
       } finally {
          this.loading.set(false);
       }

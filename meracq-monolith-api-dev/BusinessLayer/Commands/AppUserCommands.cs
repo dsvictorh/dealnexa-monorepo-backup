@@ -2,7 +2,13 @@
 {
     public class ListPaginatedAppUsers : ListPaginatedCommand
     {
-        public required int? ExcludedOrganizationId { get; set; } 
+        public required int? ExcludedOrganizationId { get; set; }
+        public required long? ExcludedDealId { get; set; }
+    }
+
+    public class GetAppUser
+    {
+        public required int AppUserId { get; set; }
     }
 
     public class UpdateAppUserInfo
@@ -16,10 +22,5 @@
     {
         public required int AppUserId { get; set; }
         public required string Username { get; set; }
-    }
-
-    public class GetAppUser
-    {
-        public required int AppUserId { get; set; }
     }
 }

@@ -1,0 +1,35 @@
+name: CI - Build & Test (Docker)
+
+on:
+  # Run CI on pull requests
+  pull_request:
+    branches:
+      - master
+      - dev
+
+  # Run CI on pushes to main branches
+  push:
+    branches:
+      - dev
+
+  # Allow manual triggering
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  packages: read
+
+jobs:
+  ci-docker:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/ci-docker.yml@v2
+    with:
+      dockerfile: './docker/Dockerfile.monolith-api'
+      docker_context: '.'
+      image_name: 'meracq-monolith-api'
+      run_tests: false
+      comment_on_pr: true
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}
+      package_token: ${{ secrets.GITHUB_TOKEN }}

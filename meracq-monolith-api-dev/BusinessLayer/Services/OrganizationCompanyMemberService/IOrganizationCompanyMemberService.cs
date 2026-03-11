@@ -10,7 +10,7 @@ namespace BusinessLayer.Services
         Task<bool> OrganizationCompanyMemberExists(Expression<Func<OrganizationCompanyMember, bool>> query);
         Task<PaginatedResult<OrganizationCompanyMemberResult>> ListPaginatedOrganizationCompanyMembers(ListAuthorizedPaginatedCommand command);
         Task<OrganizationCompanyMemberResult?> InsertOrganizationCompanyMember(InsertOrganizationCompanyMember command, Dictionary<string, List<string>> forbiddenOperationMessages);
-        Task<OrganizationCompanyMemberResult?> UpdateOrganizationCompanyMember(UpdateOrganizationCompanyMember command);
+        Task<OrganizationCompanyMemberResult?> UpdateOrganizationCompanyMember(UpdateOrganizationCompanyMember command, Dictionary<string, List<string>> forbiddenOperationMessages);
         Task<OrganizationCompanyMemberResult?> DeleteOrganizationCompanyMember(DeleteOrganizationCompanyMember command);
     }
 }

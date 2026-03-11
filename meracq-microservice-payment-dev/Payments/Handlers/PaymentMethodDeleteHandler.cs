@@ -9,7 +9,7 @@ using DealNexa.Net.Sdk.Topic.Core;
 namespace Payments.Handlers
 {
     [Topic(ConsumerTopics.PAYMENT_METHOD_DELETE)]
-    public class PaymentMethodDeleteHandler : TopicHandlerBase<PaymentMethodDelete>
+    public class PaymentMethodDeleteHandler : TopicHandlerBase<PaymentMethodIdentifier>
     {
         private readonly ITopicClientApp _topicClientApp;
         private readonly IPaymentService _paymentService;
@@ -23,14 +23,14 @@ namespace Payments.Handlers
             this._paymentService = paymentService;
         }
 
-        public override async Task Handle(ConsumeResult<string, Event<PaymentMethodDelete>> result, CancellationToken cancellationToken)
+        public override async Task Handle(ConsumeResult<string, Event<PaymentMethodIdentifier>> result, CancellationToken cancellationToken)
         {
             var correlationId = result.Message.Value.CorrelationId;
             var respondToGateway = result.Message.Value.RespondToGateway;
             var data = result.Message.Value.Payload;
 
             var deleteResponse = await this._paymentService.DeletePaymentMethod(
-                data.OrganizationId, data.PaymentMethodId, cancellationToken);
+                data, cancellationToken);
 
             var gatewayResponse = await deleteResponse.ToGatewayResponse(
                 correlationId,

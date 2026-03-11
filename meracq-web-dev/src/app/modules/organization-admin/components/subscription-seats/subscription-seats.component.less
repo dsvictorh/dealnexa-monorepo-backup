@@ -1,0 +1,66 @@
+@import '@meracq/functions';
+
+.seats-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: flex-start;
+   margin-bottom: 2rem;
+
+   h2 {
+      margin-bottom: 0;
+   }
+
+   .mobile({
+      flex-direction: column;
+      gap: 1.5rem;
+   });
+}
+
+.renewal-info {
+   display: flex;
+   align-items: center;
+   gap: 1.7rem;
+   font-size: 1.4rem;
+
+   .renewal-label {
+      font-weight: 700;
+   }
+
+   .renewal-value {
+      font-weight: 400;
+   }
+
+   .mobile({
+      flex-wrap: wrap;
+   });
+}
+
+.stats-row {
+   display: flex;
+   gap: 7.4rem;
+   margin-bottom: 3rem;
+
+   .mobile({
+      flex-wrap: wrap;
+      gap: 2rem;
+   });
+}
+
+.stat-block {
+   display: flex;
+   min-width: 16rem;
+   flex-direction: column;
+   gap: 0.4rem;
+
+   .stat-label {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--color-black);
+   }
+
+   .stat-value {
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: var(--color-black);
+   }
+}

@@ -9,85 +9,89 @@
 @if (!isSynced()) {
    <meracq-snackbar class="verify" [messages]="[syncProfileMessage]" [slim]="true" />
 }
-<meracq-panel-grid [columns]="1">
-   <meracq-panel>
-      <meracq-form (formSubmit)="handleProfileSubmit()">
-         <h2>My Profile</h2>
-         <meracq-textbox
-            id="fullName"
-            label="Full Name"
-            name="fullName"
-            type="text"
-            [messages]="profileMessages['fullName']"
-            [(value)]="fullName"
-            (input)="cleanProfileValidation('fullName')" />
-         <meracq-textbox
-            id="email"
-            label="Email"
-            name="email"
-            type="email"
-            [messages]="profileMessages['email']"
-            [(value)]="email"
-            (input)="cleanProfileValidation('email')" />
-         <meracq-button
-            class="save-profile"
-            size="large"
-            type="submit"
-            variation="primary"
-            [disabled]="accountLoading() || passwordLoading()"
-            [fullWidth]="true"
-            [loading]="profileLoading()">
-            Save Changes
-         </meracq-button>
-      </meracq-form>
-   </meracq-panel>
 
-   <meracq-panel>
-      <meracq-form (formSubmit)="handleAccountSubmit()">
-         <h2>My Account</h2>
-         <meracq-textbox
-            id="username"
-            label="Username"
-            name="username"
-            type="text"
-            [messages]="usernameMessages['username']"
-            [(value)]="username"
-            (input)="cleanAccountValidation('username')" />
-         <meracq-button
-            class="save-account"
-            type="submit"
-            variation="primary"
-            [disabled]="profileLoading() || passwordLoading()"
-            [fullWidth]="true"
-            [loading]="accountLoading()">
-            Save Changes
-         </meracq-button>
-      </meracq-form>
-   </meracq-panel>
+@if (profile() != null) {
+   <meracq-panel-grid [columns]="1">
+      <meracq-panel>
+         <meracq-form (formSubmit)="handleProfileSubmit()">
+            <h2>My Profile</h2>
+            <meracq-textbox
+               id="fullName"
+               label="Full Name"
+               name="fullName"
+               type="text"
+               [messages]="profileMessages['fullName']"
+               [(value)]="fullName"
+               (input)="cleanProfileValidation('fullName')" />
+            <meracq-textbox
+               id="email"
+               label="Email"
+               name="email"
+               type="email"
+               [messages]="profileMessages['email']"
+               [(value)]="email"
+               (input)="cleanProfileValidation('email')" />
+            <meracq-button
+               class="save-profile"
+               size="large"
+               type="submit"
+               variation="primary"
+               [disabled]="accountLoading() || passwordLoading()"
+               [fullWidth]="true"
+               [loading]="profileLoading()">
+               Change Profile
+            </meracq-button>
+         </meracq-form>
+      </meracq-panel>
 
-   <meracq-panel>
-      <meracq-form (formSubmit)="handlePasswordSubmit()">
-         <h2>Change Password</h2>
-         <meracq-password
-            id="password"
-            label="New Password"
-            name="password"
-            [confirmMessages]="passwordMessages['confirmPassword']"
-            [passwordMessages]="passwordValidationMessages"
-            [(confirm)]="confirmPassword"
-            [(password)]="password"
-            (confirmInput)="cleanPasswordValidation('confirmPassword')"
-            (passwordInput)="cleanPasswordValidation('password')" />
-         <meracq-button
-            class="change-password"
-            size="large"
-            type="submit"
-            variation="primary"
-            [disabled]="profileLoading() || accountLoading()"
-            [fullWidth]="true"
-            [loading]="passwordLoading()">
-            Change Password
-         </meracq-button>
-      </meracq-form>
-   </meracq-panel>
-</meracq-panel-grid>
+      <meracq-panel>
+         <meracq-form (formSubmit)="handleAccountSubmit()">
+            <h2>My Account</h2>
+            <meracq-textbox
+               id="username"
+               label="Username"
+               name="username"
+               type="text"
+               [messages]="usernameMessages['username']"
+               [(value)]="username"
+               (input)="cleanAccountValidation('username')" />
+            <meracq-button
+               class="save-account"
+               size="large"
+               type="submit"
+               variation="primary"
+               [disabled]="profileLoading() || passwordLoading()"
+               [fullWidth]="true"
+               [loading]="accountLoading()">
+               Change Username
+            </meracq-button>
+         </meracq-form>
+      </meracq-panel>
+
+      <meracq-panel>
+         <meracq-form (formSubmit)="handlePasswordSubmit()">
+            <h2>Change Password</h2>
+            <meracq-password
+               id="password"
+               label="New Password"
+               name="password"
+               [confirmMessages]="passwordMessages['confirmPassword']"
+               [passwordMessages]="passwordValidationMessages"
+               [(confirm)]="confirmPassword"
+               [(password)]="password"
+               (confirmInput)="cleanPasswordValidation('confirmPassword')"
+               (passwordInput)="cleanPasswordValidation('password')" />
+            <meracq-button
+               class="change-password"
+               size="large"
+               type="submit"
+               variation="primary"
+               [disabled]="profileLoading() || accountLoading()"
+               [fullWidth]="true"
+               [loading]="passwordLoading()">
+               Change Password
+            </meracq-button>
+         </meracq-form>
+      </meracq-panel>
+   </meracq-panel-grid>
+}

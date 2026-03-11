@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Package Version Variables -->
+    <!-- Npgsql.EntityFrameworkCore.PostgreSQL requires a matching patch release with Microsoft.Extensions -->
+    <MicrosoftExtensionsVersion>10.0.0</MicrosoftExtensionsVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Microsoft Extensions -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.16.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.16.0" />
+    <!-- Npgsql for PostgreSQL -->
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(MicrosoftExtensionsVersion)" />
+    <!-- Other Dependencies -->
+    <PackageVersion Include="Mapster" Version="7.4.0" />
+    <PackageVersion Include="DealNexa.Net.Sdk.Service" Version="0.0.8" />
+    <PackageVersion Include="Meracq.Net.Sdk.Auth" Version="0.0.44" />
+  </ItemGroup>
+</Project>

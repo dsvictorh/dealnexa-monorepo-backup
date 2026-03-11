@@ -1,5 +1,5 @@
 @let messages = memberValidations();
-@let isNewMember = member()?.id == null;
+@let isNewMember = memberId() == null;
 
 <meracq-panel-controls>
    <meracq-button
@@ -61,6 +61,7 @@
       [page]="page()"
       (pageChange)="handlePageChange($event)" />
 </meracq-panel>
+
 <meracq-modal
    size="small"
    [(open)]="createUpdateMemberModalOpen"
@@ -112,15 +113,16 @@
       </meracq-button-line>
    </meracq-form>
 </meracq-modal>
+
 <meracq-modal
-   size="none"
+   size="small"
    [closeOnClickOutside]="false"
-   [transparent]="true"
    [(open)]="deleteMemberModalOpen"
    (close)="handleDeleteMemberModalClose()">
-   <p class="modal-message">
-      Are you sure you want to remove this member from the company?
-   </p>
+   <div class="modal-message">
+      <h2>Remove Member</h2>
+      <p>Are you sure you want to remove this member from the company?</p>
+   </div>
    <meracq-button-line position="stretch">
       <meracq-button
          size="large"

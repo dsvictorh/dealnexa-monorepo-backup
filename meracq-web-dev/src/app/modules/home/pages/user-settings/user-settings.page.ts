@@ -20,8 +20,6 @@ import { State } from '@meracq/state';
 export class UserSettingsPage implements OnInit {
    public readonly profile = signal<AppUser>(null);
    public readonly profileValidations = signal<Record<string, IMessage[]>>({});
-   public readonly profileLoading = signal(false);
-   public readonly accountLoading = signal(false);
    public readonly fullName = signal('');
    public readonly email = signal('');
    public readonly username = signal('');
@@ -29,6 +27,8 @@ export class UserSettingsPage implements OnInit {
    public readonly confirmPassword = signal('');
    public readonly accountValidations = signal<Record<string, IMessage[]>>({});
    public readonly passwordValidations = signal<Record<string, IMessage[]>>({});
+   public readonly profileLoading = signal(false);
+   public readonly accountLoading = signal(false);
    public readonly passwordLoading = signal(false);
    public readonly isSynced = computed(
       () =>
@@ -39,6 +39,7 @@ export class UserSettingsPage implements OnInit {
 
    public readonly passwordStrengthMessages = [UserValidations.PASSWORD_STRENGTH_MESSAGE];
    public readonly syncProfileMessage: IMessage;
+
    private readonly userSession: Signal<Session>;
 
    private readonly userApi = inject(UserApi);
@@ -100,14 +101,6 @@ export class UserSettingsPage implements OnInit {
       try {
          this.profileLoading.set(true);
          const response = await firstValueFrom(this.appUserApi.updateAppUserInfo());
-
-         if (!response.success) {
-            this.state.siteMessage.value = {
-               text: 'Failed to synchronize profile across servers',
-               type: MessageTypes.Warning
-            };
-            return;
-         }
 
          this.state.siteMessage.value = {
             text: 'User profile successfully synchronized across servers',

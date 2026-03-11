@@ -24,6 +24,13 @@
         public const string USER_UPDATE_PASSWORD = "user.update-password";
     }
 
+    public static class CustomerTopics
+    {
+        public const string CUSTOMER_CREATE = "customer.create";
+        public const string CUSTOMER_GET = "customer.get";
+        public const string CUSTOMER_UPDATE = "customer.update";
+    }
+
     public static class PaymentTopics
     {
         public const string PAYMENT_METHOD_CREATE = "payment-method.create";

@@ -6,7 +6,7 @@ import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { DealApi } from '@meracq/apis';
 import { Deals } from '@meracq/common/constants';
 import { GetWorkspaceDealDto } from '@meracq/common/dtos';
-import { dealProgressOptions, DealStatuses, MessageTypes } from '@meracq/common/enums';
+import { dealProgressOptions, DealStatuses, MessageTypes, OrganizationCompanyRoles } from '@meracq/common/enums';
 import { Deal, DealAccess } from '@meracq/models';
 import { State } from '@meracq/state';
 
@@ -25,13 +25,14 @@ export class TransactionWorkspaceDealPage implements OnDestroy {
    public readonly dealAccess = signal<DealAccess>(null);
    public readonly dealMenuOpen = signal<boolean>(false);
    public readonly activeTab = signal<string>('overview');
-   public readonly canUpdate = computed(() => !Deals.NonUpdateStatuses.includes(this.deal().dealStatus.id));
+   public readonly dealEditable = computed(() => !Deals.NonUpdateStatuses.includes(this.deal().dealStatus.id));
    public readonly dealFinished = computed(() => this.deal().dealProgress.id == dealProgressOptions.length);
 
-   public readonly organizationId: number;
+   public readonly OrganizationCompanyRoles = OrganizationCompanyRoles;
    public readonly DealStatuses = DealStatuses;
    public readonly MessageTypes = MessageTypes;
 
+   private readonly organizationId: number;
    private readonly unsubscribe: Subject<void>;
 
    private readonly route = inject(ActivatedRoute);

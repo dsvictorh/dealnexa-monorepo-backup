@@ -10,6 +10,7 @@ namespace Payments.Exceptions
         ResourceAlreadyExists,
         DuplicateCard,
         CustomerNotFound,
+        PaymentMethodLimitReached,
     }
 
     public static class PaymentErrorCodeExtensions
@@ -21,6 +22,7 @@ namespace Payments.Exceptions
             [PaymentErrorCode.ResourceAlreadyExists] = "resource_already_exists",
             [PaymentErrorCode.DuplicateCard] = "duplicate_card",
             [PaymentErrorCode.CustomerNotFound] = "customer_not_found",
+            [PaymentErrorCode.PaymentMethodLimitReached] = "payment_method_limit_reached",
         };
 
         private static readonly Dictionary<string, PaymentErrorCode> ReverseLookup =

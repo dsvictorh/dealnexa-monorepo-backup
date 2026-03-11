@@ -7,6 +7,7 @@ export class AppUserValidations {
 
 export type FilterAppUserDto = {
    excludedOrganizationId?: number;
+   excludedDealId?: number;
 } & FilterPaginatedDto;
 
 export type GetAppUserDto = {

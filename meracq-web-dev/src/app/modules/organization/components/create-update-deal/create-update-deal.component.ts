@@ -45,12 +45,13 @@ export class CreateUpdateDealComponent {
    public readonly dealValidations = signal<Record<string, IMessage[]>>({});
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
    public readonly dealPriorityOptions = dealPriorityOptions;
    public readonly dealPriorityColors = dealPriorityColors;
    public readonly dealProgressColors = dealProgressColors;
    public readonly DealProgresses = DealProgresses;
    public readonly DealPriorities = DealPriorities;
+
+   private readonly organizationId: number;
 
    private readonly state = inject(State);
    private readonly dealApi = inject(DealApi);
@@ -104,7 +105,7 @@ export class CreateUpdateDealComponent {
       return dealIndustryOptions.filter((item) => item.label.toLowerCase().includes(search.toLowerCase()));
    }
 
-   public handleCreateUpdateMilestoneModalClose(): void {
+   public handleCreateUpdateTaskModalClose(): void {
       this.dealName.set('');
       this.dealSellerName.set('');
       this.dealEvRangeLow.set(null);
@@ -191,7 +192,7 @@ export class CreateUpdateDealComponent {
          dealPriorityId: this.dealPriorityId()
       };
 
-      const validations = DealValidator.validateUpdate(data);
+      const validations = DealValidator.validateUpdateInfo(data);
       if (!Validator.isValid(validations)) {
          this.dealValidations.set(validations);
          return null;

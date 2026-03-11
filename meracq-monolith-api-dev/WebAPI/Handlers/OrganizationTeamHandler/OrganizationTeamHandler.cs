@@ -1,11 +1,9 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Results;
 using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
-using WebApi.Extensions;
 
 namespace WebApi.Handlers
 {
@@ -63,7 +61,7 @@ namespace WebApi.Handlers
             var organizationTeam = await this._organizationTeamService.UpdateOrganizationTeam(command);
             if (organizationTeam == null)
             {
-                return HttpErrors.NotFound($"{nameof(OrganizationTeamResult).ResultLabel()} does not exist in this {nameof(OrganizationResult).ResultLabel(false)}");
+                return HttpErrors.NotFound("Team does not exist");
             }
 
             response.Data = organizationTeam.Adapt<GetOrganizationTeamDto>();
@@ -79,7 +77,7 @@ namespace WebApi.Handlers
             var organizationTeam = await this._organizationTeamService.DeleteOrganizationTeam(command);
             if (organizationTeam == null)
             {
-                return HttpErrors.NotFound($"{nameof(OrganizationTeamResult).ResultLabel()} does not exist in this {nameof(OrganizationResult).ResultLabel(false)}");
+                return HttpErrors.NotFound("Team does not exist");
             }
 
             response.Data = organizationTeam.Adapt<GetOrganizationTeamDto>();

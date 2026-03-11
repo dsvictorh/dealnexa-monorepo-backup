@@ -79,9 +79,16 @@ namespace BusinessLayer.Services
             return result;
         }
 
-        public async Task<OrganizationMemberResult> InsertOrganizationMember(InsertOrganizationMember command)
+        public async Task<OrganizationMemberResult?> InsertOrganizationMember(InsertOrganizationMember command, Dictionary<string, List<string>> forbiddenOperationMessages)
         {
             var organizationMember = command.Adapt<OrganizationMember>();
+
+            var organizationMemberExists = await this.OrganizationMemberExists(om => om.OrganizationId == command.OrganizationId && om.AppUserId == command.AppUserId);
+            if (organizationMemberExists)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["User is already in organization"]);
+                return null;
+            }
 
             this._context.OrganizationMember.Insert(organizationMember);
             await this._context.SaveChangesAsync();
@@ -158,7 +165,7 @@ namespace BusinessLayer.Services
             var organizationMemberIsOwnerOfDeals = await this._context.Deal.Query.AnyAsync(d => d.OrganizationMemberId == organizationMember.Id);
             if (organizationMemberIsOwnerOfDeals)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization member is owner on one or more deals. Change the owner to delete this member"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Member is owner on one or more deals"]);
                 return null;
             }
 

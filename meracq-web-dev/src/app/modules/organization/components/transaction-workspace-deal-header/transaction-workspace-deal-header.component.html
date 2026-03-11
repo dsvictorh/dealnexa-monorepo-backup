@@ -1,7 +1,4 @@
-@if (deal()) {
-   @let hasWriteAccess =
-      dealAccess() | hasAccess: { role: OrganizationCompanyRoles.Write };
-
+@if (deal() != null) {
    <div class="sticky">
       <header>
          <p>
@@ -12,7 +9,7 @@
             }
          </p>
          <div>
-            @if (hasWriteAccess) {
+            @if (userCanManageDeal()) {
                <meracq-icon
                   data-global-click="workspace-deal-menu"
                   [accessibleClick]="true"
@@ -42,7 +39,10 @@
                         </li>
                      }
 
-                     @if (canDiscontinue() && !dealFinished()) {
+                     @if (
+                        canDiscontinue() &&
+                        deal().dealStatus.id != DealStatuses.Discontinued
+                     ) {
                         <li
                            [accessibleClick]="true"
                            (accessibleClick)="handleMarkDiscontinuedClick()">
@@ -120,17 +120,22 @@
       (dealChange)="handleDealChange($event)" />
 
    <meracq-modal
-      size="medium"
+      size="small"
       [closeOnClickOutside]="false"
-      [transparent]="true"
       [(open)]="discontinueDealModalOpen">
-      <p class="modal-message">
-         Marking a deal as discontinued will remove all editting capabilities and cannot
-         be undone. To confirm this operation type
-         <span class="highlight">{{ deal().name }}</span> in the textbox below:
-      </p>
+      <div class="modal-message">
+         <h2>Discontinue Deal</h2>
+         <p>
+            Marking a deal as discontinued will remove all editting capabilities, this
+            action cannot be undone.
+         </p>
+      </div>
+      <label class="modal-confirm-label" for="delete-name">
+         Type <span class="highlight">{{ deal().name }}</span> to confirm:
+      </label>
       <meracq-textbox
          autocomplete="off"
+         class="modal-confirm"
          id="delete-name"
          name="url"
          type="text"
@@ -162,14 +167,18 @@
    <meracq-modal
       size="medium"
       [closeOnClickOutside]="false"
-      [transparent]="true"
       [(open)]="archiveDealModalOpen"
       (close)="archiveDealConfirm.set('')">
-      <p class="modal-message">
-         Archiving a deal will remove it from the deal pipeline and workspace, all users
-         will lose access. This action cannot be undone. To confirm this operation type
-         <span class="highlight">archive</span> in the textbox below:
-      </p>
+      <div class="modal-message">
+         <h2>Archive Deal</h2>
+         <p>
+            Archiving a deal will remove it from the deal pipeline and workspace, all
+            users will lose access, this action cannot be undone.
+         </p>
+      </div>
+      <label class="modal-confirm-label" for="delete-name">
+         Type <span class="highlight">archive</span> to confirm:
+      </label>
       <meracq-textbox
          autocomplete="off"
          id="delete-name"

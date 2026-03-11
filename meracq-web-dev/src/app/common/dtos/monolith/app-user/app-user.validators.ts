@@ -5,9 +5,9 @@ import { AppUserValidations, UpdateAppUserUsernameDto } from './app-user.dtos';
 
 export class AppUserValidator {
    public static validateAppUserAccount(dto: UpdateAppUserUsernameDto): Record<string, IMessage[]> {
-      const messages: Record<string, IMessage[]> = {};
+      const messages = Validator.createDtoMessagesStructure(dto);
 
-      messages.username = [];
+      //Username
       Validator.check(
          dto,
          messages.username,

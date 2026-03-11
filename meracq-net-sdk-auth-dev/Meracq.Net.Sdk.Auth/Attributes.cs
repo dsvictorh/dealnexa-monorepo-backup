@@ -12,12 +12,19 @@
         /// </summary>
         public OrganizationRoles OrganizationRole { get; }
 
+        /// <summary>
+        /// Boolean flag that authorizes all users related to the organization access
+        /// </summary>
+        public bool AllOrganization { get; }
+
         /// <param name="organizationRole">Minimum organization rank required.</param>
         public AuthorizeOrganizationAttribute(
-            OrganizationRoles organizationRole = OrganizationRoles.None
+            OrganizationRoles organizationRole = OrganizationRoles.None,
+            bool allOrganization = false
         )
         {
             this.OrganizationRole = organizationRole;
+            this.AllOrganization = allOrganization;
         }
     }
 

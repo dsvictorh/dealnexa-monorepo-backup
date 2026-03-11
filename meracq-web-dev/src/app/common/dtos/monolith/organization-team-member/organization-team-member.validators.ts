@@ -12,7 +12,7 @@ export class OrganizationTeamMemberValidator {
       Validator.check(
          dto,
          messages.organizationMemberId,
-         'Organization member is required',
+         'User is required',
          (value) => value.organizationMemberId != null
       );
 
@@ -20,13 +20,13 @@ export class OrganizationTeamMemberValidator {
       Validator.check(
          dto,
          messages.organizationCompanyRoleId,
-         'Company role is required',
+         'Role is required',
          (value) => value.organizationCompanyRoleId != null
       ) &&
          Validator.check(
             dto,
             messages.organizationCompanyRoleId,
-            'Company role is not a valid option',
+            'Role is not a valid option',
             (value) => OrganizationCompanyRoles[value.organizationCompanyRoleId] != null
          );
 
@@ -40,13 +40,13 @@ export class OrganizationTeamMemberValidator {
       Validator.check(
          dto,
          messages.organizationCompanyRoleId,
-         'Company role is required',
+         'Role is required',
          (value) => value.organizationCompanyRoleId != null
       ) &&
          Validator.check(
             dto,
             messages.organizationCompanyRoleId,
-            'Company role is not a valid option',
+            'Role is not a valid option',
             (value) => OrganizationCompanyRoles[value.organizationCompanyRoleId] != null
          );
 

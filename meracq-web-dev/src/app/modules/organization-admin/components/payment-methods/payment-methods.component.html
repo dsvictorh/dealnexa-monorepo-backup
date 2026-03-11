@@ -1,0 +1,156 @@
+<div class="payment-methods-container">
+   @for (
+      method of paymentMethods();
+      track method.stripePaymentMethodId;
+      let last = $last
+   ) {
+      <div class="payment-method-row">
+         <header class="payment-method-info">
+            <span class="payment-method-brand">{{ method.brand }}</span>
+            <span aria-hidden="true" class="payment-method-dots">····</span>
+            <span class="payment-method-last4">{{ method.last4 }}</span>
+            @if (method.isDefault) {
+               <span class="payment-method-default">Default</span>
+            }
+         </header>
+
+         @if (replacingMethodId() === method.stripePaymentMethodId) {
+            <div class="inline-action">
+               <meracq-payment-card
+                  #replaceCard
+                  id="replaceCardElement"
+                  label="Replace card"
+                  name="replaceCardElement"
+                  [stripe]="stripe()" />
+               <meracq-button-line spacing="close">
+                  <meracq-button
+                     size="small"
+                     variation="primary"
+                     [loading]="replacing()"
+                     (clicked)="replacePaymentMethod()"
+                     >Save Card</meracq-button
+                  >
+                  <meracq-button
+                     size="small"
+                     variation="secondary"
+                     (clicked)="cancelReplace()"
+                     >Cancel</meracq-button
+                  >
+               </meracq-button-line>
+            </div>
+         } @else {
+            <footer class="payment-method-actions">
+               <meracq-button-line spacing="close">
+                  @if (!method.isDefault) {
+                     <meracq-button
+                        size="small"
+                        variation="primary"
+                        [disabled]="settingDefault()"
+                        [loading]="settingDefault()"
+                        (clicked)="setDefaultPaymentMethod(method)"
+                        >Set Default</meracq-button
+                     >
+                  }
+                  <meracq-button
+                     size="small"
+                     variation="secondary"
+                     (clicked)="startReplace(method)"
+                     >Replace</meracq-button
+                  >
+                  <meracq-button
+                     size="small"
+                     variation="secondary"
+                     (clicked)="openUpdateExpiryModal(method)"
+                     >Update Expiry</meracq-button
+                  >
+                  <meracq-button
+                     size="small"
+                     variation="secondary"
+                     (clicked)="openDeleteModal(method)"
+                     >Delete</meracq-button
+                  >
+               </meracq-button-line>
+            </footer>
+         }
+      </div>
+
+      @if (!last) {
+         <hr class="method-divider" />
+      }
+   }
+</div>
+
+@if (canAddPaymentMethod()) {
+   <meracq-form (formSubmit)="addPaymentMethod()">
+      <meracq-payment-card
+         id="cardElement"
+         label="Card Number"
+         name="cardElement"
+         [stripe]="stripe()" />
+      <meracq-button type="submit" variation="primary" [loading]="addingCard()">
+         Add Payment Method
+      </meracq-button>
+   </meracq-form>
+} @else {
+   <p class="limit-message">
+      Maximum of 3 payment methods reached. Remove one to add another.
+   </p>
+}
+
+<meracq-modal size="small" [closeOnClickOutside]="false" [(open)]="deleteModalOpen">
+   <div class="modal-message">
+      <h3>Delete Payment Method</h3>
+      <p>
+         Are you sure you want to delete {{ selectedMethod()?.brand }} ····{{
+            selectedMethod()?.last4
+         }}?
+      </p>
+   </div>
+   <meracq-button-line position="stretch">
+      <meracq-button variation="secondary" (clicked)="deleteModalOpen.set(false)">
+         Cancel
+      </meracq-button>
+      <meracq-button
+         variation="primary"
+         [loading]="deleting()"
+         (clicked)="deletePaymentMethod()">
+         Delete
+      </meracq-button>
+   </meracq-button-line>
+</meracq-modal>
+
+<meracq-modal size="small" [closeOnClickOutside]="false" [(open)]="updateExpiryModalOpen">
+   <div class="modal-message">
+      <h3>Update Expiration Date</h3>
+      <p>{{ selectedMethod()?.brand }} ···· {{ selectedMethod()?.last4 }}</p>
+   </div>
+   <div class="expiry-fields">
+      <meracq-textbox
+         id="expiryMonth"
+         inputmode="numeric"
+         label="Month (MM)"
+         maxlength="2"
+         name="expiryMonth"
+         type="text"
+         [(value)]="expiryMonth" />
+      <meracq-textbox
+         id="expiryYear"
+         inputmode="numeric"
+         label="Year (YYYY)"
+         maxlength="4"
+         name="expiryYear"
+         type="text"
+         [(value)]="expiryYear" />
+   </div>
+   <meracq-button-line position="stretch">
+      <meracq-button variation="secondary" (clicked)="updateExpiryModalOpen.set(false)">
+         Cancel
+      </meracq-button>
+      <meracq-button
+         variation="primary"
+         [loading]="updatingExpiry()"
+         (clicked)="updateExpiry()">
+         Update
+      </meracq-button>
+   </meracq-button-line>
+</meracq-modal>

@@ -1,0 +1,36 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG BUILD_CONFIGURATION=Release
+ARG GITHUB_DN_USERNAME
+ARG GITHUB_DN_TOKEN
+ENV GITHUB_DN_USERNAME=$GITHUB_DN_USERNAME
+ENV GITHUB_DN_TOKEN=$GITHUB_DN_TOKEN
+
+WORKDIR /src
+
+COPY nuget.config .
+COPY Directory.Build.props .
+COPY Directory.Packages.props .
+COPY VERSION.txt .
+
+COPY DataLayer/DataLayer.csproj DataLayer/
+COPY BusinessLayer/BusinessLayer.csproj BusinessLayer/
+COPY WebApi/WebApi.csproj WebApi/
+RUN dotnet restore "WebApi/WebApi.csproj"
+
+COPY DataLayer/ DataLayer/
+COPY BusinessLayer/ BusinessLayer/
+COPY WebApi/ WebApi/
+WORKDIR /src/WebApi
+
+RUN dotnet build "WebApi.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
+FROM build AS publish
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "WebApi.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+
+COPY --from=publish /app/publish .
+
+ENTRYPOINT ["dotnet", "WebApi.dll"]

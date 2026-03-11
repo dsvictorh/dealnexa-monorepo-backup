@@ -12,7 +12,7 @@ namespace DataLayer.Repositories
 
         public IRepository<AppUser> AppUser { get; }
         public IRepository<Deal> Deal { get; }
-        public IRepository<DealMilestone> DealMilestone { get; }
+        public IRepository<DealTask> DealTask { get; }
         public IRepository<DealUser> DealUser { get; }
         public IRepository<DealUserPermission> DealUserPermission { get; }
         public IRepository<Organization> Organization { get; }
@@ -31,7 +31,7 @@ namespace DataLayer.Repositories
             this.OrganizationCompany = new OrganizationCompanyRepository(database);
             this.OrganizationCompanyTeam = new OrganizationCompanyTeamRepository(database);
             this.Deal = new DealRepository(database);
-            this.DealMilestone = new DealMilestoneRepository(database);
+            this.DealTask = new DealTaskRepository(database);
             this.DealUser = new DealUserRepository(database);
             this.DealUserPermission = new DealUserPermissionRepository(database);
             this.Organization = new OrganizationRepository(database);

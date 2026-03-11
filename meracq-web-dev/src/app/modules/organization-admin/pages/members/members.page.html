@@ -76,6 +76,7 @@
       [page]="page()"
       (pageChange)="handlePageChange($event)" />
 </meracq-panel>
+
 <meracq-modal
    size="small"
    [(open)]="createUpdateMemberModalOpen"
@@ -136,15 +137,16 @@
       </meracq-button-line>
    </meracq-form>
 </meracq-modal>
+
 <meracq-modal
-   size="none"
+   size="small"
    [closeOnClickOutside]="false"
-   [transparent]="true"
    [(open)]="deleteMemberModalOpen"
    (close)="handleDeleteMemberModalClose()">
-   <p class="modal-message">
-      Deleting a member cannot be undone. Are you sure you want to continue?
-   </p>
+   <div class="modal-message">
+      <h2>Delete Member</h2>
+      <p>Are you sure you want to continue?</p>
+   </div>
    <meracq-button-line position="stretch">
       <meracq-button
          size="large"

@@ -1,8 +1,8 @@
 const yargs = require('yargs');
 const { hideBin } = require('yargs/helpers');
 const db = require('db-migrate');
-var path = require('path');
-var fs = require('fs');
+const path = require('path');
+const fs = require('fs');
 
 const execute = async (args) => {
    process.argv = [];

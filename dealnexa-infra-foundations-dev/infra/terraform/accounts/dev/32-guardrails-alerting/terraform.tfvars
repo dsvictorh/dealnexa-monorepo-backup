@@ -1,0 +1,10 @@
+aws_region       = "us-east-1"
+environment      = "dev"
+account_id       = "959038055737"
+slack_team_id    = "T09NSCJA058"
+slack_channel_id = "C0AJA892GRX"
+
+owner       = "platform"
+cost_center = "platform"
+criticality = "low"
+repository  = "dealnexa-infra-foundations"

@@ -1,12 +1,9 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Results;
 using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
-using WebApi.Extensions;
-using WebApi.Utils;
 
 namespace WebApi.Handlers
 {
@@ -44,24 +41,18 @@ namespace WebApi.Handlers
             var appUser = await this._appUserService.GetAppUser(getAppUser);
             if (appUser == null)
             {
-                var (appUserKey, appUserLabel) = ValidationField.Set(nameof(data.AppUserId), ["App", "Id"]);
-                response.Messages[appUserKey] = [$"{appUserLabel} does not exist in the system"];
+                response.Messages[nameof(data.AppUserId)] = ["User does not exist"];
                 response.Success = false;
                 return response;
             }
 
-            var organizationMemberExists = await this._organizationMemberService.OrganizationMemberExists(om => om.OrganizationId == command.OrganizationId && om.AppUserId == appUser.Id);
-            if (organizationMemberExists)
+            var organizationMember = await this._organizationMemberService.InsertOrganizationMember(command, response.Messages);
+            if (organizationMember == null)
             {
-                var (appUserKey, appUserLabel) = ValidationField.Set(nameof(data.AppUserId), ["App", "Id"]);
-                response.Messages[appUserKey] = [$"{appUserLabel} is already a member in this {nameof(OrganizationResult).ResultLabel(false)}"];
-                response.Success = false;
-                return response;
+                return HttpErrors.Forbidden(response.Messages);
             }
-
-            var organizationMember = await this._organizationMemberService.InsertOrganizationMember(command);
+            
             organizationMember.AppUser = appUser;
-
             response.Data = organizationMember.Adapt<GetOrganizationMemberDto>();
 
             return response;
@@ -78,7 +69,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(OrganizationMemberResult).ResultLabel()} does not exist in the system");
+                    : HttpErrors.NotFound($"User does not exist");
             }
 
             response.Data = organizationMember.Adapt<GetOrganizationMemberDto>();
@@ -95,7 +86,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(OrganizationMemberResult).ResultLabel()} does not exist in the system");
+                    : HttpErrors.NotFound("User does not exist");
             }
 
             response.Data = organizationMember.Adapt<GetOrganizationMemberDto>();

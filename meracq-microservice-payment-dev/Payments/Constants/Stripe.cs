@@ -1,10 +1,16 @@
 using Payments.Exceptions;
+using Payments.Schemas;
 using System.Net;
 
 namespace Payments.Constants
 {
     public class MessageCodes : Dictionary<HttpStatusCode, Dictionary<PaymentErrorCode, (string key, List<string>? messages)>>
     { }
+
+    public static class PaymentMethods
+    {
+        public const int MAX_PER_CUSTOMER = 3;
+    }
 
     public static class PaymentMethodCreateResponses
     {
@@ -13,20 +19,16 @@ namespace Payments.Constants
             [HttpStatusCode.BadRequest] = new()
             {
                 [PaymentErrorCode.ResourceMissing] = (
-                    "paymentMethodId",
+                    nameof(PaymentMethodRegistration.PaymentMethodId),
                     [
                         "The payment method provided does not exist or has already been used"
                     ]
                 ),
-                [PaymentErrorCode.InvalidRequestError] = (
-                    Messages.GLOBAL_ERROR_KEY,
-                    null
-                )
             },
             [HttpStatusCode.Conflict] = new()
             {
                 [PaymentErrorCode.ResourceAlreadyExists] = (
-                    "paymentMethodId",
+                    nameof(PaymentMethodRegistration.PaymentMethodId),
                     [
                         "This payment method is already attached to a customer"
                     ]
@@ -36,20 +38,12 @@ namespace Payments.Constants
                     [
                         "A card with this number has already been added"
                     ]
-                )
-            }
-        };
-    }
-
-    public static class PaymentMethodListResponses
-    {
-        public static readonly MessageCodes MessageCodes = new()
-        {
-            [HttpStatusCode.BadRequest] = new()
-            {
-                [PaymentErrorCode.InvalidRequestError] = (
+                ),
+                [PaymentErrorCode.PaymentMethodLimitReached] = (
                     Messages.GLOBAL_ERROR_KEY,
-                    null
+                    [
+                        "You have reached the maximum of 3 payment methods. Please remove one before adding another."
+                    ]
                 )
             }
         };
@@ -62,14 +56,10 @@ namespace Payments.Constants
             [HttpStatusCode.BadRequest] = new()
             {
                 [PaymentErrorCode.ResourceMissing] = (
-                    "paymentMethodId",
+                    nameof(PaymentMethodIdentifier.PaymentMethodId),
                     [
                         "The payment method does not exist"
                     ]
-                ),
-                [PaymentErrorCode.InvalidRequestError] = (
-                    Messages.GLOBAL_ERROR_KEY,
-                    null
                 )
             },
             [HttpStatusCode.NotFound] = new()
@@ -89,14 +79,10 @@ namespace Payments.Constants
             [HttpStatusCode.BadRequest] = new()
             {
                 [PaymentErrorCode.ResourceMissing] = (
-                    "paymentMethodId",
+                    nameof(PaymentMethodIdentifier.PaymentMethodId),
                     [
                         "The payment method does not exist"
                     ]
-                ),
-                [PaymentErrorCode.InvalidRequestError] = (
-                    Messages.GLOBAL_ERROR_KEY,
-                    null
                 )
             },
             [HttpStatusCode.NotFound] = new()
@@ -116,16 +102,47 @@ namespace Payments.Constants
             [HttpStatusCode.BadRequest] = new()
             {
                 [PaymentErrorCode.ResourceMissing] = (
-                    "paymentMethodId",
+                    nameof(PaymentMethodExpiration.PaymentMethodId),
                     [
                         "The payment method does not exist"
                     ]
-                ),
-                [PaymentErrorCode.InvalidRequestError] = (
-                    Messages.GLOBAL_ERROR_KEY,
-                    null
                 )
             },
+            [HttpStatusCode.NotFound] = new()
+            {
+                [PaymentErrorCode.CustomerNotFound] = (
+                    Messages.GLOBAL_ERROR_KEY,
+                    ["Customer not found"]
+                )
+            }
+        };
+    }
+
+    public static class CustomerCreateResponses
+    {
+        public static readonly MessageCodes MessageCodes = new()
+        {
+            [HttpStatusCode.Conflict] = new()
+            {
+                [PaymentErrorCode.ResourceAlreadyExists] = (
+                    "email",
+                    [
+                        "A customer already exists for this organization"
+                    ]
+                )
+            }
+        };
+    }
+
+    public static class CustomerGetResponses
+    {
+        public static readonly MessageCodes MessageCodes = new() { };
+    }
+
+    public static class CustomerUpdateResponses
+    {
+        public static readonly MessageCodes MessageCodes = new()
+        {
             [HttpStatusCode.NotFound] = new()
             {
                 [PaymentErrorCode.CustomerNotFound] = (
@@ -143,20 +160,16 @@ namespace Payments.Constants
             [HttpStatusCode.BadRequest] = new()
             {
                 [PaymentErrorCode.ResourceMissing] = (
-                    "paymentMethodId",
+                    nameof(PaymentMethodReplacement.PaymentMethodId),
                     [
                         "The payment method does not exist or has already been used"
                     ]
-                ),
-                [PaymentErrorCode.InvalidRequestError] = (
-                    Messages.GLOBAL_ERROR_KEY,
-                    null
                 )
             },
             [HttpStatusCode.Conflict] = new()
             {
                 [PaymentErrorCode.ResourceAlreadyExists] = (
-                    "paymentMethodId",
+                    nameof(PaymentMethodReplacement.PaymentMethodId),
                     [
                         "This payment method is already attached to a customer"
                     ]

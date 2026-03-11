@@ -25,10 +25,11 @@ namespace Meracq.Net.Sdk.Auth
         /// <param name="organizationId">Organization identifier.</param>
         /// <param name="appUserId">User unique id.</param>
         /// <param name="organizationRoleId">Minimum organization rank required.</param>
+        /// <param name="allOrganization">Boolean flag that allows access to all users related to the organization.</param>
         /// <returns>
         /// Tuple with valid boolean flag and other relevant values.
         /// </returns>
-        Task<(bool valid, int? organizationAppUserId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId);
+        Task<(bool valid, int? organizationAppUserId)> AccessOrganization(int organizationId, int appUserId, int organizationRoleId, bool allOrganization);
 
         /// <summary>
         /// Determines whether a user has access to an organization company through organization

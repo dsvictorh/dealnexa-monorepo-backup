@@ -14,7 +14,7 @@ export const dealPriorityOptions: Option<DealPriorities>[] = [
 ];
 
 export const dealPriorityColors: Record<DealPriorities, LevelColor> = {
-   [DealPriorities.None]: 'neutral',
+   [DealPriorities.None]: 'empty',
    [DealPriorities.P1]: 'danger',
    [DealPriorities.P2]: 'warning',
    [DealPriorities.P3]: 'success'

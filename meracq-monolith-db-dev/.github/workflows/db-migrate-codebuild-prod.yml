@@ -1,0 +1,83 @@
+name: db-migrate-codebuild-prod
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches:
+      - "master"
+    paths:
+      - "migrations/**"
+      - "scripts/**"
+      - "infra/codebuild/**"
+      - ".github/workflows/db-migrate-codebuild-prod.yml"
+      - "package.json"
+      - "package-lock.json"
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ACCOUNT_ID: "077437902091"
+  ENVIRONMENT: prod
+  CODEBUILD_PROJECT_NAME: "dnx-prod-meracq-meracq-monolith-db-migrations"
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: db-migrate-codebuild-prod-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    name: Migrate — meracq DB (prod)
+    runs-on: ubuntu-latest
+    environment: prod
+    timeout-minutes: 40
+
+    steps:
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/dnx-${{ env.ENVIRONMENT }}-gha-oidc-apps-apply
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Start CodeBuild and wait for result (prod migrations)
+        run: |
+          echo "SHA=${{ github.sha }}"
+          BUILD_ID=$(aws codebuild start-build \
+            --project-name "${{ env.CODEBUILD_PROJECT_NAME }}" \
+            --region "${{ env.AWS_REGION }}" \
+            --source-version "${{ github.sha }}" \
+            --query 'build.id' \
+            --output text)
+          echo "Build ID: $BUILD_ID"
+          BUILD_URL="https://${{ env.AWS_REGION }}.console.aws.amazon.com/codesuite/codebuild/${{ env.AWS_ACCOUNT_ID }}/projects/${{ env.CODEBUILD_PROJECT_NAME }}/build/${BUILD_ID//:/%3A}/"
+          echo "Build URL: $BUILD_URL"
+
+          # Poll until the build reaches a terminal state (CodeBuild has no CLI wait command)
+          while true; do
+            STATUS=$(aws codebuild batch-get-builds \
+              --ids "$BUILD_ID" \
+              --region "${{ env.AWS_REGION }}" \
+              --query 'builds[0].buildStatus' \
+              --output text)
+            echo "Build status: $STATUS"
+            case "$STATUS" in
+              SUCCEEDED|FAILED|FAULT|STOPPED|TIMED_OUT) break ;;
+            esac
+            sleep 20
+          done
+
+          {
+            echo "## DB Migration (prod)"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| SHA | \`${{ github.sha }}\` |"
+            echo "| Status | $STATUS |"
+            echo "| CodeBuild | [View run]($BUILD_URL) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$STATUS" != "SUCCEEDED" ]; then
+            echo "CodeBuild build FAILED with status: $STATUS"
+            exit 1
+          fi

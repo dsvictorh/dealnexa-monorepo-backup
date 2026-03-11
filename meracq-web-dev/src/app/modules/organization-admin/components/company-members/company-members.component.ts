@@ -27,19 +27,20 @@ export class CompanyMembersComponent {
    public readonly company = input.required<OrganizationCompany>();
 
    public readonly members = signal<OrganizationCompanyMember[]>([]);
-   public readonly member = signal<OrganizationCompanyMember>(null);
    public readonly memberSearch = signal('');
    public readonly memberDeleteId = signal<number>(null);
+   public readonly memberId = signal<number>(null);
    public readonly memberOrganizationMember = signal<OrganizationMember>(null);
-   public readonly memberCompanyRoleId = signal<OrganizationCompanyRoles>(null);
+   public readonly memberCompanyRoleId = signal<OrganizationCompanyRoles>(OrganizationCompanyRoles.Read);
    public readonly memberValidations = signal<Record<string, IMessage[]>>({});
    public readonly page = signal<Page>(new Page(Pagination.DEFAULT_PAGE));
    public readonly createUpdateMemberModalOpen = signal(false);
    public readonly deleteMemberModalOpen = signal(false);
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
    public readonly organizationCompanyRoleOptions = organizationCompanyRoleOptions;
+
+   private readonly organizationId: number;
 
    private readonly state = inject(State);
    private readonly organizationCompanyMemberApi = inject(OrganizationCompanyMemberApi);
@@ -105,15 +106,15 @@ export class CompanyMembersComponent {
    }
 
    public openCreateUpdateMemberModal(organizationCompanyMember?: OrganizationCompanyMember): void {
-      const member =
-         organizationCompanyMember ??
-         new OrganizationCompanyMember({ organizationCompanyRole: { id: OrganizationCompanyRoles.Read } });
-
-      this.member.set(member);
-      this.memberOrganizationMember.set(member.organizationMember);
-      this.memberCompanyRoleId.set(member.organizationCompanyRole.id);
-
       this.createUpdateMemberModalOpen.set(true);
+
+      if (organizationCompanyMember == null) {
+         return;
+      }
+
+      this.memberId.set(organizationCompanyMember.id);
+      this.memberOrganizationMember.set(organizationCompanyMember.organizationMember);
+      this.memberCompanyRoleId.set(organizationCompanyMember.organizationCompanyRole.id);
    }
 
    public openDeleteMemberModal(organizationCompanyMember: OrganizationCompanyMember): void {
@@ -122,9 +123,9 @@ export class CompanyMembersComponent {
    }
 
    public handleCreateUpdateMemberModalClose(): void {
-      this.member.set(null);
+      this.memberId.set(null);
       this.memberOrganizationMember.set(null);
-      this.memberCompanyRoleId.set(null);
+      this.memberCompanyRoleId.set(OrganizationCompanyRoles.Read);
       this.memberValidations.set({});
    }
 
@@ -140,7 +141,7 @@ export class CompanyMembersComponent {
       try {
          this.loading.set(true);
 
-         const save = (this.member()?.id == null ? this.createMember : this.updateMember).bind(this);
+         const save = (this.memberId() == null ? this.createMember : this.updateMember).bind(this);
          if (await save()) {
             this.createUpdateMemberModalOpen.set(false);
             this.searchMembers();
@@ -170,14 +171,16 @@ export class CompanyMembersComponent {
             )
          );
 
-         if (response.success) {
-            this.searchMembers();
-            this.deleteMemberModalOpen.set(false);
-            this.state.siteMessage.value = {
-               text: 'Member removed successfully from team',
-               type: MessageTypes.Success
-            };
+         if (!response.success) {
+            return;
          }
+
+         this.searchMembers();
+         this.deleteMemberModalOpen.set(false);
+         this.state.siteMessage.value = {
+            text: 'Member removed successfully from team',
+            type: MessageTypes.Success
+         };
       } finally {
          this.loading.set(false);
       }
@@ -239,7 +242,7 @@ export class CompanyMembersComponent {
          this.organizationCompanyMemberApi.updateOrganizationCompanyMember(
             this.organizationId,
             this.company().id,
-            this.member().id,
+            this.memberId(),
             data
          )
       );

@@ -1,0 +1,21 @@
+name: Deploy - Update ECS Service (Dev)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-dev:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/deploy-service-ecs.yml@v2
+    with:
+      aws_account_id: '959038055737'
+      aws_region: 'us-east-1'
+      aws_role_arn: 'arn:aws:iam::959038055737:role/dnx-dev-gha-oidc-apps-apply'
+      cluster_name: 'meracq-compute-dev-cluster'
+      service_name: 'meracq-compute-dev-monolith-api'
+      task_definition_family: 'meracq-compute-dev-monolith-api'
+      container_name: 'monolith-api'
+      image_uri: '959038055737.dkr.ecr.us-east-1.amazonaws.com/dnx-dev-meracq-monolith-api:dev-latest'

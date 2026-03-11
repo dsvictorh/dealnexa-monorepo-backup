@@ -18,6 +18,7 @@
       (keydown)="handleKeydown($event)"
       (keydown.enter)="handleEnter($event)"
       (keydown.escape)="handleEscape($event)"
+      (keydown.shift.tab)="handleTab()"
       (keydown.space)="handleSpace($event)"
       (keydown.tab)="handleTab()"
       (keyup)="handleKeyup($event)"
@@ -35,7 +36,7 @@
       }
    </select>
    @if (open()) {
-      <meracq-panel class="options" type="spaceless" variation="semicurved">
+      <meracq-panel class="options" tabindex="-1" type="spaceless" variation="semicurved">
          <ul>
             @if (nullOption()) {
                <!-- 

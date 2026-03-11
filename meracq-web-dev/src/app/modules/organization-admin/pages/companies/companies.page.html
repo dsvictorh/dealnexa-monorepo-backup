@@ -42,6 +42,7 @@
       [page]="page()"
       (pageChange)="handlePageChange($event)" />
 </meracq-panel>
+
 <meracq-modal
    size="small"
    [(open)]="createUpdateCompanyModalOpen"
@@ -77,22 +78,30 @@
       </meracq-button-line>
    </meracq-form>
 </meracq-modal>
+
 <meracq-modal
-   size="none"
+   size="small"
    [closeOnClickOutside]="false"
-   [transparent]="true"
    [(open)]="deleteCompanyModalOpen"
    (close)="handleDeleteCompanyModalClose()">
-   <p class="modal-message">
-      Deleting a company cannot be undone. To confirm this operation type
-      <span class="highlight">delete</span> in the textbox below:
-   </p>
+   <div class="modal-message">
+      <meracq-icon class="warning" icon="warning" />
+      <h2>Delete Company</h2>
+      <meracq-snackbar [messages]="deleteMessage" [slim]="true" />
+      <p>
+         The company will not be able to be restored in any way. Archived deals might
+         still be accessible as read-only, this action cannot be undone.
+      </p>
+   </div>
+   <label class="modal-confirm-label" for="delete-name">
+      Type <span class="highlight">{{ companyDelete()?.name }}</span> to confirm:
+   </label>
    <meracq-textbox
       autocomplete="off"
       id="delete-url"
       name="url"
-      placeholder="delete"
       type="text"
+      [placeholder]="companyDelete()?.name"
       [(value)]="companyDeleteConfirm" />
    <meracq-button-line position="stretch">
       <meracq-button
@@ -107,7 +116,7 @@
          color="danger"
          size="large"
          variation="primary"
-         [disabled]="companyDeleteConfirm() != 'delete'"
+         [disabled]="companyDeleteConfirm() != companyDelete()?.name"
          [fullWidth]="true"
          [loading]="loading()"
          (clicked)="deleteCompany()">

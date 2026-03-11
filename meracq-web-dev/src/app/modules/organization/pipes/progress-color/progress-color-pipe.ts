@@ -10,6 +10,6 @@ import { Deal } from '@meracq/models';
 })
 export class ProgressColorPipe implements PipeTransform {
    public transform(value: Deal): LevelColor {
-      return dealProgressColors[value.dealProgress.id as DealProgresses] ?? 'neutral';
+      return dealProgressColors[value.dealProgress.id as DealProgresses] ?? 'empty';
    }
 }

@@ -10,9 +10,7 @@ namespace BusinessLayer.Maps
         {
             config.NewConfig<UserOrganizationModel, UserOrganizationResult>()
                   .Map(dest => dest,
-                       src => src.Organization)
-                  .Map(dest => dest.AppUser,
-                       src => src.AppUser);
+                       src => src.Organization);
         }
     }
 }

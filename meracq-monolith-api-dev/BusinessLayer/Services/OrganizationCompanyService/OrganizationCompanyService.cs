@@ -1,4 +1,5 @@
 ﻿using BusinessLayer.Commands;
+using BusinessLayer.Enums;
 using BusinessLayer.Results;
 using DataLayer.Database.Entities;
 using DataLayer.Extensions;
@@ -91,6 +92,8 @@ namespace BusinessLayer.Services
                 .FirstOrDefaultAsync(oc => oc.Id == command.OrganizationCompanyId
                     && oc.OrganizationId == command.Claims.OrganizationId);
 
+            await using var transaction = await _context.BeginTransactionAsync();
+
             if (organizationCompany == null)
             {
                 return null;
@@ -99,6 +102,21 @@ namespace BusinessLayer.Services
             organizationCompany.IsDeleted = true;
             this._context.OrganizationCompany.Update(organizationCompany);
             await this._context.SaveChangesAsync();
+
+            await this._context.Deal.Query
+                .Where(d => d.OrganizationCompanyId == command.Claims.OrganizationCompanyId)
+                .ExecuteUpdateAsync(usb => usb.SetProperty(d => d.DealStatusId, (int)DealStatuses.Archived));
+
+            await this._context.DealUserPermission.Query
+                .Where(dup => dup.DealUser.Deal.OrganizationCompanyId == command.Claims.OrganizationCompanyId)
+                .ExecuteDeleteAsync();
+
+            await this._context.DealUser.Query
+                .Where(du => du.Deal.OrganizationCompanyId == command.Claims.OrganizationCompanyId)
+                .ExecuteDeleteAsync();
+
+
+            await transaction.CommitAsync();
 
             var result = organizationCompany.Adapt<OrganizationCompanyResult>();
             return result;

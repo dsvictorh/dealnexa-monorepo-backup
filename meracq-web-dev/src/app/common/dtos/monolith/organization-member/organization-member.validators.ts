@@ -9,19 +9,19 @@ export class OrganizationMemberValidator {
       const messages = Validator.createDtoMessagesStructure(dto);
 
       //Internal Username
-      Validator.check(dto, messages.appUserId, 'App user is required', (value) => value.appUserId != null);
+      Validator.check(dto, messages.appUserId, 'User is required', (value) => value.appUserId != null);
 
       //Organization Role
       Validator.check(
          dto,
          messages.organizationRoleId,
-         'Organization role is required',
+         'Tole is required',
          (value) => value.organizationRoleId != null
       ) &&
          Validator.check(
             dto,
             messages.organizationRoleId,
-            `Organization role is not a valid option`,
+            'Role is not a valid option',
             (value) => OrganizationRoles[value.organizationRoleId] != null
          );
 
@@ -35,18 +35,18 @@ export class OrganizationMemberValidator {
       Validator.check(
          dto,
          messages.organizationRoleId,
-         'Organization role is required',
+         'Role is required',
          (value) => value.organizationRoleId != null
       ) &&
          Validator.check(
             dto,
             messages.organizationRoleId,
-            `Organization role is not a valid option`,
+            'Role is not a valid option',
             (value) => OrganizationRoles[value.organizationRoleId] != null
          );
 
       //Is Suspended
-      Validator.check(dto, messages.isSuspended, 'Is suspended is required', (value) => value.isSuspended != null);
+      Validator.check(dto, messages.isSuspended, 'Suspended is required', (value) => value.isSuspended != null);
 
       return messages;
    }

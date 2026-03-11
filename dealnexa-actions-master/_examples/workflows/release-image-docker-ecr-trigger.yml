@@ -1,0 +1,60 @@
+name: Release - Publish Image (Docker ECR) (Trigger Example)
+
+# This is an EXAMPLE workflow showing how to use the release-image-docker-ecr reusable workflow.
+# Copy this file to your repository's .github/workflows/ folder to enable
+# automatic Docker image publishing to Amazon ECR when release PRs are merged to master.
+
+on:
+  # Automatically publish when release PRs are merged to master
+  pull_request:
+    types: [closed]
+    branches:
+      - master
+
+  # Allow manual triggering
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Version to publish (e.g., 0.0.2). Will be read from VERSION.txt if not provided.'
+        required: false
+        type: string
+      skip_build:
+        description: 'Skip build and only create tag/release (image already published)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  publish-release:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/release-image-docker-ecr.yml@v2
+    # Only run if PR was merged OR manually triggered
+    if: |
+      (github.event_name == 'pull_request' && github.event.pull_request.merged == true) ||
+      github.event_name == 'workflow_dispatch'
+    with:
+      release_version: ${{ github.event_name == 'workflow_dispatch' && inputs.release_version || '' }}
+      skip_build: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_build || false }}
+      dockerfile: './docker/Dockerfile.my-service'
+      docker_context: '.'
+      image_name: 'my-service-name'
+      aws_account_id: '123456789012'
+      aws_region: 'us-east-1'
+      aws_role_arn: 'arn:aws:iam::123456789012:role/gha-ecr-push-role'
+      create_latest_tag: true
+      # Uncomment and configure these if needed:
+      # version_source_file: 'VERSION.txt'
+      # platforms: 'linux/amd64,linux/arm64'
+      # build_args: |
+      #   BUILD_CONFIGURATION=Release
+      # integration_branch: 'dev'
+      # production_branch: 'master'
+      # release_tag_prefix: 'release/v'
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}
+      package_token: ${{ github.token }}

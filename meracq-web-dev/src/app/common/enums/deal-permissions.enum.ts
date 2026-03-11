@@ -1,20 +1,40 @@
 export enum DealPermissions {
    None = 0,
-   OverviewView = 1,
-   ApprovalsView = 2,
-   ApprovalsCreateEdit = 3,
-   ApprovalsDelete = 4,
-   DueDiligenceView = 5,
-   DueDiligenceCreateEdit = 6,
-   DueDiligenceDelete = 7,
-   DueDiligenceManageCategories = 8,
-   DueDiligenceAnnotateDocuments = 9,
-   DocumentsView = 10,
-   DocumentsUpload = 11,
-   DocumentsDelete = 12,
-   FinancialView = 13,
-   CommunicationView = 14,
-   CommunicationComment = 15,
-   AuditTrailView = 16,
-   PostCloseView = 17
+
+   // Overview (1xxx)
+   OverviewView = 1001,
+
+   // Tasks (2xxx)
+   TasksViewComment = 2001,
+   TasksCreateEdit = 2002,
+   TasksDelete = 2003,
+
+   // Documents (3xxx)
+   DocumentsView = 3001,
+   DocumentsUpload = 3002,
+   DocumentsDelete = 3003,
+
+   // Approvals (4xxx)
+   ApprovalsView = 4001,
+   ApprovalsCreateEdit = 4002,
+   ApprovalsDelete = 4003,
+
+   // Financials (5xxx)
+   FinancialsView = 5001,
+   FinancialsEdit = 5002,
+
+   // Due Diligence (6xxx)
+   DueDiligenceView = 6001,
+
+   // Post Close (7xxx)
+   PostCloseView = 7001,
+
+   // Stakeholders (8xxx)
+   StakeholdersView = 8001,
+
+   // Members (9xxx)
+   MembersView = 9001,
+
+   // Audit Trail (10xxx)
+   AuditTrailView = 10001
 }

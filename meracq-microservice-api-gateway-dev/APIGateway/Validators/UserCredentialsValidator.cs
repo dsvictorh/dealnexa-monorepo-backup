@@ -10,22 +10,22 @@ namespace ApiGateway.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Email
-                var (emailKey, emailLabel) = ValidationField.Set(nameof(dto.Email));
+                var emailKey = nameof(dto.Email);
                 _ = Check(
                         emailKey,
                         dto,
                         errors,
-                        $"{emailLabel} is required",
+                        "Email is required",
                         (dto) => !string.IsNullOrEmpty(dto.Email)
                     );
 
                 //Password
-                var (passwordKey, passwordLabel) = ValidationField.Set(nameof(dto.Password));
+                var passwordKey = nameof(dto.Password);
                 _ = Check(
                         passwordKey,
                         dto,
                         errors,
-                        $"{passwordLabel} is required",
+                        "Password is required",
                         (dto) => !string.IsNullOrEmpty(dto.Password)
                     );
             });

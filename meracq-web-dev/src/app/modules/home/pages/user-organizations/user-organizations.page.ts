@@ -20,7 +20,7 @@ export class UserOrganizationsPage implements OnInit {
 
    public readonly userSession: Signal<Session>;
 
-   public USER_NOT_VERIFIED = UserValidations.USER_NOT_VERIFIED;
+   public readonly USER_NOT_VERIFIED = UserValidations.USER_NOT_VERIFIED;
 
    private readonly router = inject(Router);
    private readonly state = inject(State);

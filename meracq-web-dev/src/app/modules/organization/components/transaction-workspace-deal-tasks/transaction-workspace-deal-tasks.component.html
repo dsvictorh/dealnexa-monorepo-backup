@@ -1,0 +1,217 @@
+@let messages = taskValidations();
+@let isNewTask = taskId() == null;
+
+<header class="panel-header">
+   <div>
+      <h2>Tasks</h2>
+      @if (nonCanceledTasks() > 0) {
+         <h5>{{ completedTasks() }} OF {{ nonCanceledTasks() }} COMPLETE</h5>
+      }
+   </div>
+   @if (userCanCreateEditTasks()) {
+      <meracq-button
+         iconLeft="add"
+         size="medium"
+         variation="primary"
+         (clicked)="openCreateUpdateTaskModal()">
+         Add Task
+      </meracq-button>
+   }
+</header>
+
+<div class="tasks">
+   @for (task of tasks(); track task.id) {
+      <meracq-panel class="task" type="slim">
+         <ng-container
+            [ngTemplateOutlet]="taskContent"
+            [ngTemplateOutletContext]="{ $implicit: task, showActions: true }" />
+      </meracq-panel>
+   }
+</div>
+
+<meracq-modal
+   size="medium"
+   [(open)]="viewTaskModalOpen"
+   (close)="handleViewTaskModalClose()">
+   @let task = taskView();
+   @if (task != null) {
+      <div class="task view">
+         <ng-container
+            [ngTemplateOutlet]="taskContent"
+            [ngTemplateOutletContext]="{ $implicit: task, showActions: false }" />
+      </div>
+   }
+   <meracq-button
+      size="large"
+      variation="secondary"
+      [fullWidth]="true"
+      (clicked)="viewTaskModalOpen.set(false)">
+      Close
+   </meracq-button>
+</meracq-modal>
+
+<meracq-modal
+   size="small"
+   [(open)]="createUpdateTaskModalOpen"
+   (close)="handleCreateUpdateTaskModalClose()">
+   <h3>{{ isNewTask ? 'New' : 'Edit' }} Task</h3>
+   <meracq-form (formSubmit)="handleCreateUpdateTaskModalSubmit()">
+      <meracq-textbox
+         id="create-update-task-name"
+         label="Name"
+         name="name"
+         type="text"
+         [messages]="messages['name']"
+         [required]="true"
+         [(value)]="taskName"
+         (input)="cleanValidation('name')" />
+      <meracq-textarea
+         id="create-update-task-notes"
+         label="Notes"
+         name="notes"
+         type="text"
+         [maxLength]="500"
+         [messages]="messages['notes']"
+         [(value)]="taskNotes"
+         (input)="cleanValidation('notes')" />
+      <meracq-datepicker
+         id="create-update-task-due-date"
+         label="Due Date"
+         name="dueDate"
+         [messages]="messages['dueDate']"
+         [required]="true"
+         [(value)]="taskDueDate"
+         (valueChange)="cleanValidation('dueDate')" />
+      <meracq-select
+         id="create-update-task-status"
+         inputKey="value"
+         label="Status"
+         labelKey="label"
+         name="status"
+         outputKey="value"
+         [messages]="messages['dealTaskStatusId']"
+         [options]="dealTaskStatusOptions"
+         [required]="true"
+         [(value)]="taskStatusId"
+         (change)="cleanValidation('dealTaskStatusId')" />
+      <meracq-button-line position="stretch">
+         <meracq-button
+            size="large"
+            variation="secondary"
+            [disabled]="loading()"
+            [fullWidth]="true"
+            (clicked)="createUpdateTaskModalOpen.set(false)">
+            Cancel
+         </meracq-button>
+         <meracq-button
+            size="large"
+            type="submit"
+            variation="primary"
+            [fullWidth]="true"
+            [loading]="loading()">
+            {{ isNewTask ? 'Create' : 'Update' }}
+         </meracq-button>
+      </meracq-button-line>
+   </meracq-form>
+</meracq-modal>
+
+<meracq-modal
+   size="none"
+   [closeOnClickOutside]="false"
+   [(open)]="deleteTaskModalOpen"
+   (close)="handleDeleteTaskModalClose()">
+   <div class="modal-message">
+      <h2>Delete Task</h2>
+      <p>Are you sure you want to delete this task?</p>
+   </div>
+   <meracq-button-line position="stretch">
+      <meracq-button
+         size="large"
+         variation="secondary"
+         [disabled]="loading()"
+         [fullWidth]="true"
+         (clicked)="deleteTaskModalOpen.set(false)">
+         Cancel
+      </meracq-button>
+      <meracq-button
+         color="danger"
+         size="large"
+         variation="primary"
+         [fullWidth]="true"
+         [loading]="loading()"
+         (clicked)="deleteTask()">
+         Delete
+      </meracq-button>
+   </meracq-button-line>
+</meracq-modal>
+
+<ng-template #taskContent let-showActions="showActions" let-task>
+   <header>
+      <h3>{{ task.name }}</h3>
+
+      @if (showActions) {
+         <ul>
+            <li>
+               <meracq-icon
+                  class="view"
+                  icon="visibility"
+                  [accessibleClick]="true"
+                  [filled]="true"
+                  (accessibleClick)="openViewTaskModal(task)" />
+            </li>
+
+            @if (userCanCreateEditTasks()) {
+               <li>
+                  <meracq-icon
+                     class="edit"
+                     icon="stylus"
+                     [accessibleClick]="true"
+                     [filled]="true"
+                     (accessibleClick)="openCreateUpdateTaskModal(task)" />
+               </li>
+
+               @if (userCanDeleteTasks()) {
+                  <li>
+                     <meracq-icon
+                        class="delete"
+                        icon="delete"
+                        [accessibleClick]="true"
+                        [filled]="true"
+                        (accessibleClick)="openDeleteTaskModal(task)" />
+                  </li>
+               }
+            }
+         </ul>
+      }
+   </header>
+
+   <div class="chips">
+      <meracq-chip [color]="task | taskStatusColor" [text]="task.dealTaskStatus.name" />
+
+      @switch (task.dealTaskStatus.id) {
+         @case (DealTaskStatuses.Done) {
+            <meracq-chip color="success" [text]="task.dueDate | toDisplayDate" />
+         }
+
+         @case (DealTaskStatuses.Canceled) {
+            <meracq-chip color="neutral" [text]="task.dueDate | toDisplayDate" />
+         }
+
+         @default {
+            <meracq-chip
+               [color]="task.dueDate | dateColor"
+               [text]="task.dueDate | toDisplayDate" />
+         }
+      }
+   </div>
+
+   <div class="notes">
+      <h5>Notes:</h5>
+      <p>{{ task.notes }}</p>
+   </div>
+
+   <p class="updated">
+      Last updated: {{ task.updatedOn | toAgo }} by
+      {{ task.updatedByAppUser.authName }}
+   </p>
+</ng-template>

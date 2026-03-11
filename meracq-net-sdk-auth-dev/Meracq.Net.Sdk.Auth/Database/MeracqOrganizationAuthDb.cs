@@ -81,6 +81,8 @@ public partial class MeracqOrganizationAuthDb : DbContext
             entity.Property(e => e.DealStatusId)
                 .HasDefaultValue(1)
                 .HasColumnName("deal_status_id");
+            entity.Property(e => e.EstimatedEbitda).HasColumnName("estimated_ebitda");
+            entity.Property(e => e.EstimatedRevenue).HasColumnName("estimated_revenue");
             entity.Property(e => e.EvRangeHigh).HasColumnName("ev_range_high");
             entity.Property(e => e.EvRangeLow).HasColumnName("ev_range_low");
             entity.Property(e => e.Name)
@@ -88,6 +90,8 @@ public partial class MeracqOrganizationAuthDb : DbContext
                 .HasColumnName("name");
             entity.Property(e => e.OrganizationCompanyId).HasColumnName("organization_company_id");
             entity.Property(e => e.OrganizationMemberId).HasColumnName("organization_member_id");
+            entity.Property(e => e.PotentialEvRangeHigh).HasColumnName("potential_ev_range_high");
+            entity.Property(e => e.PotentialEvRangeLow).HasColumnName("potential_ev_range_low");
             entity.Property(e => e.SellerName)
                 .HasMaxLength(50)
                 .HasColumnName("seller_name");

@@ -1,0 +1,65 @@
+@let userCanLoad =
+   dealAccess()
+      | hasAccess
+         : {
+              role: OrganizationCompanyRoles.Read,
+              permission: DealPermissions.MembersView
+           };
+
+@if (deal() != null && userCanLoad) {
+   <meracq-panel-controls>
+      <meracq-textbox
+         ariaLabel="Search"
+         autocomplete="off"
+         deference="input"
+         icon="search"
+         id="filter-deal-members-search"
+         name="search"
+         placeholder="Find members..."
+         type="search"
+         [readOnly]="loading()"
+         [(value)]="memberSearch"
+         (undefered)="searchDealMembers()" />
+   </meracq-panel-controls>
+   <meracq-panel type="slim">
+      <meracq-panel-scrollable-area>
+         <meracq-table columnIcon="person" dataKey="id" [data]="members()">
+            <meracq-table-column
+               header="Member Name"
+               key="authName"
+               mobileHeader="Name"
+               [proportion]="1.2" />
+            <meracq-table-column
+               header="Username"
+               key="username"
+               mobileHeader="Username" />
+            <meracq-table-column
+               header="Email"
+               key="authEmail"
+               mobileHeader="Email"
+               [proportion]="1.5" />
+            <meracq-table-column
+               header="Team"
+               key="organizationTeam.name"
+               mobileHeader="Team"
+               [proportion]="1" />
+            <meracq-table-column
+               header="Deal Access"
+               mobileHeader="Access"
+               [proportion]="0.5">
+               <span *cellTemplate="let member = row">
+                  {{
+                     member.organizationRole.id != OrganizationRoles.Admin
+                        ? member.organizationCompanyRole.name
+                        : member.organizationRole.name
+                  }}
+               </span>
+            </meracq-table-column>
+         </meracq-table>
+      </meracq-panel-scrollable-area>
+      <meracq-pagination
+         [disabled]="loading()"
+         [page]="page()"
+         (pageChange)="handlePageChange($event)" />
+   </meracq-panel>
+}

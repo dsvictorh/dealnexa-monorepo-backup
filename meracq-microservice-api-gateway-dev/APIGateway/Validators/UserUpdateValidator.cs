@@ -12,43 +12,43 @@ namespace ApiGateway.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Email
-                var (emailKey, emailLabel) = ValidationField.Set(nameof(dto.Email));
+                var emailKey = nameof(dto.Email);
                 _ = Check(
                         emailKey,
                         dto,
                         errors,
-                        $"{emailLabel} is required",
+                        "Email is required",
                         (dto) => !string.IsNullOrEmpty(dto.Email)
                     ) &&
                     Check(
                         emailKey,
                         dto,
                         errors,
-                        $"{emailLabel} cannot be longer than {Validations.EMAIL_MAX_LENGTH} characters",
+                        $"Email cannot be longer than {Validations.EMAIL_MAX_LENGTH} characters",
                         (dto) => dto.Email!.Length <= Validations.EMAIL_MAX_LENGTH
                     ) &&
                     Check(
                         emailKey,
                         dto,
                         errors,
-                        $"{emailLabel} format is not valid",
+                        "Email format is not valid",
                         (dto) => Validations.EmailPolicy.IsMatch(dto.Email!)
                     );
 
                 // FullName
-                var (fullNameKey, fullNameLabel) = ValidationField.Set(nameof(dto.FullName));
+                var fullNameKey = nameof(dto.FullName);
                 _ = Check(
                         fullNameKey,
                         dto,
                         errors,
-                        $"{fullNameLabel} is required",
+                        "Full name is required",
                         (dto) => !string.IsNullOrWhiteSpace(dto.FullName)
                     ) &&
                     Check(
                         fullNameKey,
                         dto,
                         errors,
-                        $"{fullNameLabel} cannot be longer than {Validations.FULL_NAME_MAX_LENGTH} characters",
+                        $"Full name cannot be longer than {Validations.FULL_NAME_MAX_LENGTH} characters",
                         (dto) => dto.FullName!.Length <= Validations.FULL_NAME_MAX_LENGTH
                     );
             });

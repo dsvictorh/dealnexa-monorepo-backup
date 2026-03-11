@@ -34,6 +34,7 @@ namespace BusinessLayer.Services
                     .Include(ocm => ocm.OrganizationMember.OrganizationRole)
                     .Include(ocm => ocm.OrganizationCompanyRole)
                     .Where(ocm => ocm.OrganizationCompanyId == command.Claims.OrganizationCompanyId
+                        && !ocm.OrganizationMember.IsSuspended
                         && (string.IsNullOrEmpty(search)
                         || (ocm.OrganizationMember.AppUser.Username.ToLower().Contains(search)
                             || ocm.OrganizationMember.AppUser.AuthName.ToLower().Contains(search)
@@ -58,19 +59,26 @@ namespace BusinessLayer.Services
         {
             var organizationCompanyMember = command.Adapt<OrganizationCompanyMember>();
 
+            var organizationCompanyMemberExists = await this.OrganizationCompanyMemberExists(ocm => ocm.OrganizationCompanyId == command.OrganizationCompanyId && ocm.OrganizationMemberId == command.OrganizationMemberId);
+            if (organizationCompanyMemberExists)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"User is already in portfolio company"]);
+                return null;
+            }
+
             var organizationMember = await this._context.OrganizationMember.Query
                 .FirstOrDefaultAsync(om => om.Id == command.OrganizationMemberId 
                     && om.OrganizationId == command.Claims.OrganizationId);
 
             if (organizationMember == null)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization member needs to belong to the same organization than the company on which its being added"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"User does not belong to organization"]);
                 return null;
             }
 
             if (organizationMember.IsSuspended)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Organization member is suspended and cannot be assigned to portfolio companies"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"User is suspended from organization"]);
                 return null;
             }
 
@@ -83,7 +91,7 @@ namespace BusinessLayer.Services
             return result;
         }
 
-        public async Task<OrganizationCompanyMemberResult?> UpdateOrganizationCompanyMember(UpdateOrganizationCompanyMember command)
+        public async Task<OrganizationCompanyMemberResult?> UpdateOrganizationCompanyMember(UpdateOrganizationCompanyMember command, Dictionary<string, List<string>> forbiddenOperationMessages)
         {
             var organizationCompanyMember = await this._context.OrganizationCompanyMember.Query
                 .Include(ocm => ocm.OrganizationMember.AppUser)
@@ -93,6 +101,12 @@ namespace BusinessLayer.Services
             if (organizationCompanyMember == null)
             {
                return null;
+            }
+
+            if (organizationCompanyMember.OrganizationMember.IsSuspended)
+            {
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"User is suspended from organization"]);
+                return null;
             }
 
             command.Adapt(organizationCompanyMember);

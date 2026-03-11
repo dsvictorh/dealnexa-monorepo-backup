@@ -1,5 +1,5 @@
 using ApiGateway.DataTransferObjects;
-using ApiGateway.Utils;
+using ApiGateway.Extensions;
 
 namespace ApiGateway.Validators
 {
@@ -9,37 +9,37 @@ namespace ApiGateway.Validators
         {
             return Validate(dto, errors, (dto, errors) =>
             {
-                //ExpMonth
-                var (expMonthKey, expMonthLabel) = ValidationField.Set(nameof(dto.ExpMonth));
+                //Exp Month
+                var expMonthKey = nameof(dto.ExpMonth);
                 _ = Check(
                         expMonthKey,
                         dto,
                         errors,
-                        $"{expMonthLabel} is required",
+                        "Expiration month is required",
                         (dto) => dto.ExpMonth.HasValue
                     ) &&
                     Check(
                         expMonthKey,
                         dto,
                         errors,
-                        $"{expMonthLabel} must be between 1 and 12",
-                        (dto) => dto.ExpMonth!.Value >= 1 && dto.ExpMonth!.Value <= 12
+                        "Expiration month must be between 1 and 12",
+                        (dto) => dto.ExpMonth!.Value.IsBetween(1, 12)
                     );
 
-                //ExpYear
-                var (expYearKey, expYearLabel) = ValidationField.Set(nameof(dto.ExpYear));
+                //Exp Year
+                var expYearKey = nameof(dto.ExpYear);
                 _ = Check(
                         expYearKey,
                         dto,
                         errors,
-                        $"{expYearLabel} is required",
+                        "Expiration year is required",
                         (dto) => dto.ExpYear.HasValue
                     ) &&
                     Check(
                         expYearKey,
                         dto,
                         errors,
-                        $"{expYearLabel} must be {DateTime.UtcNow.Year} or later",
+                        "Expiration year must be current or later year",
                         (dto) => dto.ExpYear!.Value >= DateTime.UtcNow.Year
                     );
             });

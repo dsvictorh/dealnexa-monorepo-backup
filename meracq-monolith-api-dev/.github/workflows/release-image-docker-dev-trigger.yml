@@ -1,0 +1,28 @@
+name: Release - Push Image to Dev ECR (Docker)
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+  id-token: write
+
+jobs:
+  release-dev:
+    uses: deal-nexa/dealnexa-actions/.github/workflows/push-image-docker-ecr.yml@v2
+    with:
+      dockerfile: './docker/Dockerfile.monolith-api'
+      docker_context: '.'
+      image_name: 'dnx-dev-meracq-monolith-api'
+      aws_account_id: '959038055737'
+      aws_region: 'us-east-1'
+      aws_role_arn: 'arn:aws:iam::959038055737:role/dnx-dev-gha-oidc-apps-apply'
+      image_tag: 'dev-latest'
+    secrets:
+      app_id: ${{ secrets.DEVOPS_ENGINE_APP_ID }}
+      app_private_key: ${{ secrets.DEVOPS_ENGINE_PRIVATE_KEY }}
+      package_token: ${{ secrets.GITHUB_TOKEN }}

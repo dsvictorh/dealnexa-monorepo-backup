@@ -1,5 +1,4 @@
-﻿using Auth.Extensions;
-using Auth.Schemas;
+﻿using Auth.Schemas;
 using System.Net;
 
 using Errors = Auth.Constants.Messages;
@@ -29,18 +28,18 @@ namespace Auth.Constants
             [HttpStatusCode.BadRequest] = new()
             {
                 ["invalid_password"] = (
-                    nameof(UserRegistration.Password).ToCamelCase(),
+                    nameof(UserRegistration.Password),
                     [
-                        $"{nameof(UserRegistration.Password).SplitPascalCase()} does not meet the strength requirements"
+                        "Password does not meet the strength requirements"
                     ]
                 )
             },
             [HttpStatusCode.Conflict] = new()
             {
                 ["auth0_idp_error"] = (
-                    nameof(UserRegistration.Email).ToCamelCase(),
+                    nameof(UserRegistration.Email),
                     [
-                        $"{nameof(UserRegistration.Email).SplitPascalCase()} is already registered in the system"
+                        "Email is already registered in the system"
                     ]
                 )
             }
@@ -54,9 +53,9 @@ namespace Auth.Constants
             [HttpStatusCode.Conflict] = new()
             {
                 ["auth0_idp_error"] = (
-                    nameof(UserUpdate.Email).ToCamelCase(),
+                    nameof(UserUpdate.Email),
                     [
-                        $"{nameof(UserUpdate.Email).SplitPascalCase()} is already registered in the system"
+                        "Email is already registered in the system"
                     ]
                 )
             }
@@ -69,9 +68,9 @@ namespace Auth.Constants
             [HttpStatusCode.BadRequest] = new()
             {
                 ["invalid_password"] = (
-                    nameof(UserRegistration.Password).ToCamelCase(),
+                    nameof(UserRegistration.Password),
                     [
-                        $"{nameof(UserRegistration.Password).SplitPascalCase()} does not meet the strength requirements"
+                        "Password does not meet the strength requirements"
                     ]
                 )
             }
@@ -98,7 +97,7 @@ namespace Auth.Constants
                     ]
                 ),
                 ["invalid_grant"] = (
-                    nameof(UserRegistration.Password).ToCamelCase(),
+                    nameof(UserRegistration.Password),
                     null
                 )
             }
@@ -117,13 +116,13 @@ namespace Auth.Constants
             [HttpStatusCode.Forbidden] = new()
             {
                 ["invalid_grant"] = (
-                    nameof(MfaInfo.Code).ToCamelCase(),
+                    nameof(MfaInfo.Code),
                     [
                         "Wrong or expired verification code"
                     ]
                 ),
                 ["expired_token"] = (
-                    nameof(MfaInfo.Code).ToCamelCase(),
+                    nameof(MfaInfo.Code),
                     [
                         "Wrong or expired verification code"
                     ]
@@ -132,7 +131,7 @@ namespace Auth.Constants
             [HttpStatusCode.Unauthorized] = new()
             {
                 ["invalid_token"] = (
-                    nameof(MfaInfo.Code).ToCamelCase(),
+                    nameof(MfaInfo.Code),
                     [
                         "This operation is not valid or has expired. Please login in again"
                     ]
@@ -141,7 +140,7 @@ namespace Auth.Constants
             [HttpStatusCode.TooManyRequests] = new()
             {
                 ["too_many_attempts"] = (
-                    nameof(MfaInfo.Code).ToCamelCase(),
+                    nameof(MfaInfo.Code),
                     [
                         "You attempted to perform this action too many times. Please wait a moment before trying again"
                     ]

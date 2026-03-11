@@ -1,5 +1,4 @@
-﻿using WebApi.Utils;
-using WebApi.DataTransferObjects;
+﻿using WebApi.DataTransferObjects;
 
 namespace WebApi.Validators
 {
@@ -10,22 +9,22 @@ namespace WebApi.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Page
-                var (pageKey, pageLabel) = ValidationField.Set(nameof(dto.Page));
+                var pageKey = nameof(dto.Page);
                 _ = Check(
                         pageKey,
                         dto,
                         errors,
-                        $"{pageLabel} has to be greater than 0",
+                        "Page has to be greater than 0",
                         (dto) => !dto.Page.HasValue || dto.Page > 0
                     );
 
                 //Size
-                var (sizeKey, sizeLabel) = ValidationField.Set(nameof(dto.Size));
+                var sizeKey = nameof(dto.Size);
                 _ = Check(
                         sizeKey,
                         dto,
                         errors,
-                        $"{sizeLabel} has to be greater than 0",
+                        "Size has to be greater than 0",
                         (dto) => !dto.Size.HasValue || dto.Size > 0
                     );
             });

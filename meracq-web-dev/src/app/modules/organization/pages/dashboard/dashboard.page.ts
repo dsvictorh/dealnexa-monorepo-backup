@@ -14,7 +14,7 @@ import { State } from '@meracq/state';
 export class DashboardPage {
    public readonly activeOrganization: Signal<UserOrganization>;
 
-   public OrganizationRoles = OrganizationRoles;
+   public readonly OrganizationRoles = OrganizationRoles;
 
    private readonly state = inject(State);
    public constructor() {

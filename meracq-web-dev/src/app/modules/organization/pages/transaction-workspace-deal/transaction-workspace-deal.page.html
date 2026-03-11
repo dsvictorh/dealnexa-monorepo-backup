@@ -1,8 +1,11 @@
 @if (deal()) {
+   @let userCanManageDeal = dealAccess() | hasAccess;
+
    <meracq-transaction-workspace-deal-header
       [deal]="deal()"
       [dealAccess]="dealAccess()"
       [dealFinished]="dealFinished()"
+      [userCanManageDeal]="userCanManageDeal"
       [(activeTab)]="activeTab"
       (dealChange)="handleDealChange($event)" />
 
@@ -10,11 +13,29 @@
       @switch (activeTab()) {
          @case ('overview') {
             <meracq-transaction-workspace-deal-overview
-               [canUpdate]="canUpdate()"
                [deal]="deal()"
                [dealAccess]="dealAccess()"
+               [dealEditable]="dealEditable()"
                [dealFinished]="dealFinished()"
+               [userCanWrite]="userCanManageDeal"
                (dealChange)="handleDealChange($event)" />
+         }
+         @case ('financials') {
+            <meracq-transaction-workspace-deal-financials
+               [deal]="deal()"
+               [dealAccess]="dealAccess()"
+               [dealEditable]="dealEditable() && !dealFinished()"
+               (dealChange)="handleDealChange($event)" />
+         }
+         @case ('stakeholders') {
+            <meracq-transaction-workspace-deal-users
+               [deal]="deal()"
+               [dealAccess]="dealAccess()" />
+         }
+         @case ('members') {
+            <meracq-transaction-workspace-deal-members
+               [deal]="deal()"
+               [dealAccess]="dealAccess()" />
          }
       }
    </div>

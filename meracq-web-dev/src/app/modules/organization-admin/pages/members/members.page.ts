@@ -29,7 +29,7 @@ export class MembersPage implements OnInit {
    public readonly memberDeleteId = signal<number>(null);
    public readonly memberId = signal<number>(null);
    public readonly memberAppUser = signal<AppUser>(null);
-   public readonly memberOrganizationRoleId = signal<OrganizationRoles>(null);
+   public readonly memberOrganizationRoleId = signal<OrganizationRoles>(OrganizationRoles.Member);
    public readonly memberIsSuspended = signal<boolean>(null);
    public readonly memberValidations = signal<Record<string, IMessage[]>>({});
    public readonly page = signal<Page>(new Page(Pagination.DEFAULT_PAGE));
@@ -37,9 +37,10 @@ export class MembersPage implements OnInit {
    public readonly deleteMemberModalOpen = signal(false);
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
    public readonly organizationOwnerId: number;
    public readonly organizationRoleOptions = organizationRoleOptions;
+
+   private readonly organizationId: number;
 
    private readonly state = inject(State);
    private readonly appUserApi = inject(AppUserApi);
@@ -60,10 +61,6 @@ export class MembersPage implements OnInit {
             excludedOrganizationId: this.organizationId
          })
       );
-
-      if (!response.success) {
-         return [];
-      }
 
       const paginatedResult = response.data as GetPaginatedDto<GetAppUserDto>;
       return paginatedResult.items.map((item) => new AppUser(item));
@@ -119,7 +116,7 @@ export class MembersPage implements OnInit {
    public handleCreateUpdateMemberModalClose(): void {
       this.memberId.set(null);
       this.memberAppUser.set(null);
-      this.memberOrganizationRoleId.set(null);
+      this.memberOrganizationRoleId.set(OrganizationRoles.Member);
       this.memberIsSuspended.set(null);
       this.memberValidations.set({});
    }
@@ -161,13 +158,9 @@ export class MembersPage implements OnInit {
       try {
          this.loading.set(true);
 
-         const response = await firstValueFrom(
+         await firstValueFrom(
             this.organizationMemberApi.deleteOrganizationMember(this.organizationId, this.memberDeleteId())
          );
-
-         if (!response.success) {
-            return;
-         }
 
          this.searchMembers();
          this.deleteMemberModalOpen.set(false);

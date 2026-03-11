@@ -4,7 +4,7 @@
 <meracq-side-panel
    [open]="open()"
    [panelTitle]="title"
-   (close)="handleCreateUpdateMilestoneModalClose()"
+   (close)="handleCreateUpdateTaskModalClose()"
    (openChange)="openChange.emit($event)">
    <meracq-form (formSubmit)="handleCreateDealModalSubmit()">
       <meracq-textbox
@@ -28,7 +28,7 @@
          <meracq-textbox
             icon="attach_money"
             id="create-update-deal-ev-range-low"
-            label="Estimated Value"
+            label="EV Range"
             name="evRangeLow"
             type="number"
             [messages]="messages['evRangeLow']"

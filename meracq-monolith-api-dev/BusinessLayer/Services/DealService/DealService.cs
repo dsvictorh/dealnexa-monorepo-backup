@@ -1,9 +1,11 @@
 ﻿using BusinessLayer.Commands;
 using BusinessLayer.Constants;
 using BusinessLayer.Enums;
+using BusinessLayer.Models;
 using BusinessLayer.Results;
 using DataLayer.Constants;
 using DataLayer.Database.Entities;
+using DataLayer.Extensions;
 using DataLayer.Repositories;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
@@ -75,6 +77,189 @@ namespace BusinessLayer.Services
             return result;
         }
 
+        public async Task<PaginatedResult<DealUserResult>> ListPaginatedDealUsers(ListPaginatedDealUsers command)
+        {
+            var search = command.Search?.ToLower();
+
+            var (items, page) = await this._context.DealUser.Query
+                .Include(du => du.AppUser)
+                .Where(du => du.DealId == command.DealId
+                    && du.Deal.OrganizationCompany.OrganizationId == command.Claims.OrganizationId
+                    && (string.IsNullOrEmpty(search)
+                        || du.AppUser.Username.ToLower().Contains(search)
+                        || du.AppUser.AuthName.ToLower().Contains(search)
+                        || du.AppUser.AuthEmail.ToLower().Contains(search)))
+                .OrderBy(du => du.AppUser.AuthName)
+                .AsNoTracking()
+                .ToPaginatedResultAsync(command.Page, command.Size);
+
+            return new PaginatedResult<DealUserResult>
+            {
+                Items = items.Adapt<List<DealUserResult>>(),
+                Page = page
+            };
+        }
+
+        public async Task<DealUserResult?> InsertDealUser(InsertDealUser command)
+        {
+            var deal = await this._context.Deal.Query
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId
+                    && d.DealStatusId != (int)DealStatuses.Archived);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            var dealUser = command.Adapt<DealUser>();
+            this._context.DealUser.Insert(dealUser);
+            await this._context.SaveChangesAsync();
+
+            var appUser = await this._context.AppUser.Query
+                .FirstOrDefaultAsync(au => au.Id == command.AppUserId);
+
+            dealUser.AppUser = appUser!;
+
+            return dealUser.Adapt<DealUserResult>();
+        }
+
+        public async Task<DealUserResult?> DeleteDealUser(DeleteDealUser command)
+        {
+            var dealUser = await this._context.DealUser.Query
+                .Include(du => du.AppUser)
+                .FirstOrDefaultAsync(du => du.Id == command.DealUserId
+                    && du.DealId == command.DealId
+                    && du.Deal.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (dealUser == null)
+            {
+                return null;
+            }
+
+            this._context.DealUser.Delete(dealUser);
+            await this._context.SaveChangesAsync();
+
+            return dealUser.Adapt<DealUserResult>();
+        }
+
+        public async Task<PaginatedResult<AppUserResult>> ListPaginatedDealUsersAndMembers(ListAuthorizedPaginatedCommand command)
+        {
+            var search = command.Search?.ToLower();
+
+            var (items, page) = await this._context.Deal.Query
+                .Where(d => d.Id == command.Claims.DealId)
+                .SelectMany(d => d.DealUser)
+                .Where(du => (string.IsNullOrEmpty(search)
+                    || (du.AppUser.Username.ToLower().Contains(search)
+                        || du.AppUser.AuthName.ToLower().Contains(search)
+                        || du.AppUser.AuthEmail.ToLower().Contains(search))))
+                .Select(du => du.AppUser)
+                .Union(this._context.Deal.Query
+                    .Where(d => d.Id == command.Claims.DealId)
+                    .SelectMany(d => d.OrganizationCompany.OrganizationCompanyMember)
+                    .Where(ocm => !ocm.OrganizationMember.IsSuspended
+                        && (string.IsNullOrEmpty(search)
+                            || (ocm.OrganizationMember.AppUser.Username.ToLower().Contains(search)
+                                || ocm.OrganizationMember.AppUser.AuthName.ToLower().Contains(search)
+                                || ocm.OrganizationMember.AppUser.AuthEmail.ToLower().Contains(search))))
+                    .Select(ocm => ocm.OrganizationMember.AppUser))
+                .Union(this._context.Deal.Query
+                    .Where(d => d.Id == command.Claims.DealId)
+                    .SelectMany(d => d.OrganizationCompany.OrganizationCompanyTeam)
+                    .SelectMany(oct => oct.OrganizationTeam.OrganizationTeamMember)
+                    .Where(otm => !otm.OrganizationMember.IsSuspended
+                        && (string.IsNullOrEmpty(search)
+                            || (otm.OrganizationMember.AppUser.Username.ToLower().Contains(search)
+                                || otm.OrganizationMember.AppUser.AuthName.ToLower().Contains(search)
+                                || otm.OrganizationMember.AppUser.AuthEmail.ToLower().Contains(search))))
+                    .Select(otm => otm.OrganizationMember.AppUser))
+                .ToPaginatedResultAsync(command.Page, command.Size);
+
+            var result = new PaginatedResult<AppUserResult>
+            {
+                Items = items.Select(om => om.Adapt<AppUserResult>()).ToList(),
+                Page = page
+            };
+
+            return result;
+        }
+
+        public async Task<PaginatedResult<DealOrganizationMemberResult>> ListPaginatedWorkspaceDealOrganizationMembers(ListAuthorizedPaginatedCommand command)
+        {
+            var search = command.Search?.ToLower();
+
+            var query = this._context.OrganizationCompanyMember.Query
+                .Where(ocm => ocm.OrganizationCompanyId == command.Claims.OrganizationCompanyId
+                    && !ocm.OrganizationCompany.IsDeleted
+                    && !ocm.OrganizationMember.IsSuspended
+                )
+                .Select(ocm => new
+                {
+                    ocm.OrganizationMember.AppUser,
+                    ocm.OrganizationMember.OrganizationRole,
+                    ocm.OrganizationCompanyRole,
+                    OrganizationTeamId = (int?)null,
+                    OrganizationTeamName = (string?)null
+                })
+                .Union(this._context.OrganizationTeamMember.Query
+                    .Where(otm => !otm.OrganizationMember.IsSuspended
+                        && !otm.OrganizationMember.Organization.IsDeleted
+                        && this._context.OrganizationCompanyTeam.Query.Any(oct => oct.OrganizationCompanyId == command.Claims.OrganizationCompanyId
+                            && oct.OrganizationTeamId == otm.OrganizationTeamId)
+                    )
+                    .OrderBy(otm => otm.OrganizationTeam.Name)
+                    .Select(otm => new
+                    {
+                        otm.OrganizationMember.AppUser,
+                        otm.OrganizationMember.OrganizationRole,
+                        otm.OrganizationCompanyRole,
+                        OrganizationTeamId = (int?)otm.OrganizationTeam.Id,
+                        OrganizationTeamName = (string?)otm.OrganizationTeam.Name,
+                    })
+                )
+                .Where(m => string.IsNullOrEmpty(search)
+                    || m.AppUser.Username.ToLower().Contains(search)
+                    || m.AppUser.AuthName.ToLower().Contains(search)
+                    || m.AppUser.AuthEmail.ToLower().Contains(search))
+                .OrderBy(m => m.AppUser.AuthName)
+                .AsNoTracking();
+
+            var (items, page) = await query.ToPaginatedResultAsync(command.Page, command.Size);
+
+            var result = new PaginatedResult<DealOrganizationMemberResult>
+            {
+                Items = items
+                    .GroupBy(m => m.AppUser.Id)
+                    .Select(g =>
+                    {
+                        var higherOrganizationMember = g.OrderBy(x => x.OrganizationCompanyRole.Id)
+                            .ThenBy(x => x.OrganizationTeamName == null)
+                            .ThenBy(x => x.OrganizationTeamName)
+                            .First();
+
+                        return new
+                        {
+                            g.First().AppUser,
+                            g.First().OrganizationRole,
+                            higherOrganizationMember.OrganizationCompanyRole,
+                            OrganizationTeam = higherOrganizationMember.OrganizationTeamId.HasValue
+                            ? new OrganizationTeam
+                            {
+                                Id = higherOrganizationMember.OrganizationTeamId!.Value,
+                                Name = higherOrganizationMember.OrganizationTeamName
+                            }
+                            : null
+                        }.Adapt<DealOrganizationMemberModel>();
+                    })
+                    .ToList()
+                    .Adapt<List<DealOrganizationMemberResult>>(),
+                Page = page
+            };
+
+            return result;
+        }
+
         public async Task<WorkspaceDealResult?> GetWorkspaceDeal(GetWorkspaceDeal command)
         {
             var deal = await this._context.Deal.Query
@@ -115,6 +300,7 @@ namespace BusinessLayer.Services
                 .ToListAsync();
 
             var result = deal.Adapt<WorkspaceDealResult>();
+            result.IsDealOwner = deal.OrganizationMember.AppUserId == command.Claims.AppUserId;
             result.OrganizationCompanyRole = organizationCompanyRole.Adapt<OrganizationCompanyRoleResult>();
             result.DealPemissions = dealPermissions;
 
@@ -130,7 +316,7 @@ namespace BusinessLayer.Services
 
             if (organizationCompany == null)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Portfolio company needs to belong to the organization on which this deal is being created"]);
+                forbiddenOperationMessages.Add(nameof(command.OrganizationCompanyId), ["Portfolio company does not belong to organization"]);
                 return null;
             }
 
@@ -140,7 +326,7 @@ namespace BusinessLayer.Services
 
             if (organizationMember == null)
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal owner needs to belong to the organization on which this deal is being created"]);
+                forbiddenOperationMessages.Add(nameof(command.OrganizationMemberId), ["User does not to organization"]);
                 return null;
             }
 
@@ -181,7 +367,7 @@ namespace BusinessLayer.Services
             if (deal.DealProgressId == EntityValues.DealProgresses.Count)
             {
                 var forbiddenProgress = EntityValues.DealProgresses[deal.DealProgressId];
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current stage: {forbiddenProgress.Name}"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current stage: {forbiddenProgress.Name.ToLower()}"]);
                 return null;
             }
 
@@ -195,13 +381,13 @@ namespace BusinessLayer.Services
 
                 if (organizationMember == null)
                 {
-                    forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal owner needs to belong to the deal's organization"]);
+                    forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["User does not belong to organization"]);
                     return null;
                 }
 
                 if (organizationMember.IsSuspended)
                 {
-                    forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Organization member is suspended. Cannot add as deal owner"]);
+                    forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["User is suspended from organization"]);
                     return null;
                 }
 
@@ -215,6 +401,46 @@ namespace BusinessLayer.Services
             deal.DealIndustry = EntityValues.DealIndustries[deal.DealIndustryId];
             deal.DealProgress = EntityValues.DealProgresses[deal.DealProgressId];
             deal.DealStatus = EntityValues.DealStatuses[deal.DealStatusId];
+
+            var result = deal.Adapt<DealResult>();
+            return result;
+        }
+
+        public async Task<DealResult?> UpdateDealFinancials(UpdateDealFinancials command, Dictionary<string, List<string>> forbiddenOperationMessages)
+        {
+            var deal = await _context.Deal.Query
+                .Include(d => d.OrganizationMember.AppUser)
+                .Include(d => d.OrganizationCompany)
+                .Include(d => d.DealPriority)
+                .Include(d => d.DealIndustry)
+                .Include(d => d.DealProgress)
+                .Include(d => d.DealStatus)
+                .FirstOrDefaultAsync(d => d.Id == command.DealId
+                    && d.OrganizationCompany.OrganizationId == command.Claims.OrganizationId);
+
+            if (deal == null)
+            {
+                return null;
+            }
+
+            if (Deals.NonUpdateStatusses.Contains(deal.DealStatusId))
+            {
+                var forbiddenStatus = EntityValues.DealStatuses[deal.DealStatusId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current status: {forbiddenStatus.Name.ToLower()}"]);
+                return null;
+            }
+
+            if (deal.DealProgressId == EntityValues.DealProgresses.Count)
+            {
+                var forbiddenProgress = EntityValues.DealProgresses[deal.DealProgressId];
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be updated while in its current stage: {forbiddenProgress.Name.ToLower()}"]);
+                return null;
+            }
+
+            command.Adapt(deal);
+
+            this._context.Deal.Update(deal);
+            await this._context.SaveChangesAsync();
 
             var result = deal.Adapt<DealResult>();
             return result;
@@ -241,7 +467,7 @@ namespace BusinessLayer.Services
             if (deal.DealProgressId == EntityValues.DealProgresses.Count)
             {
                 var forbiddenProgress = EntityValues.DealProgresses[deal.DealProgressId];
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be paused while in its current stage: {forbiddenProgress.Name}"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be paused while in its current stage: {forbiddenProgress.Name.ToLower()}"]);
                 return null;
             }
 
@@ -300,7 +526,7 @@ namespace BusinessLayer.Services
             if (deal.DealProgressId == EntityValues.DealProgresses.Count)
             {
                 var forbiddenProgress = EntityValues.DealProgresses[deal.DealProgressId];
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be discontinued while in its current stage: {forbiddenProgress.Name}"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, [$"Deal cannot be discontinued while in its current stage: {forbiddenProgress.Name.ToLower()}"]);
                 return null;
             }
 
@@ -408,7 +634,7 @@ namespace BusinessLayer.Services
 
             if (Deals.NonReversibleProgresses.Contains(deal.DealProgressId))
             {
-                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal can no longer be reversed to the previous stage"]);
+                forbiddenOperationMessages.Add(Messages.GLOBAL_ERROR_KEY, ["Deal cannot be reversed to the previous stage"]);
                 return null;
             }
 

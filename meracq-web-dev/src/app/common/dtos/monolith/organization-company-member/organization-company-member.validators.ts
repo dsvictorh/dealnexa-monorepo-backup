@@ -11,25 +11,25 @@ export class OrganizationCompanyMemberValidator {
    public static validateInsert(dto: InsertOrganizationCompanyMemberDto): Record<string, IMessage[]> {
       const messages = Validator.createDtoMessagesStructure(dto);
 
-      //Internal Username
+      //Organization Member
       Validator.check(
          dto,
          messages.organizationMemberId,
-         'Organization member is required',
+         'User is required',
          (value) => value.organizationMemberId != null
       );
 
-      //OrganizationCompany Role
+      //Organization Company Role
       Validator.check(
          dto,
          messages.organizationCompanyRoleId,
-         'Company role is required',
+         'Role is required',
          (value) => value.organizationCompanyRoleId != null
       ) &&
          Validator.check(
             dto,
             messages.organizationCompanyRoleId,
-            `Company role is not a valid option`,
+            'Role is not a valid option',
             (value) => OrganizationCompanyRoles[value.organizationCompanyRoleId] != null
          );
 
@@ -39,17 +39,17 @@ export class OrganizationCompanyMemberValidator {
    public static validateUpdate(dto: UpdateOrganizationCompanyMemberDto): Record<string, IMessage[]> {
       const messages = Validator.createDtoMessagesStructure(dto);
 
-      //OrganizationCompany Role
+      //Organization Company Role
       Validator.check(
          dto,
          messages.organizationCompanyRoleId,
-         'Company role is required',
+         'Role is required',
          (value) => value.organizationCompanyRoleId != null
       ) &&
          Validator.check(
             dto,
             messages.organizationCompanyRoleId,
-            `Company role is not a valid option`,
+            'Role is not a valid option',
             (value) => OrganizationCompanyRoles[value.organizationCompanyRoleId] != null
          );
 

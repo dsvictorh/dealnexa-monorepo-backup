@@ -3,6 +3,7 @@
     public class FilterAppUserDto : FilterPaginatedDto
     {
         public int? ExcludedOrganizationId { get; set; }
+        public long? ExcludedDealId { get; set; }
     }
 
     public class GetAppUserDto

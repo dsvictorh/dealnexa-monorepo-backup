@@ -13,6 +13,7 @@ const execute = async (args) => {
       await migrate.up(args.name);
    } catch (err) {
       console.error('Failed to migrate up:', err.message, err.position ? `- Error at character position: ${err.position}` : '');
+      process.exit(1);
    }
 }
 

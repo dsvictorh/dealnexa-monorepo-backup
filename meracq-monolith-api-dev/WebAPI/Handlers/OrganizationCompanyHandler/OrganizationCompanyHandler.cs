@@ -1,11 +1,9 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Results;
 using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
-using WebApi.Extensions;
 
 namespace WebApi.Handlers
 {
@@ -39,7 +37,7 @@ namespace WebApi.Handlers
             var organizationCompany = await this._organizationCompanyService.GetOrganizationCompany(command);
             if (organizationCompany == null)
             { 
-                return HttpErrors.NotFound($"Portfolio company does not exist in {nameof(OrganizationResult).ResultLabel()}");
+                return HttpErrors.NotFound("Portfolio company does not exist");
             }
 
             response.Data = organizationCompany.Adapt<GetOrganizationCompanyDto>();
@@ -67,7 +65,7 @@ namespace WebApi.Handlers
             var organizationCompany = await this._organizationCompanyService.UpdateOrganizationCompany(command);
             if (organizationCompany == null)
             {
-                return HttpErrors.NotFound($"Portfolio company does not exist in {nameof(OrganizationResult).ResultLabel()}");
+                return HttpErrors.NotFound("Portfolio company does not exist");
             }
 
             response.Data = organizationCompany.Adapt<GetOrganizationCompanyDto>();
@@ -82,7 +80,7 @@ namespace WebApi.Handlers
             var organizationCompany = await this._organizationCompanyService.DeleteOrganizationCompany(command);
             if (organizationCompany == null)
             {
-                return HttpErrors.NotFound($"Portfolio company does not exist in {nameof(OrganizationResult).ResultLabel()}");
+                return HttpErrors.NotFound("Portfolio company does not exist");
             }
 
             response.Data = organizationCompany.Adapt<GetOrganizationCompanyDto>();

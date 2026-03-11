@@ -129,6 +129,14 @@ export class MainLayout implements OnDestroy {
       Validator.cleanSignal(key, this.organizationValidations);
    }
 
+   public handleMobileMenuClick(): void {
+      if (window.innerWidth > 1024) {
+         return;
+      }
+
+      this.menuExpanded.set(false);
+   }
+
    public toggleMenuState(value: boolean): void {
       this.menuExpanded.set(value);
       localStorage.setItem(LocalStorage.MENU_EXPANDED, value.toString());

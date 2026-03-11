@@ -30,7 +30,7 @@ export class TeamsPage implements OnInit {
    public readonly deleteTeamModalOpen = signal(false);
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
+   private readonly organizationId: number;
 
    private readonly state = inject(State);
    private readonly organizationTeamApi = inject(OrganizationTeamApi);
@@ -154,13 +154,9 @@ export class TeamsPage implements OnInit {
       try {
          this.loading.set(true);
 
-         const response = await firstValueFrom(
+         await firstValueFrom(
             this.organizationTeamApi.deleteOrganizationTeam(this.organizationId, this.teamDeleteId())
          );
-
-         if (!response.success) {
-            return;
-         }
 
          this.searchTeams();
          this.deleteTeamModalOpen.set(false);

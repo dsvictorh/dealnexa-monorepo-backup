@@ -1,0 +1,22 @@
+<meracq-subscription-seats [seatSummary]="seatSummary()" />
+
+@if (stripeReady()) {
+   <meracq-panel>
+      <h2>Payment Methods</h2>
+      <p class="subtitle">Manage payment methods for your organization</p>
+
+      <meracq-billing-customer
+         [initialEmail]="customerEmail()"
+         [hasCustomer]="hasCustomer()"
+         (customerSaved)="onCustomerSaved()" />
+
+      @if (hasCustomer()) {
+         <hr class="section-divider" />
+         <meracq-payment-methods [stripe]="stripe()" />
+      }
+   </meracq-panel>
+} @else {
+   <meracq-panel>
+      <p class="status">Payments are not configured for this environment.</p>
+   </meracq-panel>
+}

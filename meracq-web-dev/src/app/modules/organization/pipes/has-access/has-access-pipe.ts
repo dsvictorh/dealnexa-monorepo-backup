@@ -15,11 +15,16 @@ export class HasAccessPipe implements PipeTransform {
          permission?: DealPermissions;
       }
    ): boolean {
-      const organizationCompanyRole = options?.role ?? OrganizationCompanyRoles.Read;
+      const organizationCompanyRole = options?.role ?? OrganizationCompanyRoles.Write;
       const dealPermission = options?.permission ?? DealPermissions.None;
+
+      if (value == null) {
+         return false;
+      }
 
       return (
          value.organizationRole.id == OrganizationRoles.Admin ||
+         value.isDealOwner ||
          value.organizationCompanyRole.id <= organizationCompanyRole ||
          value.dealPermissions.includes(dealPermission)
       );

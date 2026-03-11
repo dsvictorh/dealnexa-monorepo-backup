@@ -13,26 +13,26 @@ namespace ApiGateway.Validators
             return Validate(dto, errors, (dto, errors) =>
             {
                 //Password
-                var (passwordKey, passwordLabel) = ValidationField.Set(nameof(dto.Password));
+                var passwordKey = nameof(dto.Password);
                 _ = Check(
                         passwordKey,
                         dto,
                         errors,
-                        $"{passwordLabel} is required",
+                        "Password is required",
                         (dto) => !string.IsNullOrEmpty(dto.Password)
                     ) &&
                     Check(
                         passwordKey,
                         dto,
                         errors,
-                        $"{passwordLabel} must have between {Validations.PASSWORD_MIN_LENGTH} and {Validations.PASSWORD_MAX_LENGTH} characters",
+                        $"Password must have between {Validations.PASSWORD_MIN_LENGTH} and {Validations.PASSWORD_MAX_LENGTH} characters",
                         (dto) => dto.Password!.Length.IsBetween(Validations.PASSWORD_MIN_LENGTH, Validations.PASSWORD_MAX_LENGTH)
                     ) &&
                     Check(
                         passwordKey,
                         dto,
                         errors,
-                        $"{passwordLabel} does not meet the strength requirements",
+                        "Password does not meet the strength requirements",
                         (dto) => Validations.PasswordPolicy.IsMatch(dto.Password!)
                     );
             });

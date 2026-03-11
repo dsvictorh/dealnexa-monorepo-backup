@@ -1,11 +1,9 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Results;
 using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
-using WebApi.Extensions;
 
 namespace WebApi.Handlers
 {
@@ -30,6 +28,72 @@ namespace WebApi.Handlers
 
             return response;
         }
+        public async Task<ActionResult<ApiResponse>> HandlePaginatedListDealUsers(ApiResponse response, UserAuthorizationClaims claims, FilterPaginatedDto data, long dealId)
+        {
+            var command = claims.Adapt<ListPaginatedDealUsers>();
+            data.Adapt(command);
+            command.DealId = dealId;
+
+            var dealUsers = await this._dealService.ListPaginatedDealUsers(command);
+            response.Data = dealUsers.Adapt<GetPaginatedDto<GetDealUserDto>>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleInsertDealUser(ApiResponse response, UserAuthorizationClaims claims, InsertDealUserDto data, long dealId)
+        {
+            var command = claims.Adapt<InsertDealUser>();
+            data.Adapt(command);
+            command.DealId = dealId;
+
+            var dealUser = await this._dealService.InsertDealUser(command);
+            if (dealUser == null)
+            {
+                return HttpErrors.NotFound("Deal does not exist");
+            }
+
+            response.Data = dealUser.Adapt<GetDealUserDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleDeleteDealUser(ApiResponse response, UserAuthorizationClaims claims, long dealId, int dealUserId)
+        {
+            var command = claims.Adapt<DeleteDealUser>();
+            command.DealId = dealId;
+            command.DealUserId = dealUserId;
+
+            var dealUser = await this._dealService.DeleteDealUser(command);
+            if (dealUser == null)
+            {
+                return HttpErrors.NotFound("Stakeholder does not exist");
+            }
+
+            response.Data = dealUser.Adapt<GetDealUserDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleListDealUsersAndMembers(ApiResponse response, FilterPaginatedDto data)
+        {
+            var command = data.Adapt<ListAuthorizedPaginatedCommand>();
+
+            var appUsers = await this._dealService.ListPaginatedDealUsersAndMembers(command);
+            response.Data = appUsers.Adapt<GetPaginatedDto<GetAppUserDto>>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleListPaginatedWorkspaceDealOrganizationMembers(ApiResponse response, UserAuthorizationClaims claims, FilterPaginatedDto data)
+        {
+            var command = claims.Adapt<ListAuthorizedPaginatedCommand>();
+            data.Adapt(command);
+
+            var members = await this._dealService.ListPaginatedWorkspaceDealOrganizationMembers(command);
+            response.Data = members.Adapt<GetPaginatedDto<GetDealOrganizationMemberDto>>();
+
+            return response;
+        }
 
         public async Task<ActionResult<ApiResponse>> HandleGetWorkspaceDeal(ApiResponse response, UserAuthorizationClaims claims, long dealId)
         {
@@ -39,7 +103,7 @@ namespace WebApi.Handlers
             var workspaceDeal = await this._dealService.GetWorkspaceDeal(command);
             if (workspaceDeal == null)
             {
-                return HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel(false)}");
+                return HttpErrors.NotFound("Deal does not exist");
             }
 
             response.Data = workspaceDeal.Adapt<GetWorkspaceDealDto>();
@@ -75,7 +139,27 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+                    : HttpErrors.NotFound("Deal does not exist");
+
+            }
+
+            response.Data = deal.Adapt<GetDealDto>();
+
+            return response;
+        }
+
+        public async Task<ActionResult<ApiResponse>> HandleUpdateDealFinancials(ApiResponse response, UserAuthorizationClaims claims, UpdateDealFinancialsDto data, long dealId)
+        {
+            var command = claims.Adapt<UpdateDealFinancials>();
+            data.Adapt(command);
+            command.DealId = dealId;
+
+            var deal = await this._dealService.UpdateDealFinancials(command, response.Messages);
+            if (deal == null)
+            {
+                return response.Messages.Count > 0
+                    ? HttpErrors.Forbidden(response.Messages)
+                    : HttpErrors.NotFound("Deal does not exist");
 
             }
 
@@ -94,7 +178,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+                    : HttpErrors.NotFound("Deal does not exist");
 
             }
 
@@ -113,7 +197,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+                    : HttpErrors.NotFound("Deal does not exist");
 
             }
 
@@ -132,7 +216,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+                    : HttpErrors.NotFound("Deal does not exist");
 
             }
 
@@ -151,7 +235,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+                    : HttpErrors.NotFound("Deal does not exist");
 
             }
 
@@ -162,7 +246,7 @@ namespace WebApi.Handlers
 
         public async Task<ActionResult<ApiResponse>> HandleMoveDealToNextStage(ApiResponse response, UserAuthorizationClaims claims, long dealId)
         {
-           var command = claims.Adapt<TransitionDeal>();
+            var command = claims.Adapt<TransitionDeal>();
             command.DealId = dealId;
 
             var dealProgress = await this._dealService.MoveDealToNextStage(command, response.Messages);
@@ -170,7 +254,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+                    : HttpErrors.NotFound("Deal does not exist");
 
             }
 
@@ -189,7 +273,7 @@ namespace WebApi.Handlers
             {
                 return response.Messages.Count > 0
                     ? HttpErrors.Forbidden(response.Messages)
-                    : HttpErrors.NotFound($"{nameof(DealResult).ResultLabel()} doesn't exist in this {nameof(OrganizationResult).ResultLabel()}");
+                    : HttpErrors.NotFound("Deal does not exist");
 
             }
 

@@ -4,8 +4,8 @@ This repository stores the migration utilities and migrations registry for the M
 
 ## Development Prerequisites
 
-- Node.js (v14+)
-- Docker Desktop
+- **Node.js (v24+)**
+- **Docker Desktop**
 
 ## Development Setup
 
@@ -13,12 +13,9 @@ All commands below should be run from the root base directory of this project.
 
 1. Copy `.env.example` to `.env` and set the variable values appropriately for your local environment.
 2. Run `npm install` to restore project packages.
-3. Run `docker compose -f docker-compose.utility.yml up -d` to set up local postgres.
+3. Run `docker compose -f docker-compose.utility.yml up -d` to set up local postgres. Docker Compose creates the `meracq` database automatically.
 4. Connect to the postgres instance with your client of choice. Get the user and password values from the `docker-compose.utility.yml` file.
-5. Create the `meracq` database in your local Postgres instance if it does not exist.
-6. Run `npm run migrate:up` to apply all migrations and bring the database schema up to date.
-
-> If you encounter errors, ensure your Postgres container is running and accessible, and that your environment variables (such as DB connection strings) are set correctly.
+5. Run `npm run migrate:up` to apply all migrations and bring the database schema up to date.
 
 ### Utility DB Scripts
 
@@ -74,3 +71,7 @@ npm run migrate:down <count>
 # Rollback the last migration using the production configuration to override the default one
 npm run migrate:down -- --env production
 ```
+
+## CI/CD
+
+Migrations are applied automatically on push to the main branches via GitHub Actions and AWS CodeBuild. See [README-CICD.md](README-CICD.md) for a full description of the pipeline, the GitHub Actions workflows, the CodeBuild buildspec, and the Terraform stack that provisions the infrastructure.

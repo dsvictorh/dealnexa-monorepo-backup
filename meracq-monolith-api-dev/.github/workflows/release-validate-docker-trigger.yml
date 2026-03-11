@@ -1,0 +1,20 @@
+name: Release - Validate Requirements (Docker)
+
+on:
+  # Automatically run on pull requests to master branch
+  pull_request:
+    branches:
+      - master
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  validate-release:
+    if: startsWith(github.head_ref, 'release/') || startsWith(github.ref, 'refs/heads/release/')
+    uses: deal-nexa/dealnexa-actions/.github/workflows/release-validate-docker.yml@v2
+    with:
+      ci-workflow-name: 'ci-docker-trigger.yml'

@@ -1,27 +1,21 @@
 ﻿using BusinessLayer.Commands;
-using BusinessLayer.Results;
 using BusinessLayer.Services;
 using Mapster;
 using Meracq.Net.Sdk.Auth;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.DataTransferObjects;
-using WebApi.Extensions;
-using WebApi.Utils;
 
 namespace WebApi.Handlers
 {
     public class OrganizationTeamMemberHandler : IOrganizationTeamMemberHandler
     {
         private readonly IOrganizationTeamMemberService _organizationTeamMemberService;
-        private readonly IOrganizationMemberService _organizationMemberService;
 
         public OrganizationTeamMemberHandler(
-            IOrganizationTeamMemberService organizationTeamMemberService,
-            IOrganizationMemberService organizationMemberService
+            IOrganizationTeamMemberService organizationTeamMemberService
         )
         {
             this._organizationTeamMemberService = organizationTeamMemberService;
-            this._organizationMemberService = organizationMemberService;
         }
 
         public async Task<ActionResult<ApiResponse>> HandleListOrganizationTeamMembers(ApiResponse response, UserAuthorizationClaims claims, FilterPaginatedDto data, int organizationTeamId)
@@ -41,18 +35,6 @@ namespace WebApi.Handlers
             var command = claims.Adapt<InsertOrganizationTeamMember>();
             data.Adapt(command);
             command.OrganizationTeamId = organizationTeamId;
-
-            var organizationTeamMemberExists = await this._organizationTeamMemberService
-                .OrganizationTeamMemberExists(otm => otm.OrganizationTeamId == command.OrganizationTeamId 
-                    && otm.OrganizationMemberId == command.OrganizationMemberId);
-
-            if (organizationTeamMemberExists)
-            {
-                var (organizationMemberKey, organizationMemberLabel) = ValidationField.Set(nameof(command.OrganizationMemberId), ["Id"]);
-                response.Messages[organizationMemberKey] = [$"{organizationMemberLabel} is already assigned to this team"];
-                response.Success = false;
-                return response;
-            }
 
             var organizationTeamMember = await this._organizationTeamMemberService.InsertOrganizationTeamMember(command, response.Messages);
             if (organizationTeamMember == null)
@@ -75,7 +57,7 @@ namespace WebApi.Handlers
             var organizationTeamMember = await this._organizationTeamMemberService.UpdateOrganizationTeamMember(command);
             if (organizationTeamMember == null)
             {
-                return HttpErrors.NotFound($"{nameof(OrganizationTeamMemberResult).ResultLabel()} does not exist in this {nameof(OrganizationResult).ResultLabel(false)}");
+                return HttpErrors.NotFound("Team member does not exist");
             }
 
             response.Data = organizationTeamMember.Adapt<GetOrganizationTeamMemberDto>();
@@ -92,7 +74,7 @@ namespace WebApi.Handlers
             var organizationTeamMember = await this._organizationTeamMemberService.DeleteOrganizationTeamMember(command);
             if (organizationTeamMember == null)
             {
-                return HttpErrors.NotFound($"{nameof(OrganizationTeamMemberResult).ResultLabel()} does not exist in this {nameof(OrganizationResult).ResultLabel(false)}");
+                return HttpErrors.NotFound("Team member does not exist");
             }
 
             response.Data = organizationTeamMember.Adapt<GetOrganizationTeamMemberDto>();

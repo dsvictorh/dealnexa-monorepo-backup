@@ -32,16 +32,16 @@ export class TeamMembersPage implements OnDestroy {
    public readonly memberDeleteId = signal<number>(null);
    public readonly memberId = signal<number>(null);
    public readonly memberOrganizationMember = signal<OrganizationMember>(null);
-   public readonly memberCompanyRoleId = signal<OrganizationCompanyRoles>(null);
+   public readonly memberCompanyRoleId = signal<OrganizationCompanyRoles>(OrganizationCompanyRoles.Read);
    public readonly memberValidations = signal<Record<string, IMessage[]>>({});
    public readonly page = signal<Page>(new Page(Pagination.DEFAULT_PAGE));
    public readonly createUpdateTeamMemberModalOpen = signal(false);
    public readonly deleteTeamMemberModalOpen = signal(false);
    public readonly loading = signal(false);
 
-   public readonly organizationId: number;
    public readonly organizationCompanyRoleOptions = organizationCompanyRoleOptions;
 
+   private readonly organizationId: number;
    private readonly unsubscribe = new Subject<void>();
 
    private readonly route = inject(ActivatedRoute);
@@ -152,7 +152,7 @@ export class TeamMembersPage implements OnDestroy {
    public handleCreateUpdateTeamMemberModalClose(): void {
       this.memberId.set(null);
       this.memberOrganizationMember.set(null);
-      this.memberCompanyRoleId.set(null);
+      this.memberCompanyRoleId.set(OrganizationCompanyRoles.Read);
       this.memberValidations.set({});
    }
 
@@ -193,17 +193,13 @@ export class TeamMembersPage implements OnDestroy {
       try {
          this.loading.set(true);
 
-         const response = await firstValueFrom(
+         await firstValueFrom(
             this.organizationTeamMemberApi.deleteOrganizationTeamMember(
                this.organizationId,
                this.team().id,
                this.memberDeleteId()
             )
          );
-
-         if (!response.success) {
-            return;
-         }
 
          this.searchTeamMembers();
          this.deleteTeamMemberModalOpen.set(false);
